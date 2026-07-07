@@ -48,6 +48,15 @@ urlpatterns = [
     path('students/<int:id>/',views.student_detail,name='student_detail'),
     path('students/edit/<int:id>/',views.edit_student,name='edit_student'),
     path('students/delete/<int:id>/',views.delete_student,name='delete_student'),
+
+     # NEW: Student Auth
+    path('student/login/', views.student_login, name='student_login'),
+    path('student/logout/', views.student_logout, name='student_logout'),
+    
+    # NEW: Student Portal
+    path('student/dashboard/', views.student_dashboard, name='student_dashboard'),
+    path('student/results/', views.student_results, name='student_results'),
+
     
     #department CRUD views
     path('departments/',views.department_list,name='department_list'),

@@ -65,6 +65,29 @@ def teacher_login_required(view_func):
     return wrapper
 
 
+"""Decorator to check if student is logged in"""
+def student_login_required(view_func):
+    @wraps(view_func)
+    def wrapper(request, *args, **kwargs):
+        student_id = request.session.get('student_id')
+        
+        if not student_id:
+            messages.error(request, "Please login as student to access this page.")
+            return redirect('student_login')
+        
+        try:
+            student = Student.objects.get(id=student_id, is_student_active=True)
+            request.student = student
+        except Student.DoesNotExist:
+            if 'student_id' in request.session:
+                del request.session['student_id']
+            messages.error(request, "Session expired. Please login again.")
+            return redirect('student_login')
+        
+        return view_func(request, *args, **kwargs)
+    
+    return wrapper
+
 
 # TEACHER LOGIN / LOGOUT("""Independent teacher login page""")
 
@@ -228,7 +251,123 @@ def delete_student(request, id):
     student.delete()
     return redirect('student_list')
 
+# ============================================================
+# STUDENT AUTHENTICATION (NEW)
+# ============================================================
 
+def student_login(request):
+    """Independent student login page"""
+    if request.session.get('student_id'):
+        return redirect('student_dashboard')
+    
+    if request.method == 'POST':
+        roll_no = request.POST.get('roll_no', '').strip()
+        password = request.POST.get('password', '')
+        
+        if not roll_no or not password:
+            messages.error(request, 'Both Roll Number and Password are required.')
+            return render(request, 'StudentManage_app/student/student_login.html')
+        
+        try:
+            student = Student.objects.get(roll_no=roll_no, is_student_active=True)
+            
+            if student.check_password(password):
+                request.session['student_id'] = student.id
+                request.session.modified = True
+                request.session.set_expiry(3600)
+                student.last_login = timezone.now()
+                student.save(update_fields=['last_login'])
+                
+                messages.success(request, f'Welcome, {student.name}!')
+                return redirect('student_dashboard')
+            else:
+                time.sleep(0.5)
+                messages.error(request, 'Invalid password. Please try again.')
+                
+        except Student.DoesNotExist:
+            time.sleep(0.5)
+            messages.error(request, 'Roll number not found.')
+    
+    return render(request, 'StudentManage_app/student/student_login.html')
+
+
+def student_logout(request):
+    """Logout student — completely clear session"""
+    for key in ['student_id']:
+        request.session.pop(key, None)
+    
+    django_logout(request)
+    request.session.flush()
+    
+    messages.success(request, "You have been logged out successfully.")
+    return redirect('student_login')
+
+
+def get_student(request):
+    """Helper to get current student from session"""
+    student_id = request.session.get('student_id')
+    if student_id:
+        try:
+            return Student.objects.get(id=student_id, is_student_active=True)
+        except Student.DoesNotExist:
+            if 'student_id' in request.session:
+                del request.session['student_id']
+    return None
+
+
+
+# ============================================================
+# STUDENT PORTAL (NEW)
+# ============================================================
+
+@student_login_required
+def student_dashboard(request):
+    """Student dashboard showing overview"""
+    student = get_student(request)
+    
+    # Get student's results
+    results = Result.objects.filter(student=student).select_related('subject')
+    
+    # Calculate stats
+    total_subjects = results.count()
+    total_marks = sum(r.marks for r in results) if results else 0
+    avg_marks = round(total_marks / total_subjects, 1) if total_subjects else 0
+    
+    context = {
+        'student': student,
+        'results': results,
+        'total_subjects': total_subjects,
+        'avg_marks': avg_marks,
+    }
+    return render(request, 'StudentManage_app/student/student_dashboard.html', context)
+
+
+@student_login_required
+def student_results(request):
+    """Student result view with detailed breakdown"""
+    student = get_student(request)
+    
+    results = Result.objects.filter(
+        student=student
+    ).select_related('subject', 'subject__department').order_by('subject__subject_name')
+    
+    # Calculate CGPA / percentage
+    total_marks = sum(r.marks for r in results) if results else 0
+    total_possible = len(results) * 100 if results else 1
+    percentage = round((total_marks / total_possible) * 100, 1) if results else 0
+    
+    # Grade distribution
+    grade_counts = {}
+    for r in results:
+        grade_counts[r.grade] = grade_counts.get(r.grade, 0) + 1
+    
+    context = {
+        'student': student,
+        'results': results,
+        'percentage': percentage,
+        'grade_counts': grade_counts,
+    }
+    return render(request, 'StudentManage_app/student/student_results.html', context)
 # ============================================================
 # DEPARTMENT CRUD (Admin)
 # ============================================================

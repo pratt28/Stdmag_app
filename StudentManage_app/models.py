@@ -89,6 +89,17 @@ class Student(models.Model):
     address = models.TextField()
     photo = models.ImageField(upload_to='students/', blank=True, null=True)
     created_at = models.DateTimeField(auto_now_add=True,null=True,blank=True)
+
+    # NEW FIELDS — add these at the bottom of the model
+    password_hash = models.CharField(max_length=128, blank=True, null=True)
+    is_student_active = models.BooleanField(default=True)
+    last_login = models.DateTimeField(null=True, blank=True)
+    def set_password(self, raw_password):
+        import hashlib
+        self.password_hash = hashlib.sha256(raw_password.encode()).hexdigest()
+    def check_password(self, raw_password):
+        import hashlib
+        return self.password_hash == hashlib.sha256(raw_password.encode()).hexdigest()
     
     class Meta:
         ordering = ['-name']
