@@ -1,5 +1,5 @@
 {% extends 'StudentManage_app/attendance/base.html' %}
-
+{% comment %}
 {% block title %}Dashboard - Attendance System{% endblock %}
 
 {% block content %}
@@ -154,4 +154,227 @@
     <a href="{% url 'attendance_report' %}" class="btn btn-secondary">📄 View Reports</a>
     <a href="{% url 'low_attendance_report' %}" class="btn btn-secondary">⚠️ Low Attendance</a>
 </div>
+{% endblock %} {% endcomment %}
+
+
+
+{% block title %}Dashboard - Attendance System{% endblock %}
+
+{% block content %}
+
+<!-- Page Header -->
+<section class="card-shadow bg-surface-container rounded-xl p-md flex flex-col md:flex-row justify-between items-start md:items-center gap-md border border-outline-variant/30">
+    <div>
+        <span class="inline-block px-3 py-1 bg-primary/10 text-primary text-label-md font-label-md rounded-full mb-xs">Overview</span>
+        <h1 class="text-headline-lg font-headline-lg text-on-surface">Dashboard</h1>
+        <p class="text-body-md text-on-surface/60 mt-xs">Welcome back! Here's your attendance overview for today.</p>
+    </div>
+</section>
+
+<!-- Stats Grid -->
+<section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-gutter">
+    <div class="card-shadow bg-surface-container rounded-xl p-md border border-outline-variant/30 flex flex-col">
+        <div class="flex items-center justify-between mb-xs">
+            <div class="p-2.5 bg-primary/10 rounded-lg">
+                <span class="material-symbols-outlined text-xl text-primary">event_available</span>
+            </div>
+        </div>
+        <div class="text-headline-lg font-headline-lg text-on-surface">{{ my_sessions_today|default:"0" }}</div>
+        <div class="text-label-md font-label-md text-on-surface/50 uppercase tracking-wider">My Sessions Today</div>
+    </div>
+    <div class="card-shadow bg-surface-container rounded-xl p-md border border-outline-variant/30 flex flex-col">
+        <div class="flex items-center justify-between mb-xs">
+            <div class="p-2.5 bg-indigo-500/10 rounded-lg">
+                <span class="material-symbols-outlined text-xl text-indigo-400">bar_chart</span>
+            </div>
+        </div>
+        <div class="text-headline-lg font-headline-lg text-on-surface">{{ my_total_sessions|default:"0" }}</div>
+        <div class="text-label-md font-label-md text-on-surface/50 uppercase tracking-wider">Total Sessions</div>
+    </div>
+    <div class="card-shadow bg-surface-container rounded-xl p-md border border-outline-variant/30 flex flex-col">
+        <div class="flex items-center justify-between mb-xs">
+            <div class="p-2.5 bg-emerald-500/10 rounded-lg">
+                <span class="material-symbols-outlined text-xl text-emerald-400">group</span>
+            </div>
+        </div>
+        <div class="text-headline-lg font-headline-lg text-on-surface">{{ total_students|default:"0" }}</div>
+        <div class="text-label-md font-label-md text-on-surface/50 uppercase tracking-wider">Total Students</div>
+    </div>
+    <div class="card-shadow bg-surface-container rounded-xl p-md border border-outline-variant/30 flex flex-col">
+        <div class="flex items-center justify-between mb-xs">
+            <div class="p-2.5 bg-emerald-500/10 rounded-lg">
+                <span class="material-symbols-outlined text-xl text-emerald-400">check_circle</span>
+            </div>
+        </div>
+        <div class="text-headline-lg font-headline-lg text-on-surface">{{ present_today|default:"0" }}</div>
+        <div class="text-label-md font-label-md text-on-surface/50 uppercase tracking-wider">Present Today</div>
+    </div>
+    <div class="card-shadow bg-surface-container rounded-xl p-md border border-outline-variant/30 flex flex-col">
+        <div class="flex items-center justify-between mb-xs">
+            <div class="p-2.5 bg-error/10 rounded-lg">
+                <span class="material-symbols-outlined text-xl text-error">cancel</span>
+            </div>
+        </div>
+        <div class="text-headline-lg font-headline-lg text-on-surface">{{ absent_today|default:"0" }}</div>
+        <div class="text-label-md font-label-md text-on-surface/50 uppercase tracking-wider">Absent Today</div>
+    </div>
+</section>
+
+<!-- Recent Sessions -->
+<section class="card-shadow bg-surface-container rounded-xl border border-outline-variant/30 overflow-hidden">
+    <div class="p-md border-b border-outline-variant/30 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-sm">
+        <h2 class="text-headline-md font-headline-md text-on-surface flex items-center gap-sm">
+            <span class="material-symbols-outlined text-primary">menu_book</span>
+            Recent Sessions
+        </h2>
+        <a href="{% url 'session_list' %}" class="px-4 py-2 bg-surface-container-high text-primary rounded-xl text-label-md font-label-md hover:bg-surface-container-highest transition-all border border-primary/20">
+            View All
+        </a>
+    </div>
+
+    <div class="overflow-x-auto">
+        <table class="w-full">
+            <thead>
+                <tr class="border-b border-outline-variant/30 bg-surface-container-low">
+                    <th class="text-left px-md py-3 text-label-md font-label-md text-on-surface/70 uppercase tracking-wider">Subject</th>
+                    <th class="text-left px-md py-3 text-label-md font-label-md text-on-surface/70 uppercase tracking-wider">Date</th>
+                    <th class="text-left px-md py-3 text-label-md font-label-md text-on-surface/70 uppercase tracking-wider">Period</th>
+                    <th class="text-left px-md py-3 text-label-md font-label-md text-on-surface/70 uppercase tracking-wider">Time</th>
+                    <th class="text-left px-md py-3 text-label-md font-label-md text-on-surface/70 uppercase tracking-wider">Status</th>
+                    <th class="text-left px-md py-3 text-label-md font-label-md text-on-surface/70 uppercase tracking-wider">Attendance</th>
+                    <th class="text-left px-md py-3 text-label-md font-label-md text-on-surface/70 uppercase tracking-wider">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for session in recent_sessions %}
+                <tr class="border-b border-outline-variant/20 hover:bg-surface-container-high/50 transition-colors group">
+                    <td class="px-md py-3">
+                        <strong class="text-body-md font-bold text-on-surface">{{ session.subject.subject_name }}</strong>
+                    </td>
+                    <td class="px-md py-3 text-body-md text-on-surface/70">{{ session.date|date:"M d, Y" }}</td>
+                    <td class="px-md py-3 text-body-md text-on-surface/70">{{ session.period }}</td>
+                    <td class="px-md py-3 text-body-md text-on-surface/70">{{ session.start_time|default:"--:--" }} - {{ session.end_time|default:"--:--" }}</td>
+                    <td class="px-md py-3">
+                        {% if session.is_completed %}
+                            <span class="inline-flex items-center gap-xs px-3 py-1 bg-success/10 text-success rounded-full text-label-md font-label-md">
+                                <span class="w-1.5 h-1.5 rounded-full bg-success"></span>
+                                Completed
+                            </span>
+                        {% else %}
+                            <span class="inline-flex items-center gap-xs px-3 py-1 bg-warning/10 text-warning rounded-full text-label-md font-label-md">
+                                <span class="w-1.5 h-1.5 rounded-full bg-warning"></span>
+                                Pending
+                            </span>
+                        {% endif %}
+                    </td>
+                    <td class="px-md py-3">
+                        {% if session.is_completed %}
+                            <span class="text-body-md font-bold text-success">{{ session.present_count }}/{{ session.total_students }}</span>
+                        {% else %}
+                            <span class="text-body-md text-outline">--</span>
+                        {% endif %}
+                    </td>
+                    <td class="px-md py-3">
+                        {% if session.is_completed %}
+                            <a href="{% url 'session_detail' session.id %}" class="px-3 py-1.5 bg-surface-container-high text-primary rounded-lg text-label-md font-label-md hover:bg-primary-container hover:text-on-primary transition-all border border-primary/20">
+                                View
+                            </a>
+                        {% else %}
+                            <a href="{% url 'take_attendance' session.id %}" class="px-3 py-1.5 bg-primary-container text-on-primary rounded-lg text-label-md font-label-md hover:opacity-90 transition-all shadow-sm">
+                                Take Attendance
+                            </a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="px-md py-xl text-center">
+                        <div class="flex flex-col items-center gap-sm">
+                            <div class="w-16 h-16 rounded-2xl bg-primary/10 text-primary flex items-center justify-center">
+                                <span class="material-symbols-outlined text-4xl">inbox</span>
+                            </div>
+                            <div class="text-headline-md font-headline-md text-on-surface">No recent sessions found</div>
+                            <p class="text-body-md text-on-surface/60">Create a new session to get started.</p>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<!-- Department Stats -->
+<section class="card-shadow bg-surface-container rounded-xl border border-outline-variant/30 overflow-hidden">
+    <div class="p-md border-b border-outline-variant/30">
+        <h2 class="text-headline-md font-headline-md text-on-surface flex items-center gap-sm">
+            <span class="material-symbols-outlined text-primary">account_balance</span>
+            Department Attendance (Last 7 Days)
+        </h2>
+    </div>
+    <div class="overflow-x-auto">
+        <table class="w-full">
+            <thead>
+                <tr class="border-b border-outline-variant/30 bg-surface-container-low">
+                    <th class="text-left px-md py-3 text-label-md font-label-md text-on-surface/70 uppercase tracking-wider">Department</th>
+                    <th class="text-left px-md py-3 text-label-md font-label-md text-on-surface/70 uppercase tracking-wider">Total Records</th>
+                    <th class="text-left px-md py-3 text-label-md font-label-md text-on-surface/70 uppercase tracking-wider">Present</th>
+                    <th class="text-left px-md py-3 text-label-md font-label-md text-on-surface/70 uppercase tracking-wider">Attendance %</th>
+                    <th class="text-left px-md py-3 text-label-md font-label-md text-on-surface/70 uppercase tracking-wider">Progress</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for dept in dept_stats %}
+                <tr class="border-b border-outline-variant/20 hover:bg-surface-container-high/50 transition-colors group">
+                    <td class="px-md py-3">
+                        <strong class="text-body-md font-bold text-on-surface">{{ dept.name }}</strong>
+                    </td>
+                    <td class="px-md py-3 text-body-md text-on-surface/70">{{ dept.total }}</td>
+                    <td class="px-md py-3 text-body-md font-bold text-success">{{ dept.present }}</td>
+                    <td class="px-md py-3">
+                        <span class="text-body-md font-bold {% if dept.percentage >= 75 %}text-success{% elif dept.percentage >= 60 %}text-warning{% else %}text-error{% endif %}">
+                            {{ dept.percentage }}%
+                        </span>
+                    </td>
+                    <td class="px-md py-3" style="width: 200px;">
+                        <div class="progress-bar">
+                            <div class="progress-bar-fill {% if dept.percentage >= 75 %}success{% elif dept.percentage >= 60 %}warning{% else %}danger{% endif %}" 
+                                 style="width: {{ dept.percentage }}%"></div>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="px-md py-xl text-center">
+                        <div class="flex flex-col items-center gap-sm">
+                            <div class="w-16 h-16 rounded-2xl bg-primary/10 text-primary flex items-center justify-center">
+                                <span class="material-symbols-outlined text-4xl">bar_chart</span>
+                            </div>
+                            <div class="text-headline-md font-headline-md text-on-surface">No department data available</div>
+                            <p class="text-body-md text-on-surface/60">Attendance data will appear here once sessions are completed.</p>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<!-- Quick Actions -->
+<section class="flex flex-wrap gap-sm">
+    <a href="{% url 'session_create' %}" class="flex items-center gap-xs px-6 py-3 bg-primary-container text-on-primary rounded-xl font-bold shadow-md hover:opacity-90 transition-all active:scale-95">
+        <span class="material-symbols-outlined">add</span>
+        Create New Session
+    </a>
+    <a href="{% url 'attendance_report' %}" class="flex items-center gap-xs px-6 py-3 bg-surface-container-high text-primary rounded-xl font-bold border border-primary/20 hover:bg-surface-container-highest transition-all active:scale-95">
+        <span class="material-symbols-outlined">description</span>
+        View Reports
+    </a>
+    <a href="{% url 'low_attendance_report' %}" class="flex items-center gap-xs px-6 py-3 bg-surface-container-high text-warning rounded-xl font-bold border border-warning/20 hover:bg-warning/10 transition-all active:scale-95">
+        <span class="material-symbols-outlined">warning</span>
+        Low Attendance
+    </a>
+</section>
+
 {% endblock %}

@@ -1,4 +1,6 @@
 {% extends 'StudentManage_app/attendance/base.html' %}
+
+{% comment %} 
 {% block title %}Attendance Marked{% endblock %}
 
 {% block content %}
@@ -24,4 +26,55 @@
         <p style="color: #94a3b8; font-size: 13px;">You can close this page now.</p>
     </div>
 </div>
+{% endblock %} {% endcomment %}
+
+{% block title %}Attendance Marked{% endblock %}
+
+{% block content %}
+<div class="max-w-md mx-auto mt-16 text-center">
+    <div class="glass-card rounded-2xl p-10">
+        <!-- Success Icon -->
+        <div class="w-20 h-20 rounded-2xl bg-emerald-500/15 flex items-center justify-center mx-auto mb-6">
+            <span class="material-symbols-outlined text-5xl text-emerald-400">celebration</span>
+        </div>
+
+        <!-- Title -->
+        <h2 class="text-2xl font-bold text-emerald-400 mb-2">Attendance Marked!</h2>
+
+        <!-- Student Info -->
+        <div class="mb-6">
+            <p class="text-on-surface font-semibold text-lg">{{ attendance.student.name }}</p>
+            <p class="text-on-surface-variant text-sm mt-1">{{ attendance.session.subject.subject_name }}</p>
+            <p class="text-on-surface-variant text-xs mt-0.5">{{ attendance.session.date|date:"M d, Y" }}</p>
+        </div>
+
+        <!-- Status Card -->
+        <div class="bg-emerald-500/10 border border-emerald-500/20 rounded-xl p-5 mb-6">
+            <div class="flex items-center justify-center gap-2 mb-2">
+                <span class="material-symbols-outlined text-emerald-400">check_circle</span>
+                <span class="text-emerald-400 font-bold text-lg">Present</span>
+            </div>
+            <p class="text-emerald-400/70 text-xs">
+                Checked in at {{ attendance.checked_in_at|time:"H:i" }}
+            </p>
+        </div>
+
+        <!-- Close Message -->
+        <p class="text-on-surface-variant text-sm">You can close this page now.</p>
+    </div>
+</div>
+
+<style>
+.glass-card {
+    background: rgba(30, 30, 30, 0.6);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.text-emerald-400 { color: #34d399; }
+.bg-emerald-500\/10 { background: rgba(52, 211, 153, 0.1); }
+.bg-emerald-500\/15 { background: rgba(52, 211, 153, 0.15); }
+.border-emerald-500\/20 { border-color: rgba(52, 211, 153, 0.2); }
+.text-emerald-400\/70 { color: rgba(52, 211, 153, 0.7); }
+</style>
 {% endblock %}

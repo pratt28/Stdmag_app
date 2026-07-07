@@ -1,5 +1,5 @@
 {% extends 'StudentManage_app/attendance/base.html' %}
-
+{% comment %} 
 {% block title %}QR Code - {{ session.subject.subject_name }}{% endblock %}
 
 {% block content %}
@@ -87,4 +87,120 @@ if (timeUntilExpiry > 0) {
     }, timeUntilExpiry);
 }
 </script>
+{% endblock %} {% endcomment %}
+
+
+{% block title %}QR Code - {{ session.subject.subject_name }}{% endblock %}
+
+{% block content %}
+<div class="max-w-lg mx-auto">
+    <!-- Page Header -->
+    <div class="text-center mb-6">
+        <div class="flex items-center justify-center gap-2 mb-2">
+            <span class="material-symbols-outlined text-primary text-2xl">qr_code_scanner</span>
+            <h1 class="text-2xl font-bold text-on-surface">QR Check-in</h1>
+        </div>
+        <p class="text-on-surface-variant text-sm">{{ session.subject.subject_name }} | {{ session.date|date:"M d, Y" }} | Period {{ session.period }}</p>
+    </div>
+
+    <div class="glass-card rounded-2xl p-8 text-center">
+        <!-- Validity Badge -->
+        <div class="mb-6">
+            <span class="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium bg-emerald-500/15 text-emerald-400 border border-emerald-500/20">
+                <span class="material-symbols-outlined text-sm">schedule</span>
+                Valid until {{ expires_at|time:"H:i" }}
+            </span>
+        </div>
+
+        <!-- QR Code Image -->
+        <div class="inline-block bg-white rounded-2xl p-6 border-2 border-dashed border-outline-variant/30">
+            {% if qr_svg %}
+                <div id="qr-container" class="w-64 h-64"></div>
+            {% else %}
+                <div class="w-64 h-64 flex items-center justify-center text-on-surface-variant">
+                    <div class="flex flex-col items-center gap-3">
+                        <span class="material-symbols-outlined text-4xl text-on-surface-variant/50">qr_code</span>
+                        <span class="text-sm">QR Code not available</span>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Share Link -->
+        <div class="mt-6 p-4 rounded-xl bg-surface-container-high/50 border border-outline-variant/20">
+            <p class="text-on-surface-variant text-xs mb-2 flex items-center justify-center gap-1.5">
+                <span class="material-symbols-outlined text-sm">link</span>
+                Or share this link:
+            </p>
+            <code class="block text-xs text-on-surface-variant break-all bg-surface-container px-3 py-2 rounded-lg font-mono">{{ qr_url }}</code>
+        </div>
+
+        <!-- Actions -->
+        <div class="mt-6 flex flex-wrap gap-3 justify-center">
+            <a href="{% url 'session_detail' session.id %}" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-medium bg-surface-container text-on-surface hover:bg-surface-container-high transition-colors border border-outline-variant/30">
+                <span class="material-symbols-outlined text-sm">arrow_back</span>
+                Back to Session
+            </a>
+            <a href="{% url 'generate_qr' session.id %}" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-medium bg-primary text-on-primary hover:bg-primary/90 transition-colors">
+                <span class="material-symbols-outlined text-sm">refresh</span>
+                Regenerate QR
+            </a>
+        </div>
+    </div>
+</div>
+
+{% if qr_svg %}
+<script>
+// Fix SVG namespace and inject
+document.addEventListener('DOMContentLoaded', function() {
+    var svgString = `{{ qr_svg|escapejs }}`;
+
+    // Remove svg: namespace prefixes (they break in HTML)
+    svgString = svgString.replace(/svg:/g, '');
+
+    // Fix xmlns if needed
+    if (!svgString.includes('xmlns="http://www.w3.org/2000/svg"')) {
+        svgString = svgString.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ');
+    }
+
+    var container = document.getElementById('qr-container');
+    if (container) {
+        container.innerHTML = svgString;
+
+        // Make SVG responsive
+        var svg = container.querySelector('svg');
+        if (svg) {
+            svg.style.width = '100%';
+            svg.style.height = '100%';
+            svg.setAttribute('width', '100%');
+            svg.setAttribute('height', '100%');
+            svg.removeAttribute('width');
+            svg.removeAttribute('height');
+        }
+    }
+});
+</script>
+{% endif %}
+
+<script>
+// Auto-refresh when QR expires
+const expiresAt = new Date("{{ expires_at|date:'c' }}");
+const now = new Date();
+const timeUntilExpiry = expiresAt - now;
+
+if (timeUntilExpiry > 0) {
+    setTimeout(function() {
+        alert('QR Code expired! Please generate a new one.');
+        window.location.reload();
+    }, timeUntilExpiry);
+}
+</script>
+
+<style>
+.glass-card {
+    background: rgba(30, 30, 30, 0.6);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+</style>
 {% endblock %}

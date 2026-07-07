@@ -1,5 +1,5 @@
 {% extends 'StudentManage_app/attendance/base.html' %}
-
+{% comment %} 
 {% block title %}Take Attendance - {{ session.subject.subject_name }}{% endblock %}
 
 {% block extra_css %}
@@ -344,6 +344,518 @@ function updateSummary() {
         else if (value === 'Excused') excused++;
     });
     
+    document.getElementById('presentCount').textContent = present;
+    document.getElementById('absentCount').textContent = absent;
+    document.getElementById('lateCount').textContent = late;
+}
+
+// Initialize on page load
+document.querySelectorAll('.status-select').forEach(select => {
+    const studentId = select.id.replace('status-', '');
+    updateRow(select, studentId);
+});
+</script>
+{% endblock %} {% endcomment %}
+
+
+{% block title %}Take Attendance - {{ session.subject.subject_name }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Session Header */
+    .attendance-header {
+        background: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%);
+        color: white;
+        padding: 25px 30px;
+        border-radius: 20px;
+        margin-bottom: 25px;
+        position: relative;
+        overflow: hidden;
+    }
+    .attendance-header::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -10%;
+        width: 300px;
+        height: 300px;
+        background: rgba(255,255,255,0.05);
+        border-radius: 50%;
+    }
+    .attendance-header h2 {
+        font-size: 24px;
+        margin-bottom: 8px;
+        position: relative;
+        z-index: 1;
+    }
+    .attendance-header p {
+        opacity: 0.85;
+        font-size: 14px;
+        position: relative;
+        z-index: 1;
+    }
+    .attendance-stats {
+        display: flex;
+        gap: 12px;
+        margin-top: 15px;
+        position: relative;
+        z-index: 1;
+    }
+    .attendance-stat {
+        background: rgba(255,255,255,0.15);
+        padding: 6px 14px;
+        border-radius: 10px;
+        font-size: 13px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        backdrop-filter: blur(10px);
+    }
+
+    /* Student Row */
+    .student-row {
+        transition: all 0.3s;
+    }
+    .student-row:hover {
+        background: rgba(255,255,255,0.03);
+    }
+    .student-row.present {
+        background: rgba(52, 211, 153, 0.06);
+    }
+    .student-row.absent {
+        background: rgba(248, 113, 113, 0.06);
+    }
+    .student-row.late {
+        background: rgba(251, 191, 36, 0.06);
+    }
+
+    /* Status Select */
+    .status-select {
+        padding: 8px 15px;
+        border-radius: 10px;
+        border: 2px solid rgba(255,255,255,0.1);
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+        background: rgba(255,255,255,0.05);
+        color: #e2e8f0;
+        appearance: none;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%2394a3b8' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 0.75rem center;
+        padding-right: 2.5rem;
+        min-width: 160px;
+    }
+    .status-select:focus {
+        outline: none;
+    }
+    .status-select.present {
+        border-color: #34d399;
+        color: #34d399;
+        background: rgba(52, 211, 153, 0.1);
+    }
+    .status-select.absent {
+        border-color: #f87171;
+        color: #f87171;
+        background: rgba(248, 113, 113, 0.1);
+    }
+    .status-select.late {
+        border-color: #fbbf24;
+        color: #fbbf24;
+        background: rgba(251, 191, 36, 0.1);
+    }
+    .status-select option {
+        background: #1e1e1e;
+        color: #e2e8f0;
+    }
+
+    /* Student Info */
+    .student-info {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+    .student-avatar {
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 2px solid rgba(255,255,255,0.1);
+    }
+    .student-avatar-placeholder {
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%);
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 16px;
+    }
+    .student-name {
+        font-weight: 600;
+        color: #f1f5f9;
+    }
+    .student-roll {
+        font-size: 12px;
+        color: #94a3b8;
+    }
+
+    /* Remark Input */
+    .remark-input {
+        width: 100%;
+        padding: 8px 12px;
+        border: 2px solid rgba(255,255,255,0.1);
+        border-radius: 10px;
+        font-size: 13px;
+        transition: all 0.3s;
+        background: rgba(255,255,255,0.05);
+        color: #e2e8f0;
+    }
+    .remark-input::placeholder {
+        color: #64748b;
+    }
+    .remark-input:focus {
+        outline: none;
+        border-color: #a855f7;
+        box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.15);
+    }
+
+    /* Bulk Actions */
+    .bulk-actions {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 20px;
+    }
+    .btn-bulk {
+        padding: 8px 20px;
+        border-radius: 10px;
+        border: none;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+    .btn-bulk:hover {
+        transform: translateY(-1px);
+    }
+    .btn-bulk-present {
+        background: rgba(52, 211, 153, 0.15);
+        color: #34d399;
+        border: 1px solid rgba(52, 211, 153, 0.3);
+    }
+    .btn-bulk-present:hover {
+        background: rgba(52, 211, 153, 0.25);
+    }
+    .btn-bulk-absent {
+        background: rgba(248, 113, 113, 0.15);
+        color: #f87171;
+        border: 1px solid rgba(248, 113, 113, 0.3);
+    }
+    .btn-bulk-absent:hover {
+        background: rgba(248, 113, 113, 0.25);
+    }
+
+    /* Submit Section */
+    .submit-section {
+        position: sticky;
+        bottom: 20px;
+        background: rgba(30, 30, 30, 0.85);
+        backdrop-filter: blur(20px);
+        padding: 20px 24px;
+        border-radius: 20px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 30px;
+        border: 1px solid rgba(255,255,255,0.08);
+    }
+    .attendance-summary {
+        display: flex;
+        gap: 24px;
+    }
+    .summary-item {
+        text-align: center;
+    }
+    .summary-number {
+        font-size: 28px;
+        font-weight: 800;
+    }
+    .summary-label {
+        font-size: 11px;
+        color: #94a3b8;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        font-weight: 600;
+    }
+
+    /* Glass Card */
+    .glass-card {
+        background: rgba(30, 30, 30, 0.6);
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    /* Buttons */
+    .btn-primary {
+        background: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%);
+        color: white;
+        border: none;
+        padding: 14px 40px;
+        border-radius: 12px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        text-decoration: none;
+    }
+    .btn-primary:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 16px rgba(124, 58, 237, 0.4);
+    }
+    .btn-secondary {
+        background: rgba(255,255,255,0.05);
+        color: #e2e8f0;
+        border: 1px solid rgba(255,255,255,0.1);
+        padding: 14px 24px;
+        border-radius: 12px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        text-decoration: none;
+    }
+    .btn-secondary:hover {
+        background: rgba(255,255,255,0.1);
+    }
+
+    /* Empty State */
+    .empty-state-icon {
+        font-size: 64px;
+        margin-bottom: 20px;
+        opacity: 0.5;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Session Header -->
+<div class="attendance-header">
+    <div class="flex items-center gap-3 mb-2">
+        <a href="{% url 'session_list' %}" class="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-white/15 hover:bg-white/25 transition-colors text-white">
+            <span class="material-symbols-outlined">arrow_back</span>
+        </a>
+        <h2>Take Attendance</h2>
+    </div>
+    <p>
+        <strong>{{ session.subject.subject_name }}</strong> | 
+        {{ session.date|date:"F d, Y" }} | 
+        Period {{ session.period }} | 
+        {{ session.start_time|time:"g:i A" }} - {{ session.end_time|time:"g:i A" }}
+    </p>
+    <div class="attendance-stats">
+        <div class="attendance-stat">
+            <span class="material-symbols-outlined text-sm">domain</span>
+            {{ session.subject.department.name|default:"—" }}
+        </div>
+        <div class="attendance-stat">
+            <span class="material-symbols-outlined text-sm">school</span>
+            {{ session.subject.year|default:"—" }}
+        </div>
+        <div class="attendance-stat">
+            <span class="material-symbols-outlined text-sm">group</span>
+            {{ students|length }} Students
+        </div>
+    </div>
+</div>
+
+{% if students %}
+<form method="post" id="attendanceForm">
+    {% csrf_token %}
+
+    <!-- Bulk Actions -->
+    <div class="bulk-actions">
+        <button type="button" class="btn-bulk btn-bulk-present" onclick="markAll('Present')">
+            <span class="material-symbols-outlined text-sm">check_circle</span>
+            Mark All Present
+        </button>
+        <button type="button" class="btn-bulk btn-bulk-absent" onclick="markAll('Absent')">
+            <span class="material-symbols-outlined text-sm">cancel</span>
+            Mark All Absent
+        </button>
+    </div>
+
+    <!-- Students Table -->
+    <div class="glass-card rounded-2xl overflow-hidden">
+        <table style="width: 100%; border-collapse: collapse;">
+            <thead>
+                <tr style="background: rgba(255,255,255,0.03); border-bottom: 1px solid rgba(255,255,255,0.08);">
+                    <th style="padding: 16px 20px; text-align: left; width: 60px; font-size: 12px; font-weight: 600; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.05em;">#</th>
+                    <th style="padding: 16px 20px; text-align: left; font-size: 12px; font-weight: 600; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.05em;">Student</th>
+                    <th style="padding: 16px 20px; text-align: left; width: 180px; font-size: 12px; font-weight: 600; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.05em;">Status</th>
+                    <th style="padding: 16px 20px; text-align: left; font-size: 12px; font-weight: 600; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.05em;">Remarks</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for student in students %}
+                <tr class="student-row" id="row-{{ student.id }}" style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+                    <td style="padding: 16px 20px; font-weight: 700; color: #64748b;">{{ forloop.counter }}</td>
+                    <td style="padding: 16px 20px;">
+                        <div class="student-info">
+                            {% if student.photo %}
+                            <img src="{{ student.photo.url }}" class="student-avatar" alt="{{ student.name }}">
+                            {% else %}
+                            <div class="student-avatar-placeholder">{{ student.name|first|upper }}</div>
+                            {% endif %}
+                            <div>
+                                <div class="student-name">{{ student.name }}</div>
+                                <div class="student-roll">Roll: {{ student.roll_no }} | {{ student.year|default:"—" }}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td style="padding: 16px 20px;">
+                        <select name="student_{{ student.id }}" 
+                                id="status-{{ student.id }}"
+                                class="status-select" 
+                                onchange="updateRow(this, {{ student.id }})">
+                            {% for code, label in status_choices %}
+                            <option value="{{ code }}" 
+                                {% if existing_records %}
+                                    {% if existing_records.student.id == student.id and existing_records.status == code %}selected{% endif %}
+                                {% endif %}
+                                {% if not existing_records and code == 'Present' %}selected{% endif %}>
+                                {{ label }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </td>
+                    <td style="padding: 16px 20px;">
+                        <input type="text" 
+                               name="remark_{{ student.id }}" 
+                               class="remark-input"
+                               placeholder="Optional remark..."
+                               value="">
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Submit Section -->
+    <div class="submit-section">
+        <div class="attendance-summary">
+            <div class="summary-item">
+                <div class="summary-number" id="totalCount" style="color: #a78bfa;">{{ students|length }}</div>
+                <div class="summary-label">Total</div>
+            </div>
+            <div class="summary-item">
+                <div class="summary-number" id="presentCount" style="color: #34d399;">0</div>
+                <div class="summary-label">Present</div>
+            </div>
+            <div class="summary-item">
+                <div class="summary-number" id="absentCount" style="color: #f87171;">0</div>
+                <div class="summary-label">Absent</div>
+            </div>
+            <div class="summary-item">
+                <div class="summary-number" id="lateCount" style="color: #fbbf24;">0</div>
+                <div class="summary-label">Late</div>
+            </div>
+        </div>
+        <div style="display: flex; gap: 12px;">
+            <a href="{% url 'session_list' %}" class="btn-secondary">
+                <span class="material-symbols-outlined text-sm">close</span>
+                Cancel
+            </a>
+            <button type="submit" class="btn-primary">
+                <span class="material-symbols-outlined text-sm">save</span>
+                Save Attendance
+            </button>
+        </div>
+    </div>
+</form>
+{% else %}
+<div class="glass-card rounded-2xl text-center p-16">
+    <div class="w-20 h-20 rounded-2xl bg-surface-container-high flex items-center justify-center mx-auto mb-6">
+        <span class="material-symbols-outlined text-5xl text-on-surface-variant">sentiment_dissatisfied</span>
+    </div>
+    <h3 class="text-xl font-bold text-on-surface mb-2">No Students Found</h3>
+    <p class="text-on-surface-variant text-sm mb-6 max-w-md mx-auto">
+        There are no students in <strong class="text-on-surface">{{ session.subject.department.name|default:"this department" }}</strong> 
+        for <strong class="text-on-surface">{{ session.subject.year|default:"this year" }}</strong>.
+    </p>
+    <div class="flex gap-3 justify-center">
+        <a href="{% url 'add_student' %}" class="btn-primary" style="padding: 10px 24px; font-size: 14px;">
+            <span class="material-symbols-outlined text-sm">person_add</span>
+            Add Students
+        </a>
+        <a href="{% url 'session_list' %}" class="btn-secondary" style="padding: 10px 24px; font-size: 14px;">
+            <span class="material-symbols-outlined text-sm">arrow_back</span>
+            Back to Sessions
+        </a>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function updateRow(select, studentId) {
+    const row = document.getElementById('row-' + studentId);
+    const value = select.value;
+
+    // Remove all status classes
+    row.classList.remove('present', 'absent', 'late');
+    select.classList.remove('present', 'absent', 'late');
+
+    // Add appropriate class
+    if (value === 'Present') {
+        row.classList.add('present');
+        select.classList.add('present');
+    } else if (value === 'Absent') {
+        row.classList.add('absent');
+        select.classList.add('absent');
+    } else if (value === 'Late') {
+        row.classList.add('late');
+        select.classList.add('late');
+    }
+
+    updateSummary();
+}
+
+function markAll(status) {
+    document.querySelectorAll('.status-select').forEach(select => {
+        select.value = status;
+        // Trigger change event
+        const event = new Event('change');
+        select.dispatchEvent(event);
+    });
+}
+
+function updateSummary() {
+    let present = 0, absent = 0, late = 0, excused = 0;
+
+    document.querySelectorAll('.status-select').forEach(select => {
+        const value = select.value;
+        if (value === 'Present') present++;
+        else if (value === 'Absent') absent++;
+        else if (value === 'Late') late++;
+        else if (value === 'Excused') excused++;
+    });
+
     document.getElementById('presentCount').textContent = present;
     document.getElementById('absentCount').textContent = absent;
     document.getElementById('lateCount').textContent = late;

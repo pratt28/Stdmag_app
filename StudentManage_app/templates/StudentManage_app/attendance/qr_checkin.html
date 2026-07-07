@@ -1,5 +1,7 @@
 {% extends 'StudentManage_app/attendance/base.html' %}
 
+{% comment %} 
+
 {% block title %}Mark Attendance{% endblock %}
 
 {% block content %}
@@ -44,4 +46,140 @@
         </div>
     </div>
 </div>
+{% endblock %} {% endcomment %}
+
+{% block title %}Mark Attendance{% endblock %}
+
+{% block content %}
+<div class="max-w-md mx-auto mt-10">
+    <div class="glass-card rounded-2xl overflow-hidden">
+        <!-- Header -->
+        <div class="relative overflow-hidden" style="background: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%); padding: 30px; text-align: center; color: white;">
+            <div class="absolute -top-10 -right-10 w-32 h-32 rounded-full bg-white/5"></div>
+            <div class="absolute -bottom-10 -left-10 w-24 h-24 rounded-full bg-white/5"></div>
+
+            <div class="relative z-10">
+                <div class="w-16 h-16 rounded-2xl bg-white/15 flex items-center justify-center mx-auto mb-4 backdrop-blur-sm">
+                    <span class="material-symbols-outlined text-3xl text-white">check_circle</span>
+                </div>
+                <h2 class="text-2xl font-bold mb-2">Mark Attendance</h2>
+                <p class="text-white/80 text-sm font-medium">{{ session.subject.subject_name }}</p>
+                <p class="text-white/60 text-xs mt-1">{{ session.date|date:"M d, Y" }} | Period {{ session.period }}</p>
+            </div>
+        </div>
+
+        <!-- Form -->
+        <div class="p-8">
+            <form method="post" class="space-y-5">
+                {% csrf_token %}
+
+                <div class="field-group">
+                    <label for="{{ form.roll_no.id_for_label }}" class="field-label">
+                        <span class="material-symbols-outlined text-sm mr-1">badge</span>
+                        Roll Number
+                    </label>
+                    {{ form.roll_no }}
+                    {% if form.roll_no.errors %}
+                    <div class="flex items-center gap-1.5 mt-2 text-sm text-error">
+                        <span class="material-symbols-outlined text-sm">error</span>
+                        {{ form.roll_no.errors }}
+                    </div>
+                    {% endif %}
+                </div>
+
+                <div class="field-group">
+                    <label for="{{ form.student_name.id_for_label }}" class="field-label">
+                        <span class="material-symbols-outlined text-sm mr-1">person</span>
+                        Your Name
+                    </label>
+                    {{ form.student_name }}
+                    {% if form.student_name.errors %}
+                    <div class="flex items-center gap-1.5 mt-2 text-sm text-error">
+                        <span class="material-symbols-outlined text-sm">error</span>
+                        {{ form.student_name.errors }}
+                    </div>
+                    {% endif %}
+                </div>
+
+                <button type="submit" class="btn-primary w-full justify-center py-3.5 rounded-xl text-sm font-semibold">
+                    <span class="material-symbols-outlined text-sm">check_circle</span>
+                    Mark Present
+                </button>
+            </form>
+        </div>
+
+        <!-- Expiry Banner -->
+        <div class="flex items-center justify-center gap-2 px-6 py-4 bg-amber-500/10 border-t border-amber-500/20">
+            <span class="material-symbols-outlined text-amber-400 text-sm">schedule</span>
+            <span class="text-amber-400 text-sm font-medium">
+                Expires in {{ expires_in }} minutes
+            </span>
+        </div>
+    </div>
+</div>
+
+<style>
+.glass-card {
+    background: rgba(30, 30, 30, 0.6);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%);
+    color: white;
+    border: none;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+}
+
+.btn-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 16px rgba(124, 58, 237, 0.4);
+}
+
+.field-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.field-label {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #94a3b8;
+}
+
+/* Dark themed inputs */
+input[type="text"], input[type="number"], select {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #e2e8f0;
+    border-radius: 0.75rem;
+    padding: 0.75rem 1rem;
+    font-size: 0.875rem;
+    width: 100%;
+    outline: none;
+    transition: all 0.2s ease;
+}
+
+input[type="text"]:focus, input[type="number"]:focus, select:focus {
+    border-color: #a855f7;
+    box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.15);
+}
+
+input::placeholder {
+    color: #64748b;
+}
+
+.text-error { color: #f87171; }
+</style>
 {% endblock %}

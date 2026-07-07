@@ -1,5 +1,5 @@
 {% extends 'StudentManage_app/attendance/base.html' %}
-
+{% comment %} 
 {% block title %}Edit Attendance - {{ session.subject.subject_name }}{% endblock %}
 
 {% block content %}
@@ -80,4 +80,125 @@
         </div>
     </form>
 </div>
+{% endblock %} {% endcomment %}
+
+
+
+{% block title %}Edit Attendance - {{ session.subject.subject_name }}{% endblock %}
+
+{% block content %}
+
+<!-- Page Header -->
+<section class="card-shadow bg-surface-container rounded-xl p-md flex flex-col md:flex-row justify-between items-start md:items-center gap-md border border-outline-variant/30">
+    <div class="flex items-center gap-sm">
+        <a href="{% url 'session_detail' session.id %}" class="p-2 text-on-surface/60 hover:text-primary transition-all rounded-lg hover:bg-surface-container-high">
+            <span class="material-symbols-outlined">arrow_back</span>
+        </a>
+        <div>
+            <span class="inline-block px-3 py-1 bg-warning/10 text-warning text-label-md font-label-md rounded-full mb-xs">Editing</span>
+            <h1 class="text-headline-lg font-headline-lg text-on-surface">Edit Attendance</h1>
+            <p class="text-body-md text-on-surface/60 mt-xs">
+                <strong class="text-on-surface">{{ session.subject.subject_name }}</strong>
+                <span class="text-outline mx-1">|</span>
+                {{ session.date|date:"M d, Y" }}
+                <span class="text-outline mx-1">|</span>
+                Period {{ session.period }}
+            </p>
+        </div>
+    </div>
+</section>
+
+<!-- Edit Form -->
+<section class="card-shadow bg-surface-container rounded-xl border border-outline-variant/30 overflow-hidden">
+    <div class="p-md border-b border-outline-variant/30">
+        <h2 class="text-headline-md font-headline-md text-on-surface flex items-center gap-sm">
+            <span class="material-symbols-outlined text-primary">group</span>
+            Update Student Records
+        </h2>
+    </div>
+
+    <form method="post">
+        {% csrf_token %}
+
+        <div class="overflow-x-auto">
+            <table class="w-full">
+                <thead>
+                    <tr class="border-b border-outline-variant/30 bg-surface-container-low">
+                        <th class="text-left px-md py-3 text-label-md font-label-md text-on-surface/70 uppercase tracking-wider w-12">#</th>
+                        <th class="text-left px-md py-3 text-label-md font-label-md text-on-surface/70 uppercase tracking-wider">Roll No</th>
+                        <th class="text-left px-md py-3 text-label-md font-label-md text-on-surface/70 uppercase tracking-wider">Student</th>
+                        <th class="text-left px-md py-3 text-label-md font-label-md text-on-surface/70 uppercase tracking-wider">Status</th>
+                        <th class="text-left px-md py-3 text-label-md font-label-md text-on-surface/70 uppercase tracking-wider">Remarks</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for record in records %}
+                    <tr class="border-b border-outline-variant/20 hover:bg-surface-container-high/50 transition-colors group">
+                        <td class="px-md py-3 text-body-md text-on-surface/50">{{ forloop.counter }}</td>
+                        <td class="px-md py-3">
+                            <span class="inline-flex items-center px-3 py-1 bg-surface-container-high rounded-full text-label-md font-label-md font-bold text-on-surface">
+                                {{ record.student.roll_no }}
+                            </span>
+                        </td>
+                        <td class="px-md py-3">
+                            <div class="flex items-center gap-sm">
+                                {% if record.student.photo %}
+                                <img src="{{ record.student.photo.url }}" alt="{{ record.student.name }}" class="w-9 h-9 rounded-full object-cover border border-outline-variant/30"/>
+                                {% else %}
+                                <div class="w-9 h-9 rounded-full bg-primary/20 text-primary flex items-center justify-center font-bold text-sm">
+                                    {{ record.student.name|slice:":1"|upper }}
+                                </div>
+                                {% endif %}
+                                <span class="text-body-md font-bold text-on-surface">{{ record.student.name }}</span>
+                            </div>
+                        </td>
+                        <td class="px-md py-3">
+                            <select name="student_{{ record.student.id }}" 
+                                class="px-3 py-2 bg-surface-container-low border border-outline-variant/30 rounded-lg text-body-md text-on-surface focus:ring-2 focus:ring-primary-container focus:border-transparent transition-all cursor-pointer"
+                                style="min-width: 140px; appearance: none; background-image: url('data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23777587' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E'); background-repeat: no-repeat; background-position: right 8px center; padding-right: 28px;">
+                                {% for code, label in status_choices %}
+                                <option value="{{ code }}" {% if record.status == code %}selected{% endif %} class="bg-surface-container-low text-on-surface">
+                                    {{ label }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </td>
+                        <td class="px-md py-3">
+                            <input type="text" name="remark_{{ record.student.id }}" 
+                                value="{{ record.remarks|default:'' }}"
+                                placeholder="Optional remark"
+                                class="w-full px-3 py-2 bg-surface-container-low border border-outline-variant/30 rounded-lg text-body-md text-on-surface placeholder-on-surface/40 focus:ring-2 focus:ring-primary-container focus:border-transparent transition-all"/>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="px-md py-xl text-center">
+                            <div class="flex flex-col items-center gap-sm">
+                                <div class="w-16 h-16 rounded-2xl bg-primary/10 text-primary flex items-center justify-center">
+                                    <span class="material-symbols-outlined text-4xl">inbox</span>
+                                </div>
+                                <div class="text-headline-md font-headline-md text-on-surface">No records to edit</div>
+                                <p class="text-body-md text-on-surface/60">No attendance records found for this session.</p>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="p-md border-t border-outline-variant/30 flex flex-col sm:flex-row gap-sm">
+            <button type="submit" class="flex items-center justify-center gap-xs px-8 py-3 bg-primary-container text-on-primary rounded-xl font-bold shadow-md hover:opacity-90 transition-all active:scale-95">
+                <span class="material-symbols-outlined">save</span>
+                Update Attendance
+            </button>
+            <a href="{% url 'session_detail' session.id %}" class="flex items-center justify-center gap-xs px-8 py-3 bg-surface-container-high text-on-surface rounded-xl font-bold border border-outline-variant/30 hover:bg-surface-container-highest transition-all active:scale-95">
+                <span class="material-symbols-outlined">close</span>
+                Cancel
+            </a>
+        </div>
+    </form>
+</section>
+
 {% endblock %}

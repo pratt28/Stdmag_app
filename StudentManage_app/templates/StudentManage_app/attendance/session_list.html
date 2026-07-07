@@ -1,5 +1,5 @@
 {% extends 'StudentManage_app/attendance/base.html' %}
-
+{% comment %} 
 {% block title %}Sessions - Attendance System{% endblock %}
 
 {% block content %}
@@ -102,4 +102,213 @@
         </table>
     </div>
 </div>
+{% endblock %} {% endcomment %}
+
+
+{% block title %}Sessions - Attendance System{% endblock %}
+
+{% block content %}
+
+<!-- Page Header -->
+<section class="card-shadow bg-surface-container rounded-xl p-md flex flex-col md:flex-row justify-between items-start md:items-center gap-md border border-outline-variant/30">
+    <div>
+        <span class="inline-block px-3 py-1 bg-primary/10 text-primary text-label-md font-label-md rounded-full mb-xs">Schedule</span>
+        <h1 class="text-headline-lg font-headline-lg text-on-surface">Attendance Sessions</h1>
+        <p class="text-body-md text-on-surface/60 mt-xs">Manage and track all your attendance sessions</p>
+    </div>
+    <a href="{% url 'session_create' %}" class="flex items-center gap-xs px-6 py-3 bg-primary-container text-on-primary rounded-xl font-bold shadow-md hover:opacity-90 transition-all active:scale-95">
+        <span class="material-symbols-outlined">add</span>
+        Create Session
+    </a>
+</section>
+
+<!-- Filters -->
+<section class="card-shadow bg-surface-container rounded-xl p-md border border-outline-variant/30">
+    <form method="get" class="form-styled">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-sm items-end">
+            <div class="field-group">
+                <label class="block text-label-md font-label-md text-on-surface/70 uppercase tracking-wider mb-xs">Subject</label>
+                <select name="subject" class="w-full px-4 py-2.5 bg-surface-container-low border border-outline-variant/30 rounded-xl text-body-md text-on-surface focus:ring-2 focus:ring-primary-container focus:border-transparent transition-all appearance-none cursor-pointer">
+                    <option value="">All Subjects</option>
+                    {% for subject in subjects %}
+                    <option value="{{ subject.id }}" {% if request.GET.subject == subject.id|stringformat:"s" %}selected{% endif %}>
+                        {{ subject.subject_name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="field-group">
+                <label class="block text-label-md font-label-md text-on-surface/70 uppercase tracking-wider mb-xs">From Date</label>
+                <input type="date" name="date_from" value="{{ request.GET.date_from }}" 
+                    class="w-full px-4 py-2.5 bg-surface-container-low border border-outline-variant/30 rounded-xl text-body-md text-on-surface focus:ring-2 focus:ring-primary-container focus:border-transparent transition-all"/>
+            </div>
+            <div class="field-group">
+                <label class="block text-label-md font-label-md text-on-surface/70 uppercase tracking-wider mb-xs">To Date</label>
+                <input type="date" name="date_to" value="{{ request.GET.date_to }}" 
+                    class="w-full px-4 py-2.5 bg-surface-container-low border border-outline-variant/30 rounded-xl text-body-md text-on-surface focus:ring-2 focus:ring-primary-container focus:border-transparent transition-all"/>
+            </div>
+            <div class="flex gap-sm lg:col-span-2">
+                <button type="submit" class="flex-1 flex items-center justify-center gap-xs px-6 py-2.5 bg-primary-container text-on-primary rounded-xl font-bold hover:opacity-90 transition-all active:scale-95 text-label-md font-label-md">
+                    <span class="material-symbols-outlined">search</span>
+                    Filter
+                </button>
+                <a href="{% url 'session_list' %}" class="flex-1 flex items-center justify-center gap-xs px-6 py-2.5 bg-surface-container-high text-on-surface rounded-xl font-bold border border-outline-variant/30 hover:bg-surface-container-highest transition-all active:scale-95 text-label-md font-label-md">
+                    <span class="material-symbols-outlined">close</span>
+                    Clear
+                </a>
+            </div>
+        </div>
+    </form>
+</section>
+
+<!-- Sessions Table -->
+<section class="card-shadow bg-surface-container rounded-xl border border-outline-variant/30 overflow-hidden">
+    <div class="p-md border-b border-outline-variant/30 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-sm">
+        <h2 class="text-headline-md font-headline-md text-on-surface flex items-center gap-sm">
+            <span class="material-symbols-outlined text-primary">menu_book</span>
+            All Sessions
+        </h2>
+    </div>
+
+    <div class="overflow-x-auto">
+        <table class="w-full">
+            <thead>
+                <tr class="border-b border-outline-variant/30 bg-surface-container-low">
+                    <th class="text-left px-md py-3 text-label-md font-label-md text-on-surface/70 uppercase tracking-wider">Subject</th>
+                    <th class="text-left px-md py-3 text-label-md font-label-md text-on-surface/70 uppercase tracking-wider">Date</th>
+                    <th class="text-left px-md py-3 text-label-md font-label-md text-on-surface/70 uppercase tracking-wider">Period</th>
+                    <th class="text-left px-md py-3 text-label-md font-label-md text-on-surface/70 uppercase tracking-wider">Time</th>
+                    {% if not teacher %}
+                    <th class="text-left px-md py-3 text-label-md font-label-md text-on-surface/70 uppercase tracking-wider">Teacher</th>
+                    {% endif %}
+                    <th class="text-left px-md py-3 text-label-md font-label-md text-on-surface/70 uppercase tracking-wider">Status</th>
+                    <th class="text-left px-md py-3 text-label-md font-label-md text-on-surface/70 uppercase tracking-wider">Attendance</th>
+                    <th class="text-left px-md py-3 text-label-md font-label-md text-on-surface/70 uppercase tracking-wider">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for session in sessions %}
+                <tr class="border-b border-outline-variant/20 hover:bg-surface-container-high/50 transition-colors group">
+                    <td class="px-md py-3">
+                        <strong class="text-body-md font-bold text-on-surface">{{ session.subject.subject_name }}</strong>
+                    </td>
+                    <td class="px-md py-3 text-body-md text-on-surface/70">{{ session.date|date:"M d, Y" }}</td>
+                    <td class="px-md py-3">
+                        <span class="inline-flex items-center px-3 py-1 bg-surface-container-high rounded-full text-label-md font-label-md text-on-surface/80">
+                            {{ session.period }}
+                        </span>
+                    </td>
+                    <td class="px-md py-3 text-body-md text-on-surface/70">{{ session.start_time|default:"--:--" }} - {{ session.end_time|default:"--:--" }}</td>
+                    {% if not teacher %}
+                    <td class="px-md py-3 text-body-md text-on-surface/70">{{ session.teacher.name|default:"—" }}</td>
+                    {% endif %}
+                    <td class="px-md py-3">
+                        {% if session.is_completed %}
+                            <span class="inline-flex items-center gap-xs px-3 py-1 bg-success/10 text-success rounded-full text-label-md font-label-md">
+                                <span class="material-symbols-outlined text-sm">check_circle</span>
+                                Completed
+                            </span>
+                        {% else %}
+                            <span class="inline-flex items-center gap-xs px-3 py-1 bg-warning/10 text-warning rounded-full text-label-md font-label-md">
+                                <span class="material-symbols-outlined text-sm">schedule</span>
+                                Pending
+                            </span>
+                        {% endif %}
+                    </td>
+                    <td class="px-md py-3">
+                        {% if session.is_completed %}
+                            <span class="text-body-md font-bold text-success">{{ session.present_count }}P</span>
+                            <span class="text-body-md text-on-surface/40">/</span>
+                            <span class="text-body-md font-bold text-error">{{ session.absent_count }}A</span>
+                        {% else %}
+                            <span class="text-body-md text-outline">--</span>
+                        {% endif %}
+                    </td>
+                    <td class="px-md py-3">
+                        <div class="flex items-center gap-xs">
+                            <a href="{% url 'session_detail' session.id %}" 
+                                class="px-3 py-1.5 bg-surface-container-high text-primary rounded-lg hover:bg-primary-container hover:text-on-primary transition-all text-label-md font-label-md border border-primary/20"
+                                title="View">
+                                View
+                            </a>
+                            {% if not session.is_completed %}
+                            <a href="{% url 'generate_qr' session.id %}" 
+                                class="px-3 py-1.5 bg-primary-container/30 text-primary rounded-lg hover:bg-primary-container hover:text-on-primary transition-all text-label-md font-label-md border border-primary/20"
+                                title="Generate QR">
+                                <span class="material-symbols-outlined text-sm align-middle">qr_code_scanner</span>
+                            </a>
+                            <a href="{% url 'take_attendance' session.id %}" 
+                                class="px-3 py-1.5 bg-success/10 text-success rounded-lg hover:bg-success hover:text-white transition-all text-label-md font-label-md border border-success/20"
+                                title="Take Attendance">
+                                <span class="material-symbols-outlined text-sm align-middle">how_to_reg</span>
+                            </a>
+                            {% endif %}
+                            <a href="{% url 'edit_attendance' session.id %}" 
+                                class="px-3 py-1.5 bg-warning/10 text-warning rounded-lg hover:bg-warning hover:text-white transition-all text-label-md font-label-md border border-warning/20"
+                                title="Edit">
+                                <span class="material-symbols-outlined text-sm align-middle">edit</span>
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="{% if not teacher %}9{% else %}8{% endif %}" class="px-md py-xl text-center">
+                        <div class="flex flex-col items-center gap-sm">
+                            <div class="w-16 h-16 rounded-2xl bg-primary/10 text-primary flex items-center justify-center">
+                                <span class="material-symbols-outlined text-4xl">inbox</span>
+                            </div>
+                            <div class="text-headline-md font-headline-md text-on-surface">No sessions found</div>
+                            <p class="text-body-md text-on-surface/60">Create your first session to get started.</p>
+                            <a href="{% url 'session_create' %}" class="mt-sm px-6 py-3 bg-primary-container text-on-primary rounded-xl font-bold hover:opacity-90 transition-all">
+                                <span class="material-symbols-outlined align-middle mr-1">add</span>
+                                Create First Session
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .form-styled select,
+    .form-styled input[type="date"] {
+        width: 100%;
+        padding: 10px 14px;
+        background: #23222a;
+        border: 1px solid #464555;
+        border-radius: 10px;
+        color: #f2effc;
+        font-size: 13px;
+        transition: all 0.2s ease;
+        appearance: none;
+        cursor: pointer;
+    }
+
+    .form-styled select {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23777587' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 10px center;
+        background-size: 16px;
+        padding-right: 36px;
+    }
+
+    .form-styled select option {
+        background: #23222a;
+        color: #f2effc;
+    }
+
+    .form-styled select:focus,
+    .form-styled input:focus {
+        outline: none;
+        border-color: #3525cd;
+        box-shadow: 0 0 0 3px rgba(53, 37, 205, 0.2);
+    }
+</style>
 {% endblock %}
