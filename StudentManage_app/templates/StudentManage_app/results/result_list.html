@@ -1,0 +1,178 @@
+{% extends 'StudentManage_app/attendance/base.html' %}
+
+{% block title %}Results List{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <a href="{% url 'result_dashboard' %}" class="btn btn-surface btn-sm" style="margin-bottom: 15px;">
+        <span class="material-symbols-outlined" style="font-size: 18px;">arrow_back</span>
+        Back
+    </a>
+    <h1>
+        <span class="material-symbols-outlined"
+            style="font-size: 32px; vertical-align: middle; margin-right: 10px;">list</span>
+        Results List
+    </h1>
+    <p>{{ total_results }} results | Average: {{ avg_percentage }}%</p>
+</div>
+
+<div class="card" style="margin-bottom: 20px;">
+    <div style="padding: 20px;">
+        <form method="get" style="display: flex; gap: 15px; flex-wrap: wrap; align-items: end;">
+            <div class="form-group" style="flex: 1; min-width: 150px; margin-bottom: 0;">
+                <label>Department</label>
+                {{ form.department }}
+            </div>
+            <div class="form-group" style="flex: 1; min-width: 120px; margin-bottom: 0;">
+                <label>Year</label>
+                {{ form.year }}
+            </div>
+            <div class="form-group" style="flex: 1; min-width: 150px; margin-bottom: 0;">
+                <label>Semester</label>
+                {{ form.semester }}
+            </div>
+            <div class="form-group" style="flex: 1; min-width: 150px; margin-bottom: 0;">
+                <label>Subject</label>
+                {{ form.subject }}
+            </div>
+            <div class="form-group" style="flex: 1; min-width: 120px; margin-bottom: 0;">
+                <label>Exam Type</label>
+                {{ form.exam_type }}
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm" style="height: 42px;">
+                <span class="material-symbols-outlined" style="font-size: 16px;">filter_list</span>
+                Filter
+            </button>
+            <a href="{% url 'result_list' %}" class="btn btn-surface btn-sm" style="height: 42px;">
+                <span class="material-symbols-outlined" style="font-size: 16px;">clear</span>
+                Clear
+            </a>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <span class="card-title">
+            <span class="material-symbols-outlined"
+                style="font-size: 20px; vertical-align: middle; margin-right: 8px;">checklist</span>
+            All Results
+        </span>
+    </div>
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Student</th>
+                    <th>Roll No</th>
+                    <th>Subject</th>
+                    <th>Exam</th>
+                    <th>Marks</th>
+                    <th>%</th>
+                    <th>Grade</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for result in results %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td>
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <div
+                                style="width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, #6366f1, #8b5cf6); display: flex; align-items: center; justify-content: center; color: white; font-weight: 700; font-size: 12px;">
+                                {{ result.student.name|slice:":1" }}
+                            </div>
+                            <strong>{{ result.student.name }}</strong>
+                        </div>
+                    </td>
+                    <td><code
+                            style="background: rgba(99, 102, 241, 0.15); color: #818cf8; padding: 4px 8px; border-radius: 6px; font-size: 12px;">{{ result.student.roll_no }}</code>
+                    </td>
+                    <td>{{ result.subject.subject_name }}</td>
+                    <td>{{ result.exam_type.name }}</td>
+                    <td><strong>{{ result.marks_obtained }} / {{ result.max_marks }}</strong></td>
+                    <!-- <td>
+                        <span style="font-weight: 700; {% if result.percentage >= 70 %}color: #34d399;{% elif result.percentage >= 50 %}color: #fbbf24;{% else %}color: #f87171;{% endif %}">
+                            {{ result.percentage }}%
+                        </span>
+                    </td>
+                    <td>
+                        <span style="font-weight: 800; font-size: 16px; padding: 4px 12px; border-radius: 8px;
+                            {% if result.grade == 'O' %}background: rgba(52, 211, 153, 0.2); color: #34d399;
+                            {% elif result.grade == 'A+' %}background: rgba(129, 140, 248, 0.2); color: #818cf8;
+                            {% elif result.grade == 'A' %}background: rgba(96, 165, 250, 0.2); color: #60a5fa;
+                            {% elif result.grade == 'B+' %}background: rgba(167, 139, 250, 0.2); color: #a78bfa;
+                            {% elif result.grade == 'B' %}background: rgba(192, 132, 252, 0.2); color: #c084fc;
+                            {% elif result.grade == 'C' %}background: rgba(251, 191, 36, 0.2); color: #fbbf24;
+                            {% elif result.grade == 'P' %}background: rgba(251, 146, 60, 0.2); color: #fb923c;
+                            {% else %}background: rgba(248, 113, 113, 0.2); color: #f87171;{% endif %}">
+                            {{ result.grade|default:"—" }}
+                        </span>
+                    </td> -->
+                    <td>
+                        {% if result.percentage >= 70 %}
+                        <span style="font-weight: 700; color: #34d399;">{{ result.percentage }}%</span>
+                        {% elif result.percentage >= 50 %}
+                        <span style="font-weight: 700; color: #fbbf24;">{{ result.percentage }}%</span>
+                        {% else %}
+                        <span style="font-weight: 700; color: #f87171;">{{ result.percentage }}%</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if result.grade == 'O' %}
+                        <span
+                            style="font-weight: 800; font-size: 16px; padding: 4px 12px; border-radius: 8px; background: rgba(52, 211, 153, 0.2); color: #34d399;">{{
+                            result.grade }}</span>
+                        {% elif result.grade == 'A+' %}
+                        <span
+                            style="font-weight: 800; font-size: 16px; padding: 4px 12px; border-radius: 8px; background: rgba(129, 140, 248, 0.2); color: #818cf8;">{{
+                            result.grade }}</span>
+                        {% elif result.grade == 'A' %}
+                        <span
+                            style="font-weight: 800; font-size: 16px; padding: 4px 12px; border-radius: 8px; background: rgba(96, 165, 250, 0.2); color: #60a5fa;">{{
+                            result.grade }}</span>
+                        {% elif result.grade == 'B+' %}
+                        <span
+                            style="font-weight: 800; font-size: 16px; padding: 4px 12px; border-radius: 8px; background: rgba(167, 139, 250, 0.2); color: #a78bfa;">{{
+                            result.grade }}</span>
+                        {% elif result.grade == 'B' %}
+                        <span
+                            style="font-weight: 800; font-size: 16px; padding: 4px 12px; border-radius: 8px; background: rgba(192, 132, 252, 0.2); color: #c084fc;">{{
+                            result.grade }}</span>
+                        {% elif result.grade == 'C' %}
+                        <span
+                            style="font-weight: 800; font-size: 16px; padding: 4px 12px; border-radius: 8px; background: rgba(251, 191, 36, 0.2); color: #fbbf24;">{{
+                            result.grade }}</span>
+                        {% elif result.grade == 'P' %}
+                        <span
+                            style="font-weight: 800; font-size: 16px; padding: 4px 12px; border-radius: 8px; background: rgba(251, 146, 60, 0.2); color: #fb923c;">{{
+                            result.grade }}</span>
+                        {% else %}
+                        <span
+                            style="font-weight: 800; font-size: 16px; padding: 4px 12px; border-radius: 8px; background: rgba(248, 113, 113, 0.2); color: #f87171;">{{
+                            result.grade|default:"—" }}</span>
+                        {% endif %}
+                    </td>
+                    <td style="color: #94a3b8; font-size: 13px;">{{ result.exam_date|default:"—" }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="9">
+                        <div class="empty-state">
+                            <div class="empty-state-icon">
+                                <span class="material-symbols-outlined" style="font-size: 48px;">inbox</span>
+                            </div>
+                            <p>No results found. Upload marks to see results here.</p>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

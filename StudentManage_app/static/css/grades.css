@@ -1,0 +1,59 @@
+/* Percentage colors */
+.pct-high   { font-weight: 700; color: #34d399; }
+.pct-medium { font-weight: 700; color: #fbbf24; }
+.pct-low    { font-weight: 700; color: #f87171; }
+
+/* Grade badge base */
+.grade-badge {
+    font-weight: 800;
+    font-size: 16px;
+    padding: 4px 12px;
+    border-radius: 8px;
+    display: inline-block;
+}
+
+/* Grade badge colors */
+.grade-O  { background: rgba(52, 211, 153, 0.2);  color: #34d399; }
+.grade-Ap { background: rgba(129, 140, 248, 0.2); color: #818cf8; }
+.grade-A  { background: rgba(96, 165, 250, 0.2);  color: #60a5fa; }
+.grade-Bp { background: rgba(167, 139, 250, 0.2);  color: #a78bfa; }
+.grade-B  { background: rgba(192, 132, 252, 0.2);  color: #c084fc; }
+.grade-C  { background: rgba(251, 191, 36, 0.2);   color: #fbbf24; }
+.grade-P  { background: rgba(251, 146, 60, 0.2);   color: #fb923c; }
+.grade-F  { background: rgba(248, 113, 113, 0.2);  color: #f87171; }
+
+/* Grade distribution text */
+.grade-text-O, .grade-text-Ap, .grade-text-A, .grade-text-Bp,
+.grade-text-B, .grade-text-C, .grade-text-P, .grade-text-F {
+    font-size: 36px;
+    font-weight: 800;
+}
+.grade-text-O  { color: #34d399; }
+.grade-text-Ap { color: #818cf8; }
+.grade-text-A  { color: #60a5fa; }
+.grade-text-Bp { color: #a78bfa; }
+.grade-text-B  { color: #c084fc; }
+.grade-text-C  { color: #fbbf24; }
+.grade-text-P  { color: #fb923c; }
+.grade-text-F  { color: #f87171; }
+
+/* Grade bars */
+.grade-bar-O, .grade-bar-Ap, .grade-bar-A, .grade-bar-Bp,
+.grade-bar-B, .grade-bar-C, .grade-bar-P, .grade-bar-F {
+    height: 100%;
+    border-radius: 6px;
+}
+.grade-bar-O  { background: #34d399; }
+.grade-bar-Ap { background: #818cf8; }
+.grade-bar-A  { background: #60a5fa; }
+.grade-bar-Bp { background: #a78bfa; }
+.grade-bar-B  { background: #c084fc; }
+.grade-bar-C  { background: #fbbf24; }
+.grade-bar-P  { background: #fb923c; }
+.grade-bar-F  { background: #f87171; }
+
+.grade-bar-O, .grade-bar-Ap, .grade-bar-A, .grade-bar-Bp,
+.grade-bar-B, .grade-bar-C, .grade-bar-P, .grade-bar-F {
+    height: 100%;
+    border-radius: 6px;
+}

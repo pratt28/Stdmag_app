@@ -1,0 +1,96 @@
+{% extends 'StudentManage_app/attendance/base.html' %}
+
+{% block title %}Calculate SGPA/CGPA{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <a href="{% url 'result_dashboard' %}" class="btn btn-surface btn-sm" style="margin-bottom: 15px;">
+        <span class="material-symbols-outlined" style="font-size: 18px;">arrow_back</span>
+        Back
+    </a>
+    <h1>
+        <span class="material-symbols-outlined" style="font-size: 32px; vertical-align: middle; margin-right: 10px;">calculate</span>
+        Calculate & Publish Grades
+    </h1>
+    <p>Generate SGPA and CGPA for all students in a semester</p>
+</div>
+
+<div class="card" style="max-width: 600px; margin: 0 auto;">
+    <div class="card-header">
+        <span class="card-title">
+            <span class="material-symbols-outlined" style="font-size: 20px; vertical-align: middle; margin-right: 8px;">publish</span>
+            Publish Semester Grades
+        </span>
+    </div>
+    <div style="padding: 30px;">
+        <form method="post">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label for="{{ form.semester.id_for_label }}">
+                    <span class="material-symbols-outlined" style="font-size: 16px; vertical-align: middle; margin-right: 5px;">calendar_today</span>
+                    Semester *
+                </label>
+                {{ form.semester }}
+                {% if form.semester.errors %}
+                <div class="error-message">{{ form.semester.errors }}</div>
+                {% endif %}
+            </div>
+            
+            <div class="form-group">
+                <label for="{{ form.year.id_for_label }}">
+                    <span class="material-symbols-outlined" style="font-size: 16px; vertical-align: middle; margin-right: 5px;">school</span>
+                    Year *
+                </label>
+                {{ form.year }}
+                {% if form.year.errors %}
+                <div class="error-message">{{ form.year.errors }}</div>
+                {% endif %}
+            </div>
+            
+            <div class="form-group" style="background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.3); border-radius: 12px; padding: 20px; margin-top: 20px;">
+                <div style="display: flex; align-items: start; gap: 12px;">
+                    {{ form.confirm_publish }}
+                    <label for="{{ form.confirm_publish.id_for_label }}" style="margin: 0; color: #fbbf24; font-weight: 600;">
+                        {{ form.confirm_publish.label }}
+                    </label>
+                </div>
+                {% if form.confirm_publish.errors %}
+                <div class="error-message" style="margin-top: 10px;">{{ form.confirm_publish.errors }}</div>
+                {% endif %}
+            </div>
+            
+            <div style="display: flex; gap: 15px; margin-top: 25px;">
+                <button type="submit" class="btn btn-primary" style="flex: 1; background: linear-gradient(135deg, #f59e0b, #d97706);">
+                    <span class="material-symbols-outlined">publish</span>
+                    Publish Grades
+                </button>
+                <a href="{% url 'result_dashboard' %}" class="btn btn-surface">
+                    <span class="material-symbols-outlined">close</span>
+                    Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card" style="margin-top: 30px;">
+    <div class="card-header">
+        <span class="card-title">
+            <span class="material-symbols-outlined" style="font-size: 20px; vertical-align: middle; margin-right: 8px;">info</span>
+            How It Works
+        </span>
+    </div>
+    <div style="padding: 25px; color: #94a3b8; line-height: 1.8;">
+        <p><strong style="color: #e2e8f0;">SGPA Calculation:</strong> Σ(Credits × Grade Points) / Σ(Credits) for all subjects in the semester.</p>
+        <p><strong style="color: #e2e8f0;">CGPA Calculation:</strong> Cumulative average of all published semester SGPA values, weighted by credits.</p>
+        <p><strong style="color: #e2e8f0;">Relative Grading:</strong> Grades are calculated based on class performance (mean ± standard deviation).</p>
+        <p style="margin-top: 15px; padding: 15px; background: rgba(239, 68, 68, 0.1); border-radius: 8px; border-left: 4px solid #ef4444;">
+            <span class="material-symbols-outlined" style="font-size: 18px; vertical-align: middle; margin-right: 8px; color: #f87171;">warning</span>
+            <strong style="color: #f87171;">Warning:</strong> Once published, grades cannot be modified. Please verify all marks before publishing.
+        </p>
+    </div>
+</div>
+
+{% endblock %}

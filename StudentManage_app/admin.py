@@ -1,6 +1,4 @@
 from django.contrib import admin
-from .models import (Student,Department,Subject,Teacher,Attendance,AttendanceSession,Result,Fee)
-from django.contrib import admin
 from django import forms
 from .models import Teacher, Department, Student, Subject, AttendanceSession, Attendance, Result, Fee
 

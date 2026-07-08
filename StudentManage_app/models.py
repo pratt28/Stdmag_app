@@ -262,6 +262,90 @@ class Result(models.Model):
     def __str__(self):
         return f"{self.student.name} - {self.subject.subject_name}"
 
+# ============================================================
+# ENHANCED RESULT SYSTEM
+# ============================================================
+
+class ExamType(models.Model):
+    """Types of exams: Mid-Term, End-Term, Quiz, Assignment, etc."""
+    name = models.CharField(max_length=50)
+    code = models.CharField(max_length=20, unique=True)
+    weightage = models.DecimalField(max_digits=5, decimal_places=2, default=0.0, 
+                                     help_text="Weightage in % for overall calculation")
+
+    class Meta:
+        ordering = ['name']
+
+    def __str__(self):
+        return f"{self.name} ({self.weightage}%)"
+
+
+class StudentResult(models.Model):
+    """Enhanced result model with relative grading support"""
+    student = models.ForeignKey(Student, on_delete=models.CASCADE, related_name='student_results')
+    subject = models.ForeignKey(Subject, on_delete=models.CASCADE, related_name='subject_results')
+    exam_type = models.ForeignKey(ExamType, on_delete=models.CASCADE, related_name='exam_results')
+
+    # Marks
+    marks_obtained = models.DecimalField(max_digits=5, decimal_places=2)
+    max_marks = models.DecimalField(max_digits=5, decimal_places=2, default=100.00)
+
+    # Calculated fields
+    percentage = models.DecimalField(max_digits=5, decimal_places=2, default=0.00)
+    grade = models.CharField(max_length=5, blank=True, null=True)
+    grade_points = models.DecimalField(max_digits=3, decimal_places=2, default=0.00)
+
+    # Metadata
+    exam_date = models.DateField(null=True, blank=True)
+    semester = models.CharField(max_length=20, choices=Subject.SEMESTER_CHOICES, null=True, blank=True)
+    year = models.CharField(max_length=20, choices=Subject.YEAR_CHOICES, null=True, blank=True)
+
+    # Audit
+    created_by = models.ForeignKey(Teacher, on_delete=models.SET_NULL, null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        unique_together = ['student', 'subject', 'exam_type']
+        ordering = ['-exam_date', 'subject__subject_name']
+
+    def __str__(self):
+        return f"{self.student.name} - {self.subject.subject_name} - {self.exam_type.name}"
+
+    def save(self, *args, **kwargs):
+        # Auto-calculate percentage
+        if self.max_marks and self.max_marks > 0:
+            self.percentage = (self.marks_obtained / self.max_marks) * 100
+        super().save(*args, **kwargs)
+
+
+class SemesterGradeSheet(models.Model):
+    """Aggregated semester results per student"""
+    student = models.ForeignKey(Student, on_delete=models.CASCADE, related_name='semester_sheets')
+    semester = models.CharField(max_length=20, choices=Subject.SEMESTER_CHOICES)
+    year = models.CharField(max_length=20, choices=Subject.YEAR_CHOICES)
+
+    # Calculated fields
+    total_credits = models.DecimalField(max_digits=5, decimal_places=2, default=0.00)
+    total_grade_points = models.DecimalField(max_digits=6, decimal_places=2, default=0.00)
+    sgpa = models.DecimalField(max_digits=4, decimal_places=2, default=0.00)
+    cgpa = models.DecimalField(max_digits=4, decimal_places=2, default=0.00)
+
+    # Status
+    is_published = models.BooleanField(default=False)
+    published_at = models.DateTimeField(null=True, blank=True)
+    published_by = models.ForeignKey(Teacher, on_delete=models.SET_NULL, null=True, blank=True)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        unique_together = ['student', 'semester', 'year']
+        ordering = ['-year', '-semester']
+
+    def __str__(self):
+        return f"{self.student.name} - {self.year} {self.semester}"
+
 
 class Fee(models.Model):
     FEE_TYPES = (

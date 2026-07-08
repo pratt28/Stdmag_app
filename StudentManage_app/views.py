@@ -7,7 +7,11 @@ from django.contrib.auth.models import User
 from django.core.paginator import Paginator
 from django.db.models.functions import TruncMonth
 from collections import defaultdict
-from django.db.models import Count, Q, Sum, Case, When, FloatField, F
+from django.db.models import Count, Q, Sum, Case, When, FloatField, F, Avg, Max, Min
+from decimal import Decimal
+from .grading_utils import (calculate_relative_grades, calculate_sgpa, calculate_cgpa,
+    generate_semester_grade_sheet, GRADE_SCALE
+)
 import json
 from django.db import transaction
 from django.utils import timezone
@@ -15,9 +19,8 @@ from datetime import timedelta
 import hashlib
 from functools import wraps
 from .forms import StudentForm, DepartmentForm, SubjectForm, SubjectSelectForm
-from .models import (Student, Department, Teacher, Fee, Attendance, Result, Subject,AttendanceSession, TeacherSubject)
+from .models import (ExamType, SemesterGradeSheet, Student, Department, StudentResult, Teacher, Fee, Attendance, Result, Subject, AttendanceSession, TeacherSubject)
 import time
-from collections import defaultdict
 import qrcode
 import qrcode.image.svg
 from io import BytesIO
@@ -27,14 +30,15 @@ from .forms import (
     AttendanceSessionForm, 
     AttendanceFilterForm, 
     LowAttendanceFilterForm, 
-    QRCheckinForm
+    QRCheckinForm,
+    ExamTypeForm, ResultFilterForm, MarksUploadForm, SingleMarkEntryForm, GradePublishForm, 
+
 )
 from .models import AttendanceSession, Attendance, Subject, Student, Department, Teacher
 # from django.views.decorators.cache import cache_control
 from django.views.decorators.cache import never_cache
 
 
- 
 def custom_logout(request):
     logout(request)
     request.session.flush()
@@ -1335,7 +1339,411 @@ def low_attendance_report(request):
 def result_list(request):
     results = Result.objects.all()
     return render(request, 'StudentManage_app/results.html', {'results': results})
+@teacher_login_required
+def result_dashboard(request):
+    """Results dashboard with overview statistics"""
+    teacher = get_teacher(request)
+    
+    from .models import TeacherSubject
+    assigned_subjects = TeacherSubject.objects.filter(
+        teacher=teacher, is_active=True
+    ).select_related('subject')
+    
+    subject_ids = [ts.subject_id for ts in assigned_subjects]
+    
+    total_subjects = len(subject_ids)
+    total_results = StudentResult.objects.filter(
+        subject_id__in=subject_ids
+    ).count()
+    
+    recent_results = StudentResult.objects.filter(
+        subject_id__in=subject_ids
+    ).select_related('student', 'subject', 'exam_type').order_by('-created_at')[:10]
+    
+    subject_stats = []
+    for subject in Subject.objects.filter(id__in=subject_ids):
+        results = StudentResult.objects.filter(subject=subject)
+        avg_marks = results.aggregate(avg=Avg('percentage'))['avg'] or 0
+        total_students = results.values('student').distinct().count()
+        
+        subject_stats.append({
+            'subject': subject,
+            'total_students': total_students,
+            'avg_marks': round(avg_marks, 1),
+            'results_count': results.count()
+        })
+    
+    grade_counts = {}
+    for grade in GRADE_SCALE.keys():
+        count = StudentResult.objects.filter(
+            subject_id__in=subject_ids, grade=grade
+        ).count()
+        if count > 0:
+            grade_counts[grade] = count
+    
+    context = {
+        'teacher': teacher,
+        'total_subjects': total_subjects,
+        'total_results': total_results,
+        'recent_results': recent_results,
+        'subject_stats': subject_stats,
+        'grade_counts': grade_counts,
+    }
+    return render(request, 'StudentManage_app/results/result_dashboard.html', context)
 
+
+@teacher_login_required
+def upload_marks(request):
+    """Upload marks for multiple students at once"""
+    teacher = get_teacher(request)
+    
+    if request.method == 'POST':
+        form = MarksUploadForm(teacher=teacher, data=request.POST)
+        if form.is_valid():
+            data = form.cleaned_data
+            subject = data['subject']
+            exam_type = data['exam_type']
+            exam_date = data.get('exam_date')
+            max_marks = data['max_marks']
+            
+            students = Student.objects.filter(
+                department=subject.department,
+                year=subject.year
+            ).order_by('roll_no')
+            
+            if not students.exists():
+                messages.error(request, f"No students found for {subject.year} in {subject.department.name}")
+                return redirect('upload_marks')
+            
+            request.session['upload_context'] = {
+                'subject_id': subject.id,
+                'exam_type_id': exam_type.id,
+                'exam_date': exam_date.isoformat() if exam_date else None,
+                'max_marks': str(max_marks),
+                'semester': subject.semester,
+                'year': subject.year,
+            }
+            
+            return redirect('enter_marks')
+    else:
+        form = MarksUploadForm(teacher=teacher)
+    
+    context = {
+        'form': form,
+        'teacher': teacher,
+    }
+    return render(request, 'StudentManage_app/results/upload_marks.html', context)
+
+
+@teacher_login_required
+def enter_marks(request):
+    """Enter marks for each student"""
+    teacher = get_teacher(request)
+    
+    upload_context = request.session.get('upload_context')
+    if not upload_context:
+        messages.error(request, "Please select subject and exam type first.")
+        return redirect('upload_marks')
+    
+    subject = get_object_or_404(Subject, id=upload_context['subject_id'])
+    exam_type = get_object_or_404(ExamType, id=upload_context['exam_type_id'])
+    max_marks = Decimal(upload_context['max_marks'])
+    
+    students = Student.objects.filter(
+        department=subject.department,
+        year=subject.year
+    ).order_by('roll_no')
+    
+    existing_results = {
+        r.student_id: r for r in 
+        StudentResult.objects.filter(
+            subject=subject, exam_type=exam_type
+        )
+    }
+    
+    if request.method == 'POST':
+        marks_data = []
+        has_errors = False
+        
+        for student in students:
+            mark_key = f'marks_{student.id}'
+            marks_str = request.POST.get(mark_key, '').strip()
+            
+            if marks_str:
+                try:
+                    marks = Decimal(marks_str)
+                    if marks < 0 or marks > max_marks:
+                        messages.error(request, 
+                            f"Invalid marks for {student.name}: must be between 0 and {max_marks}")
+                        has_errors = True
+                        continue
+                    
+                    marks_data.append({
+                        'student': student,
+                        'marks': marks,
+                    })
+                except:
+                    messages.error(request, f"Invalid marks format for {student.name}")
+                    has_errors = True
+        
+        if not has_errors and marks_data:
+            with transaction.atomic():
+                for item in marks_data:
+                    StudentResult.objects.update_or_create(
+                        student=item['student'],
+                        subject=subject,
+                        exam_type=exam_type,
+                        defaults={
+                            'marks_obtained': item['marks'],
+                            'max_marks': max_marks,
+                            'exam_date': upload_context.get('exam_date'),
+                            'semester': upload_context.get('semester'),
+                            'year': upload_context.get('year'),
+                            'created_by': teacher,
+                        }
+                    )
+            
+            result = calculate_relative_grades(
+                subject.id, exam_type.id,
+                upload_context.get('semester'),
+                upload_context.get('year')
+            )
+            
+            messages.success(
+                request, 
+                f"Marks uploaded for {len(marks_data)} students. "
+                f"Class average: {result['stats']['average']}%, "
+                f"Highest: {result['stats']['highest']}%, "
+                f"Lowest: {result['stats']['lowest']}%."
+            )
+            
+            del request.session['upload_context']
+            return redirect('result_list')
+    
+    context = {
+        'subject': subject,
+        'exam_type': exam_type,
+        'max_marks': max_marks,
+        'students': students,
+        'existing_results': existing_results,
+        'teacher': teacher,
+    }
+    return render(request, 'StudentManage_app/results/enter_marks.html', context)
+
+
+@teacher_login_required
+def result_list_view(request):
+    """List all results with filtering"""
+    teacher = get_teacher(request)
+    
+    from .models import TeacherSubject
+    assigned_subjects = TeacherSubject.objects.filter(
+        teacher=teacher, is_active=True
+    ).values_list('subject_id', flat=True)
+    
+    results = StudentResult.objects.filter(
+        subject_id__in=assigned_subjects
+    ).select_related('student', 'subject', 'exam_type').order_by('-created_at')
+    
+    form = ResultFilterForm(request.GET or None)
+    if form.is_valid():
+        data = form.cleaned_data
+        if data.get('department'):
+            results = results.filter(subject__department=data['department'])
+        if data.get('year'):
+            results = results.filter(subject__year=data['year'])
+        if data.get('semester'):
+            results = results.filter(semester=data['semester'])
+        if data.get('subject'):
+            results = results.filter(subject=data['subject'])
+        if data.get('exam_type'):
+            results = results.filter(exam_type=data['exam_type'])
+    
+    total_results = results.count()
+    avg_percentage = results.aggregate(avg=Avg('percentage'))['avg'] or 0
+    
+    context = {
+        'results': results,
+        'form': form,
+        'total_results': total_results,
+        'avg_percentage': round(avg_percentage, 1),
+        'teacher': teacher,
+    }
+    return render(request, 'StudentManage_app/results/result_list.html', context)
+
+
+@teacher_login_required
+def subject_result_detail(request, subject_id):
+    """Detailed results for a specific subject"""
+    teacher = get_teacher(request)
+    subject = get_object_or_404(Subject, id=subject_id)
+    
+    from .models import TeacherSubject
+    if not TeacherSubject.objects.filter(teacher=teacher, subject=subject, is_active=True).exists():
+        messages.error(request, "You don't have access to this subject's results.")
+        return redirect('result_dashboard')
+    
+    results = StudentResult.objects.filter(
+        subject=subject
+    ).select_related('student', 'exam_type').order_by('-exam_date', 'student__roll_no')
+    
+    exam_types = ExamType.objects.filter(
+        exam_results__subject=subject
+    ).distinct()
+    
+    exam_stats = []
+    for et in exam_types:
+        et_results = results.filter(exam_type=et)
+        stats = et_results.aggregate(
+            avg=Avg('percentage'),
+            highest=Max('percentage'),
+            lowest=Min('percentage'),
+            count=Count('id')
+        )
+        exam_stats.append({
+            'exam_type': et,
+            'avg': round(stats['avg'] or 0, 1),
+            'highest': round(stats['highest'] or 0, 1),
+            'lowest': round(stats['lowest'] or 0, 1),
+            'count': stats['count']
+        })
+    
+    grade_dist = {}
+    for grade in GRADE_SCALE.keys():
+        count = results.filter(grade=grade).count()
+        if count > 0:
+            grade_dist[grade] = count
+    
+    total_results = results.count()
+    context = {
+        'subject': subject,
+        'results': results,
+        'exam_stats': exam_stats,
+        'grade_dist': grade_dist,
+        'total_results': total_results,
+        'teacher': teacher,
+    }
+    return render(request, 'StudentManage_app/results/subject_result_detail.html', context)
+
+
+@teacher_login_required
+def calculate_semester_grades(request):
+    """Calculate and publish semester grades (SGPA/CGPA)"""
+    teacher = get_teacher(request)
+    
+    if request.method == 'POST':
+        form = GradePublishForm(request.POST)
+        if form.is_valid():
+            data = form.cleaned_data
+            semester = data['semester']
+            year = data['year']
+            
+            students = Student.objects.filter(
+                student_results__semester=semester,
+                student_results__year=year
+            ).distinct()
+            
+            generated_count = 0
+            for student in students:
+                sheet = generate_semester_grade_sheet(
+                    student, semester, year, published_by=teacher
+                )
+                generated_count += 1
+            
+            messages.success(
+                request,
+                f"Semester grades calculated and published for {generated_count} students."
+            )
+            return redirect('semester_grade_list')
+    else:
+        form = GradePublishForm()
+    
+    context = {
+        'form': form,
+        'teacher': teacher,
+    }
+    return render(request, 'StudentManage_app/results/calculate_grades.html', context)
+
+
+@teacher_login_required
+def semester_grade_list(request):
+    """List all semester grade sheets"""
+    teacher = get_teacher(request)
+    
+    sheets = SemesterGradeSheet.objects.filter(
+        is_published=True
+    ).select_related('student').order_by('-year', '-semester', 'student__name')
+    
+    year_filter = request.GET.get('year')
+    semester_filter = request.GET.get('semester')
+    
+    if year_filter:
+        sheets = sheets.filter(year=year_filter)
+    if semester_filter:
+        sheets = sheets.filter(semester=semester_filter)
+    
+    context = {
+        'sheets': sheets,
+        'teacher': teacher,
+        'year_choices': Subject.YEAR_CHOICES,
+        'semester_choices': Subject.SEMESTER_CHOICES,
+    }
+    return render(request, 'StudentManage_app/results/semester_grade_list.html', context)
+
+
+@teacher_login_required
+def student_grade_card(request, student_id):
+    """View complete grade card for a student"""
+    teacher = get_teacher(request)
+    student = get_object_or_404(Student, id=student_id)
+    
+    sheets = SemesterGradeSheet.objects.filter(
+        student=student,
+        is_published=True
+    ).order_by('year', 'semester')
+    
+    semester_details = []
+    for sheet in sheets:
+        results = StudentResult.objects.filter(
+            student=student,
+            semester=sheet.semester,
+            year=sheet.year
+        ).select_related('subject', 'exam_type')
+        
+        semester_details.append({
+            'sheet': sheet,
+            'results': results
+        })
+    
+    context = {
+        'student': student,
+        'sheets': sheets,
+        'semester_details': semester_details,
+        'teacher': teacher,
+    }
+    return render(request, 'StudentManage_app/results/student_grade_card.html', context)
+
+@teacher_login_required
+def exam_type_list(request):
+    """List and manage exam types"""
+    teacher = get_teacher(request)
+    exam_types = ExamType.objects.all().order_by('name')
+    
+    if request.method == 'POST':
+        form = ExamTypeForm(request.POST)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Exam type created successfully!")
+            return redirect('exam_type_list')
+    else:
+        form = ExamTypeForm()
+    
+    context = {
+        'exam_types': exam_types,
+        'form': form,
+        'teacher': teacher,
+    }
+    return render(request, 'StudentManage_app/results/exam_type_list.html', context)
 
 def fee_list(request):
     fees = Fee.objects.all()

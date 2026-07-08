@@ -1,0 +1,194 @@
+{% extends 'StudentManage_app/attendance/base.html' %}
+
+{% block title %}{{ subject.subject_name }} - Results{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <a href="{% url 'result_dashboard' %}" class="btn btn-surface btn-sm" style="margin-bottom: 15px;">
+        <span class="material-symbols-outlined" style="font-size: 18px;">arrow_back</span>
+        Back
+    </a>
+    <h1>
+        <span class="material-symbols-outlined"
+            style="font-size: 32px; vertical-align: middle; margin-right: 10px;">analytics</span>
+        {{ subject.subject_name }}
+    </h1>
+    <p>{{ subject.department.name|default:"-" }} | {{ subject.year|default:"-" }} | {{ subject.semester|default:"-" }} |
+        Credits: {{ subject.credits }}</p>
+</div>
+
+<div class="stats-grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); margin-bottom: 30px;">
+    {% for stat in exam_stats %}
+    <div class="stat-card">
+        <div class="stat-icon" style="background: rgba(99, 102, 241, 0.2); color: #818cf8;">
+            <span class="material-symbols-outlined">assignment</span>
+        </div>
+        <div class="stat-value" style="font-size: 18px;">{{ stat.exam_type.name }}</div>
+        <div class="stat-label">Avg: {{ stat.avg }}% | High: {{ stat.highest }}%</div>
+        <div style="font-size: 12px; color: #94a3b8; margin-top: 5px;">{{ stat.count }} students</div>
+    </div>
+    {% empty %}
+    <div class="stat-card">
+        <div class="stat-icon" style="background: rgba(148, 163, 184, 0.2); color: #94a3b8;">
+            <span class="material-symbols-outlined">info</span>
+        </div>
+        <div class="stat-value" style="font-size: 16px;">No Exams</div>
+        <div class="stat-label">Upload marks to see stats</div>
+    </div>
+    {% endfor %}
+</div>
+
+<div class="card" style="margin-bottom: 30px;">
+    <div class="card-header">
+        <span class="card-title">
+            <span class="material-symbols-outlined"
+                style="font-size: 20px; vertical-align: middle; margin-right: 8px;">bar_chart</span>
+            Grade Distribution
+        </span>
+    </div>
+    <div style="padding: 20px;">
+        {% if grade_dist %}
+        <div style="display: flex; gap: 15px; flex-wrap: wrap;">
+            {% for grade, count in grade_dist.items %}
+            <div
+                style="flex: 1; min-width: 100px; background: rgba(30, 41, 59, 0.6); border: 1px solid rgba(148, 163, 184, 0.1); border-radius: 12px; padding: 20px; text-align: center;">
+                {% if grade == 'O' %}
+                <div class="grade-text-O">{{ grade }}</div>
+                {% elif grade == 'A+' %}
+                <div class="grade-text-Ap">{{ grade }}</div>
+                {% elif grade == 'A' %}
+                <div class="grade-text-A">{{ grade }}</div>
+                {% elif grade == 'B+' %}
+                <div class="grade-text-Bp">{{ grade }}</div>
+                {% elif grade == 'B' %}
+                <div class="grade-text-B">{{ grade }}</div>
+                {% elif grade == 'C' %}
+                <div class="grade-text-C">{{ grade }}</div>
+                {% elif grade == 'P' %}
+                <div class="grade-text-P">{{ grade }}</div>
+                {% else %}
+                <div class="grade-text-F">{{ grade }}</div>
+                {% endif %}
+                <div style="font-size: 14px; color: #94a3b8; margin-top: 5px;">{{ count }} students</div>
+                <div
+                    style="margin-top: 10px; background: rgba(15, 23, 42, 0.5); border-radius: 6px; height: 6px; overflow: hidden;">
+                    {% widthratio count results.count 100 as bar_width %}
+                    {% if grade == 'O' %}
+                    <div class="grade-bar-O" ></div>
+                    {% elif grade == 'A+' %}
+                    <div class="grade-bar-Ap" ></div>
+                    {% elif grade == 'A' %}
+                    <div class="grade-bar-A" ></div>
+                    {% elif grade == 'B+' %}
+                    <div class="grade-bar-Bp"  ></div>
+                    {% elif grade == 'B' %}
+                    <div class="grade-bar-B" ></div>
+                    {% elif grade == 'C' %}
+                    <div class="grade-bar-C" ></div>
+                    {% elif grade == 'P' %}
+                    <div class="grade-bar-P" ></div>
+                    {% else %}
+                    <div class="grade-bar-F" ></div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-state-icon">
+                <span class="material-symbols-outlined" style="font-size: 48px;">bar_chart</span>
+            </div>
+            <p>No grade data available yet.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <span class="card-title">
+            <span class="material-symbols-outlined"
+                style="font-size: 20px; vertical-align: middle; margin-right: 8px;">table_chart</span>
+            All Student Results
+        </span>
+    </div>
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Student</th>
+                    <th>Roll No</th>
+                    <th>Exam</th>
+                    <th>Marks</th>
+                    <th>%</th>
+                    <th>Grade</th>
+                    <th>Points</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for result in results %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td><strong>{{ result.student.name }}</strong></td>
+                    <td><code
+                            style="background: rgba(99, 102, 241, 0.15); color: #818cf8; padding: 4px 8px; border-radius: 6px; font-size: 12px;">{{ result.student.roll_no }}</code>
+                    </td>
+                    <td>{{ result.exam_type.name }}</td>
+                    <td><strong>{{ result.marks_obtained }} / {{ result.max_marks }}</strong></td>
+                    <td>
+                        {% if result.percentage >= 70 %}
+                        <span class="pct-high">{{ result.percentage }}%</span>
+                        {% elif result.percentage >= 50 %}
+                        <span class="pct-medium">{{ result.percentage }}%</span>
+                        {% else %}
+                        <span class="pct-low">{{ result.percentage }}%</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if result.grade == 'O' %}
+                        <span class="grade-badge grade-O">{{ result.grade }}</span>
+                        {% elif result.grade == 'A+' %}
+                        <span class="grade-badge grade-Ap">{{ result.grade }}</span>
+                        {% elif result.grade == 'A' %}
+                        <span class="grade-badge grade-A">{{ result.grade }}</span>
+                        {% elif result.grade == 'B+' %}
+                        <span class="grade-badge grade-Bp">{{ result.grade }}</span>
+                        {% elif result.grade == 'B' %}
+                        <span class="grade-badge grade-B">{{ result.grade }}</span>
+                        {% elif result.grade == 'C' %}
+                        <span class="grade-badge grade-C">{{ result.grade }}</span>
+                        {% elif result.grade == 'P' %}
+                        <span class="grade-badge grade-P">{{ result.grade }}</span>
+                        {% else %}
+                        <span class="grade-badge grade-F">{{ result.grade|default:"-" }}</span>
+                        {% endif %}
+                    </td>
+                    <td style="font-weight: 700; color: #e2e8f0;">{{ result.grade_points }}</td>
+                    <td style="color: #94a3b8; font-size: 13px;">{{ result.exam_date|default:"-" }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="9">
+                        <div class="empty-state">
+                            <div class="empty-state-icon">
+                                <span class="material-symbols-outlined" style="font-size: 48px;">inbox</span>
+                            </div>
+                            <p>No results uploaded for this subject yet.</p>
+                            <a href="{% url 'upload_marks' %}" class="btn btn-primary btn-sm" style="margin-top: 15px;">
+                                <span class="material-symbols-outlined">upload_file</span>
+                                Upload Marks
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

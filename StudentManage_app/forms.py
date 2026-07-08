@@ -1,6 +1,8 @@
 from django import forms
 from dal import autocomplete
-from .models import Student,Department,Subject,AttendanceSession,Attendance,Teacher
+from .models import (Student,Department,Subject,AttendanceSession,Attendance,Teacher,StudentResult
+,SemesterGradeSheet,ExamType)
+from django.db.models import Q
 
 class StudentForm(forms.ModelForm):
     class Meta:
@@ -194,4 +196,129 @@ class LowAttendanceFilterForm(forms.Form):
             'class': 'form-control',
             'placeholder': 'Threshold %'
         })
+    )
+
+class ExamTypeForm(forms.ModelForm):
+    """Form for creating exam types"""
+    class Meta:
+        model = ExamType
+        fields = ['name', 'code', 'weightage']
+        widgets = {
+            'name': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'e.g., Mid-Term Examination'}),
+            'code': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'e.g., MID'}),
+            'weightage': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01', 'min': '0', 'max': '100'}),
+        }
+
+
+class MarksUploadForm(forms.Form):
+    """Form for uploading marks for multiple students"""
+    subject = forms.ModelChoiceField(
+        queryset=Subject.objects.all().order_by('department__name', 'year', 'semester', 'subject_name'),
+        widget=forms.Select(attrs={'class': 'form-control'}),
+        label="Subject"
+    )
+    exam_type = forms.ModelChoiceField(
+        queryset=ExamType.objects.all().order_by('name'),
+        widget=forms.Select(attrs={'class': 'form-control'}),
+        label="Exam Type"
+    )
+    exam_date = forms.DateField(
+        widget=forms.DateInput(attrs={'type': 'date', 'class': 'form-control'}),
+        label="Exam Date",
+        required=False
+    )
+    max_marks = forms.DecimalField(
+        initial=100.00,
+        widget=forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01'}),
+        label="Maximum Marks"
+    )
+    
+    def __init__(self, teacher=None, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if teacher:
+            from .models import TeacherSubject
+            assigned_subject_ids = TeacherSubject.objects.filter(
+                teacher=teacher, is_active=True
+            ).values_list('subject_id', flat=True)
+            
+            self.fields['subject'].queryset = Subject.objects.filter(
+                Q(id__in=assigned_subject_ids) | Q(department=teacher.department)
+            ).distinct().order_by('subject_name')
+
+
+class SingleMarkEntryForm(forms.ModelForm):
+    """Form for entering marks for a single student"""
+    class Meta:
+        model = StudentResult
+        fields = ['marks_obtained', 'max_marks', 'exam_date']
+        widgets = {
+            'marks_obtained': forms.NumberInput(attrs={
+                'class': 'form-control',
+                'step': '0.01',
+                'min': '0',
+                'placeholder': 'Enter marks'
+            }),
+            'max_marks': forms.NumberInput(attrs={
+                'class': 'form-control',
+                'step': '0.01',
+                'readonly': 'readonly'
+            }),
+            'exam_date': forms.DateInput(attrs={
+                'type': 'date',
+                'class': 'form-control'
+            }),
+        }
+
+
+class ResultFilterForm(forms.Form):
+    """Form for filtering results"""
+    department = forms.ModelChoiceField(
+        queryset=None,
+        widget=forms.Select(attrs={'class': 'form-control'}),
+        required=False,
+        empty_label="All Departments"
+    )
+    year = forms.ChoiceField(
+        choices=[('', 'All Years')] + list(Subject.YEAR_CHOICES),
+        widget=forms.Select(attrs={'class': 'form-control'}),
+        required=False
+    )
+    semester = forms.ChoiceField(
+        choices=[('', 'All Semesters')] + list(Subject.SEMESTER_CHOICES),
+        widget=forms.Select(attrs={'class': 'form-control'}),
+        required=False
+    )
+    subject = forms.ModelChoiceField(
+        queryset=Subject.objects.all(),
+        widget=forms.Select(attrs={'class': 'form-control'}),
+        required=False,
+        empty_label="All Subjects"
+    )
+    exam_type = forms.ModelChoiceField(
+        queryset=ExamType.objects.all(),
+        widget=forms.Select(attrs={'class': 'form-control'}),
+        required=False,
+        empty_label="All Exam Types"
+    )
+    
+    def __init__(self, *args, **kwargs):
+        from .models import Department
+        super().__init__(*args, **kwargs)
+        self.fields['department'].queryset = Department.objects.all().order_by('name')
+
+
+class GradePublishForm(forms.Form):
+    """Form for publishing grades"""
+    semester = forms.ChoiceField(
+        choices=Subject.SEMESTER_CHOICES,
+        widget=forms.Select(attrs={'class': 'form-control'})
+    )
+    year = forms.ChoiceField(
+        choices=Subject.YEAR_CHOICES,
+        widget=forms.Select(attrs={'class': 'form-control'})
+    )
+    confirm_publish = forms.BooleanField(
+        required=True,
+        widget=forms.CheckboxInput(attrs={'class': 'form-check-input'}),
+        label="I confirm that all marks have been verified and I want to publish the grades"
     )

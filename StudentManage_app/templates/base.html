@@ -1,10 +1,11 @@
-{% comment %} {% load static %} {% endcomment %}
+
 <html class="dark" lang="en">
 <head>
+    {% load static %}
     <meta charset="utf-8"/>
     <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
     <title>{% block title %}Student Management{% endblock %}</title>
-    
+    <link rel="stylesheet" href="{% static 'css/grades.css' %}"/>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
     <!-- Material Symbols -->
@@ -12,6 +13,7 @@
     <!-- Google Fonts: Inter -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet"/>
     {% comment %} <link rel="stylesheet" href="{% static 'css/styles.css' %}"/> {% endcomment %}
+    
     <script id="tailwind-config">
         tailwind.config = {
             darkMode: "class",
@@ -279,7 +281,7 @@
                 }, 100);
             });
         });
-         {% comment %} <!-- BACK BUTTON PREVENTION - MUST BE FIRST --> {% endcomment %}
+        
    
         (function() {
             // Disable bfcache completely
@@ -291,8 +293,7 @@
                     }
                 };
             }
-            
-
+        })();
     </script>
     
     {% block extra_js %}{% endblock %}
