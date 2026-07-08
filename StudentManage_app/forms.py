@@ -5,7 +5,8 @@ from .models import Student,Department,Subject,AttendanceSession,Attendance,Teac
 class StudentForm(forms.ModelForm):
     class Meta:
         model = Student
-        fields = '__all__'  #the auto generated form will include all the fields of the model
+        fields = ['name', 'roll_no', 'email', 'phone', 'department', 
+                  'year', 'gender', 'dob', 'address', 'photo', 'is_student_active']
         widgets = {
             # in html this looks like <input type="text" class="form-control">
             'name': forms.TextInput(attrs={'class': 'form-control'}),
@@ -17,7 +18,20 @@ class StudentForm(forms.ModelForm):
             'gender': forms.Select(attrs={'class': 'form-control'}),
             'dob': forms.DateInput(attrs={'type': 'date','class': 'form-control'}),
             'address': forms.Textarea(attrs={'class': 'form-control'}),
+            'is_student_active': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
         }
+        
+        #for setting default password for new students
+    def save(self, commit=True):
+        student = super().save(commit=False)
+        
+        # Set default password if not already set
+        if not student.password_hash or student.password_hash == '':
+            student.set_password('student123')
+        
+        if commit:
+            student.save()
+        return student
         
 class DepartmentForm(forms.ModelForm):
     class Meta:

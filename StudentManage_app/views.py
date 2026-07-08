@@ -190,7 +190,8 @@ def dashboard(request):
 # ============================================================
 # STUDENT CRUD (Admin)
 # ============================================================
-#  
+
+
 @login_required
 def student_list(request):
     students = Student.objects.all().order_by('-created_at')
@@ -231,19 +232,34 @@ def student_detail(request, id):
     return render(request, 'StudentManage_app/detail.html', context)
 
  
+# @login_required
+# def edit_student(request, id):
+#     student = get_object_or_404(Student, id=id)
+#     if request.method == 'POST':
+#         form = StudentForm(request.POST, request.FILES, instance=student)
+#         if form.is_valid():
+#             form.save()
+#             return redirect('student_list')
+#     else:
+#         form = StudentForm(instance=student)
+#     context = {'form': form, 'student': student}
+#     return render(request, 'StudentManage_app/edit.html', context)
 @login_required
 def edit_student(request, id):
     student = get_object_or_404(Student, id=id)
     if request.method == 'POST':
         form = StudentForm(request.POST, request.FILES, instance=student)
         if form.is_valid():
-            form.save()
+            updated_student = form.save(commit=False)
+            # Preserve existing password if not set in form
+            if not updated_student.password_hash or updated_student.password_hash == '':
+                updated_student.password_hash = student.password_hash
+            updated_student.save()
             return redirect('student_list')
     else:
         form = StudentForm(instance=student)
     context = {'form': form, 'student': student}
     return render(request, 'StudentManage_app/edit.html', context)
-
  
 @login_required
 def delete_student(request, id):
@@ -252,11 +268,11 @@ def delete_student(request, id):
     return redirect('student_list')
 
 # ============================================================
-# STUDENT AUTHENTICATION (NEW)
+# STUDENT AUTHENTICATION 
 # ============================================================
-
+#Independent student login page
 def student_login(request):
-    """Independent student login page"""
+    
     if request.session.get('student_id'):
         return redirect('student_dashboard')
     
@@ -292,7 +308,7 @@ def student_login(request):
 
 
 def student_logout(request):
-    """Logout student — completely clear session"""
+    
     for key in ['student_id']:
         request.session.pop(key, None)
     

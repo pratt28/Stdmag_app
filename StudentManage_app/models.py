@@ -89,8 +89,7 @@ class Student(models.Model):
     address = models.TextField()
     photo = models.ImageField(upload_to='students/', blank=True, null=True)
     created_at = models.DateTimeField(auto_now_add=True,null=True,blank=True)
-
-    # NEW FIELDS — add these at the bottom of the model
+    
     password_hash = models.CharField(max_length=128, blank=True, null=True)
     is_student_active = models.BooleanField(default=True)
     last_login = models.DateTimeField(null=True, blank=True)
@@ -102,7 +101,7 @@ class Student(models.Model):
         return self.password_hash == hashlib.sha256(raw_password.encode()).hexdigest()
     
     class Meta:
-        ordering = ['-name']
+        ordering = ['-roll_no']
     
     def __str__(self):
         return self.name
@@ -177,7 +176,7 @@ class AttendanceSession(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
     
     class Meta:
-        unique_together = ['subject', 'teacher', 'date', 'period']
+        unique_together = ['subject',  'date', 'period']#'teacher',
         ordering = ['-date', '-start_time']
     
     def __str__(self):
