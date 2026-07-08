@@ -1,96 +1,102 @@
 {% extends 'StudentManage_app/attendance/base.html' %}
-
-{% block title %}Calculate SGPA/CGPA{% endblock %}
+{% block title %}Calculate Semester Grades{% endblock %}
 
 {% block content %}
-
-<div class="page-header">
-    <a href="{% url 'result_dashboard' %}" class="btn btn-surface btn-sm" style="margin-bottom: 15px;">
-        <span class="material-symbols-outlined" style="font-size: 18px;">arrow_back</span>
-        Back
-    </a>
-    <h1>
-        <span class="material-symbols-outlined" style="font-size: 32px; vertical-align: middle; margin-right: 10px;">calculate</span>
-        Calculate & Publish Grades
-    </h1>
-    <p>Generate SGPA and CGPA for all students in a semester</p>
-</div>
-
-<div class="card" style="max-width: 600px; margin: 0 auto;">
-    <div class="card-header">
-        <span class="card-title">
-            <span class="material-symbols-outlined" style="font-size: 20px; vertical-align: middle; margin-right: 8px;">publish</span>
-            Publish Semester Grades
-        </span>
-    </div>
-    <div style="padding: 30px;">
-        <form method="post">
-            {% csrf_token %}
-            
-            <div class="form-group">
-                <label for="{{ form.semester.id_for_label }}">
-                    <span class="material-symbols-outlined" style="font-size: 16px; vertical-align: middle; margin-right: 5px;">calendar_today</span>
-                    Semester *
-                </label>
-                {{ form.semester }}
-                {% if form.semester.errors %}
-                <div class="error-message">{{ form.semester.errors }}</div>
-                {% endif %}
-            </div>
-            
-            <div class="form-group">
-                <label for="{{ form.year.id_for_label }}">
-                    <span class="material-symbols-outlined" style="font-size: 16px; vertical-align: middle; margin-right: 5px;">school</span>
-                    Year *
-                </label>
-                {{ form.year }}
-                {% if form.year.errors %}
-                <div class="error-message">{{ form.year.errors }}</div>
-                {% endif %}
-            </div>
-            
-            <div class="form-group" style="background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.3); border-radius: 12px; padding: 20px; margin-top: 20px;">
-                <div style="display: flex; align-items: start; gap: 12px;">
-                    {{ form.confirm_publish }}
-                    <label for="{{ form.confirm_publish.id_for_label }}" style="margin: 0; color: #fbbf24; font-weight: 600;">
-                        {{ form.confirm_publish.label }}
-                    </label>
+<div class="container-fluid py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="card bg-dark border-secondary">
+                <div class="card-header bg-transparent border-secondary">
+                    <h4 class="mb-0">🧮 Calculate Semester Grades</h4>
+                    <p class="text-muted mb-0">Compute SGPA and CGPA for all students</p>
                 </div>
-                {% if form.confirm_publish.errors %}
-                <div class="error-message" style="margin-top: 10px;">{{ form.confirm_publish.errors }}</div>
-                {% endif %}
+                <div class="card-body">
+                    <div class="alert alert-info bg-info bg-opacity-10 border-info">
+                        <span class="material-symbols-outlined">info</span>
+                        <strong>How it works:</strong>
+                        <ul class="mb-0 mt-2">
+                            <li>All entered marks will be used for calculation.</li>
+                            <li>SGPA = Σ(Credits × Grade Points) / Σ(Credits)</li>
+                            <li>CGPA = Cumulative across all semesters.</li>
+                            <li>Relative grading uses class mean and standard deviation.</li>
+                        </ul>
+                    </div>
+
+                    <form method="post" class="mt-4">
+                        {% csrf_token %}
+                        
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Semester</label>
+                                {{ form.semester }}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Year</label>
+                                {{ form.year }}
+                            </div>
+                        </div>
+
+                        <div class="form-check mt-3">
+                            {{ form.confirm }}
+                            <label class="form-check-label" for="{{ form.confirm.id_for_label }}">
+                                {{ form.confirm.label }}
+                            </label>
+                        </div>
+
+                        <div class="d-flex justify-content-between mt-4">
+                            <a href="{% url 'result_dashboard' %}" class="btn btn-outline-secondary">
+                                <span class="material-symbols-outlined">arrow_back</span> Back
+                            </a>
+                            <button type="submit" class="btn btn-success btn-lg">
+                                <span class="material-symbols-outlined">calculate</span> Calculate Grades
+                            </button>
+                        </div>
+                    </form>
+                </div>
             </div>
-            
-            <div style="display: flex; gap: 15px; margin-top: 25px;">
-                <button type="submit" class="btn btn-primary" style="flex: 1; background: linear-gradient(135deg, #f59e0b, #d97706);">
-                    <span class="material-symbols-outlined">publish</span>
-                    Publish Grades
-                </button>
-                <a href="{% url 'result_dashboard' %}" class="btn btn-surface">
-                    <span class="material-symbols-outlined">close</span>
-                    Cancel
-                </a>
+
+            <div class="card bg-dark border-secondary mt-3">
+                <div class="card-header bg-transparent border-secondary">
+                    <h6 class="mb-0">📊 Grade Scale Reference (10-Point)</h6>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-dark table-sm mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Grade</th>
+                                    <th>Criteria</th>
+                                    <th>Points</th>
+                                    <th>Description</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td><span class="badge grade-O">O</span></td><td>≥ μ + 1.5σ</td><td>10.00</td><td>Outstanding</td></tr>
+                                <tr><td><span class="badge grade-A">A+</span></td><td>≥ μ + 0.5σ</td><td>9.00</td><td>Excellent</td></tr>
+                                <tr><td><span class="badge grade-A">A</span></td><td>≥ μ - 0.5σ</td><td>8.00</td><td>Very Good</td></tr>
+                                <tr><td><span class="badge grade-B">B+</span></td><td>≥ μ - 1.0σ</td><td>7.00</td><td>Good</td></tr>
+                                <tr><td><span class="badge grade-B">B</span></td><td>≥ μ - 1.5σ</td><td>6.00</td><td>Above Average</td></tr>
+                                <tr><td><span class="badge grade-C">C</span></td><td>≥ μ - 2.0σ</td><td>5.00</td><td>Average</td></tr>
+                                <tr><td><span class="badge grade-P">P</span></td><td>≥ 35%</td><td>4.00</td><td>Pass</td></tr>
+                                <tr><td><span class="badge grade-F">F</span></td><td>&lt; 35%</td><td>0.00</td><td>Fail</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p class="text-muted small mt-2 mb-0">μ = Class Mean, σ = Standard Deviation</p>
+                </div>
             </div>
-        </form>
+        </div>
     </div>
 </div>
 
-<div class="card" style="margin-top: 30px;">
-    <div class="card-header">
-        <span class="card-title">
-            <span class="material-symbols-outlined" style="font-size: 20px; vertical-align: middle; margin-right: 8px;">info</span>
-            How It Works
-        </span>
-    </div>
-    <div style="padding: 25px; color: #94a3b8; line-height: 1.8;">
-        <p><strong style="color: #e2e8f0;">SGPA Calculation:</strong> Σ(Credits × Grade Points) / Σ(Credits) for all subjects in the semester.</p>
-        <p><strong style="color: #e2e8f0;">CGPA Calculation:</strong> Cumulative average of all published semester SGPA values, weighted by credits.</p>
-        <p><strong style="color: #e2e8f0;">Relative Grading:</strong> Grades are calculated based on class performance (mean ± standard deviation).</p>
-        <p style="margin-top: 15px; padding: 15px; background: rgba(239, 68, 68, 0.1); border-radius: 8px; border-left: 4px solid #ef4444;">
-            <span class="material-symbols-outlined" style="font-size: 18px; vertical-align: middle; margin-right: 8px; color: #f87171;">warning</span>
-            <strong style="color: #f87171;">Warning:</strong> Once published, grades cannot be modified. Please verify all marks before publishing.
-        </p>
-    </div>
-</div>
-
+<style>
+.grade-O { background: linear-gradient(135deg, #FFD700, #FFA500); color: #000; }
+.grade-A\+ { background: linear-gradient(135deg, #4CAF50, #2E7D32); }
+.grade-A { background: linear-gradient(135deg, #66BB6A, #388E3C); }
+.grade-B\+ { background: linear-gradient(135deg, #42A5F5, #1976D2); }
+.grade-B { background: linear-gradient(135deg, #5C6BC0, #3F51B5); }
+.grade-C { background: linear-gradient(135deg, #AB47BC, #7B1FA2); }
+.grade-P { background: linear-gradient(135deg, #78909C, #546E7A); }
+.grade-F { background: linear-gradient(135deg, #EF5350, #C62828); }
+</style>
 {% endblock %}

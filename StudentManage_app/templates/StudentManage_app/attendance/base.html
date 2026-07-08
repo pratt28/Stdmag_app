@@ -677,6 +677,10 @@
             <a href="{% url 'low_attendance_report' %}" class="text-label-md font-label-md pb-1 transition-all {% if request.resolver_match.url_name == 'low_attendance_report' %}text-primary border-b-2 border-primary{% else %}text-on-surface/60 hover:text-primary{% endif %}">
                 Low Attendance
             </a>
+            <a href="{% url 'result_dashboard' %}" class="text-label-md font-label-md pb-1 transition-all {% if request.resolver_match.url_name == 'result_dashboard' %}text-primary border-b-2 border-primary{% else %}text-on-surface/60 hover:text-primary{% endif %}">
+               Results
+            </a>
+            
         </div>
 
         <!-- User + Logout -->

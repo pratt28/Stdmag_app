@@ -94,8 +94,12 @@ urlpatterns = [
     path('teacher/results/semester-grades/', views.semester_grade_list, name='semester_grade_list'),
     path('teacher/results/student/<int:student_id>/grade-card/', views.student_grade_card, name='student_grade_card'),
     path('teacher/results/exam-types/', views.exam_type_list, name='exam_type_list'),
-  
-    path('results/',views.result_list,name='result_list'),
+    #newly added urls for result management
+    path('teacher/results/publish/', views.publish_grades, name='publish_grades'),# Publish Grades
+    path('teacher/results/export/csv/', views.export_results_csv, name='export_results_csv'),# Export Results to CSV
+    path('teacher/results/ajax/students/', views.get_students_ajax, name='get_students_ajax'),# AJAX Endpoints
+    
+    # path('results/',views.result_list,name='result_list'),
     path('fees/',views.fee_list,name='fee_list'),
     path('users/', views.user_list, name='user_list'),
     path('profile/', views.profile, name='profile'),

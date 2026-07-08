@@ -1,0 +1,78 @@
+{% extends 'StudentManage_app/teacher_base.html' %}
+
+{% block title %}Exam Types{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row">
+        <div class="col-lg-4">
+            <div class="card bg-dark border-secondary">
+                <div class="card-header bg-transparent border-secondary">
+                    <h5 class="mb-0">➕ Add Exam Type</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label class="form-label">Name</label>
+                            {{ form.name }}
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Code</label>
+                            {{ form.code }}
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Weightage (%)</label>
+                            {{ form.weightage }}
+                            <div class="form-text text-muted">Weightage in final grade calculation</div>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">
+                            <span class="material-symbols-outlined">add</span> Add Exam Type
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-8">
+            <div class="card bg-dark border-secondary">
+                <div class="card-header bg-transparent border-secondary">
+                    <h5 class="mb-0">📋 Exam Types</h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-dark table-hover mb-0">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Name</th>
+                                    <th>Code</th>
+                                    <th>Weightage</th>
+                                    <th>Results Count</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for exam in exam_types %}
+                                <tr>
+                                    <td>{{ forloop.counter }}</td>
+                                    <td>{{ exam.name }}</td>
+                                    <td><code class="text-info">{{ exam.code }}</code></td>
+                                    <td>{{ exam.weightage }}%</td>
+                                    <td>{{ exam.exam_results.count }}</td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="5" class="text-center py-4 text-muted">
+                                        No exam types configured. Add one to get started.
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

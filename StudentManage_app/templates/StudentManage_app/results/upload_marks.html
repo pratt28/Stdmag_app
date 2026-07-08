@@ -1,95 +1,68 @@
 {% extends 'StudentManage_app/attendance/base.html' %}
 
+
 {% block title %}Upload Marks{% endblock %}
 
 {% block content %}
-
-<div class="page-header">
-    <a href="{% url 'result_dashboard' %}" class="btn btn-surface btn-sm" style="margin-bottom: 15px;">
-        <span class="material-symbols-outlined" style="font-size: 18px;">arrow_back</span>
-        Back
-    </a>
-    <h1>
-        <span class="material-symbols-outlined" style="font-size: 32px; vertical-align: middle; margin-right: 10px;">upload_file</span>
-        Upload Marks
-    </h1>
-    <p>Select subject and exam type to begin marks entry</p>
-</div>
-
-<div class="card" style="max-width: 600px; margin: 0 auto;">
-    <div class="card-header">
-        <span class="card-title">
-            <span class="material-symbols-outlined" style="font-size: 20px; vertical-align: middle; margin-right: 8px;">edit_note</span>
-            Exam Details
-        </span>
+<div class="max-w-2xl mx-auto space-y-gutter">
+    <div class="card-shadow bg-surface-container rounded-2xl overflow-hidden">
+        <div class="p-lg border-b border-outline-variant/20">
+            <h1 class="text-headline-md font-headline-md text-on-surface">📤 Upload Marks - Step 1</h1>
+            <p class="text-body-md text-on-surface/60 mt-1">Select subject, exam type, and session details</p>
+        </div>
+        <div class="p-lg">
+            <form method="post" class="space-y-md">
+                {% csrf_token %}
+                
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-md">
+                    <div class="form-styled">
+                        <label class="block text-label-md text-on-surface/80 mb-xs font-bold">Subject</label>
+                        {{ form.subject }}
+                    </div>
+                    <div class="form-styled">
+                        <label class="block text-label-md text-on-surface/80 mb-xs font-bold">Exam Type</label>
+                        {{ form.exam_type }}
+                    </div>
+                    <div class="form-styled">
+                        <label class="block text-label-md text-on-surface/80 mb-xs font-bold">Semester</label>
+                        {{ form.semester }}
+                    </div>
+                    <div class="form-styled">
+                        <label class="block text-label-md text-on-surface/80 mb-xs font-bold">Year</label>
+                        {{ form.year }}
+                    </div>
+                    <div class="form-styled">
+                        <label class="block text-label-md text-on-surface/80 mb-xs font-bold">Maximum Marks</label>
+                        {{ form.max_marks }}
+                    </div>
+                    <div class="form-styled">
+                        <label class="block text-label-md text-on-surface/80 mb-xs font-bold">Exam Date</label>
+                        {{ form.exam_date }}
+                    </div>
+                </div>
+                
+                <div class="flex justify-between items-center pt-sm">
+                    <a href="{% url 'result_dashboard' %}" class="flex items-center gap-xs px-5 py-2.5 bg-surface-container-high text-on-surface rounded-xl text-label-md font-label-md hover:bg-surface-container-high/80 transition-all">
+                        <span class="material-symbols-outlined text-sm">arrow_back</span>
+                        Back
+                    </a>
+                    <button type="submit" class="flex items-center gap-xs px-6 py-3 bg-primary text-on-primary rounded-xl text-label-md font-label-md hover:bg-primary/90 transition-all active:scale-95">
+                        Next: Enter Marks
+                        <span class="material-symbols-outlined text-sm">arrow_forward</span>
+                    </button>
+                </div>
+            </form>
+        </div>
     </div>
-    <div style="padding: 30px;">
-        <form method="post">
-            {% csrf_token %}
-            
-            {% if form.non_field_errors %}
-            <div class="alert alert-error" style="margin-bottom: 20px;">
-                <span class="material-symbols-outlined" style="font-size: 18px;">error</span>
-                {{ form.non_field_errors }}
-            </div>
-            {% endif %}
-            
-            <div class="form-group">
-                <label for="{{ form.subject.id_for_label }}">
-                    <span class="material-symbols-outlined" style="font-size: 16px; vertical-align: middle; margin-right: 5px;">menu_book</span>
-                    Subject *
-                </label>
-                {{ form.subject }}
-                {% if form.subject.errors %}
-                <div class="error-message">{{ form.subject.errors }}</div>
-                {% endif %}
-            </div>
-            
-            <div class="form-group">
-                <label for="{{ form.exam_type.id_for_label }}">
-                    <span class="material-symbols-outlined" style="font-size: 16px; vertical-align: middle; margin-right: 5px;">category</span>
-                    Exam Type *
-                </label>
-                {{ form.exam_type }}
-                {% if form.exam_type.errors %}
-                <div class="error-message">{{ form.exam_type.errors }}</div>
-                {% endif %}
-            </div>
-            
-            <div class="form-group">
-                <label for="{{ form.exam_date.id_for_label }}">
-                    <span class="material-symbols-outlined" style="font-size: 16px; vertical-align: middle; margin-right: 5px;">calendar_today</span>
-                    Exam Date
-                </label>
-                {{ form.exam_date }}
-                {% if form.exam_date.errors %}
-                <div class="error-message">{{ form.exam_date.errors }}</div>
-                {% endif %}
-            </div>
-            
-            <div class="form-group">
-                <label for="{{ form.max_marks.id_for_label }}">
-                    <span class="material-symbols-outlined" style="font-size: 16px; vertical-align: middle; margin-right: 5px;">score</span>
-                    Maximum Marks *
-                </label>
-                {{ form.max_marks }}
-                {% if form.max_marks.errors %}
-                <div class="error-message">{{ form.max_marks.errors }}</div>
-                {% endif %}
-            </div>
-            
-            <div style="display: flex; gap: 15px; margin-top: 25px;">
-                <button type="submit" class="btn btn-primary" style="flex: 1;">
-                    <span class="material-symbols-outlined">arrow_forward</span>
-                    Next: Enter Marks
-                </button>
-                <a href="{% url 'result_dashboard' %}" class="btn btn-surface">
-                    <span class="material-symbols-outlined">close</span>
-                    Cancel
-                </a>
-            </div>
-        </form>
+    
+    <div class="card-shadow bg-surface-container rounded-2xl p-lg">
+        <h3 class="text-label-md text-primary uppercase tracking-wider mb-sm">💡 Quick Tips</h3>
+        <ul class="text-body-md text-on-surface/60 space-y-xs list-disc list-inside">
+            <li>Select the correct subject and exam type before proceeding.</li>
+            <li>Maximum marks should match your exam paper total.</li>
+            <li>All students in the selected year will be loaded automatically.</li>
+            <li>Grades will be auto-calculated using relative grading after marks entry.</li>
+        </ul>
     </div>
 </div>
-
 {% endblock %}

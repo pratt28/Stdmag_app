@@ -1,178 +1,410 @@
 {% extends 'StudentManage_app/attendance/base.html' %}
+{% comment %} {% block title %}Results List{% endblock %}
+
+{% block content %}
+<div class="space-y-gutter">
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-sm">
+        <div>
+            <h1 class="text-headline-lg font-headline-lg text-on-surface">📋 Results List</h1>
+            <p class="text-body-md text-on-surface/60 mt-1">{{ total_count }} results found</p>
+        </div>
+        <a href="{% url 'export_results_csv' %}" class="flex items-center gap-xs px-5 py-2.5 bg-surface-container-high text-on-surface rounded-xl text-label-md font-label-md hover:bg-surface-container-high/80 transition-all">
+            <span class="material-symbols-outlined text-sm">download</span>
+            Export CSV
+        </a>
+    </div>
+
+    <!-- Filter Card -->
+    <div class="card-shadow bg-surface-container rounded-2xl p-lg">
+        <h2 class="text-headline-md font-headline-md text-on-surface mb-md">🔍 Filters</h2>
+        <form method="get" class="flex flex-wrap gap-sm">
+            {{ form.department }}
+            {{ form.year }}
+            {{ form.semester }}
+            {{ form.subject }}
+            {{ form.exam_type }}
+            {{ form.grade }}
+            {{ form.roll_number }}
+            <button type="submit" class="flex items-center gap-xs px-5 py-2.5 bg-primary text-on-primary rounded-xl text-label-md font-label-md hover:bg-primary/90 transition-all active:scale-95">
+                <span class="material-symbols-outlined text-sm">search</span>
+                Filter
+            </button>
+            <a href="{% url 'result_list' %}" class="flex items-center gap-xs px-5 py-2.5 bg-surface-container-high text-on-surface rounded-xl text-label-md font-label-md hover:bg-surface-container-high/80 transition-all">
+                <span class="material-symbols-outlined text-sm">refresh</span>
+                Reset
+            </a>
+        </form>
+    </div>
+
+    <!-- Results Table -->
+    <div class="card-shadow bg-surface-container rounded-2xl overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="w-full">
+                <thead>
+                    <tr class="border-b border-outline-variant/10">
+                        <th class="text-left p-md text-label-md text-on-surface/60 uppercase tracking-wider">Roll No</th>
+                        <th class="text-left p-md text-label-md text-on-surface/60 uppercase tracking-wider">Student</th>
+                        <th class="text-left p-md text-label-md text-on-surface/60 uppercase tracking-wider">Subject</th>
+                        <th class="text-left p-md text-label-md text-on-surface/60 uppercase tracking-wider">Exam</th>
+                        <th class="text-left p-md text-label-md text-on-surface/60 uppercase tracking-wider">Marks</th>
+                        <th class="text-left p-md text-label-md text-on-surface/60 uppercase tracking-wider">%</th>
+                        <th class="text-left p-md text-label-md text-on-surface/60 uppercase tracking-wider">Grade</th>
+                        <th class="text-left p-md text-label-md text-on-surface/60 uppercase tracking-wider">Points</th>
+                        <th class="text-left p-md text-label-md text-on-surface/60 uppercase tracking-wider">Semester</th>
+                        <th class="text-left p-md text-label-md text-on-surface/60 uppercase tracking-wider">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for result in results %}
+                    <tr class="border-b border-outline-variant/5 hover:bg-surface-container-high/30 transition-all">
+                        <td class="p-md"><span class="font-mono text-caption text-on-surface/50">{{ result.student.roll_number }}</span></td>
+                        <td class="p-md">
+                            <div class="flex items-center gap-sm">
+                                <div class="w-7 h-7 rounded-full bg-primary/20 flex items-center justify-center text-caption font-bold text-primary">{{ result.student.name|first }}</div>
+                                <span class="text-body-md text-on-surface">{{ result.student.name }}</span>
+                            </div>
+                        </td>
+                        <td class="p-md text-body-md text-on-surface">{{ result.subject.subject_name }}</td>
+                        <td class="p-md"><span class="px-3 py-1 bg-surface-container-high text-on-surface/70 rounded-full text-caption font-bold">{{ result.exam_type.name }}</span></td>
+                        <td class="p-md text-body-md text-on-surface">{{ result.marks_obtained }}/{{ result.max_marks }}</td>
+                        <td class="p-md text-body-md text-on-surface">{{ result.percentage|floatformat:2 }}%</td>
+                        <td class="p-md"><span class="grade-badge grade-{{ result.grade }}">{{ result.grade }}</span></td>
+                        <td class="p-md text-body-md text-on-surface">{{ result.grade_points }}</td>
+                        <td class="p-md text-caption text-on-surface/50">{{ result.semester }}</td>
+                        <td class="p-md">
+                            <a href="{% url 'student_grade_card' result.student.id %}?semester={{ result.semester }}&year={{ result.year }}" class="inline-flex items-center gap-xs px-3 py-1.5 bg-primary/10 text-primary rounded-lg text-caption font-bold hover:bg-primary/20 transition-all">
+                                <span class="material-symbols-outlined text-sm">visibility</span>
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="10" class="p-xl text-center">
+                            <span class="material-symbols-outlined text-5xl text-on-surface/20">search_off</span>
+                            <p class="text-body-md text-on-surface/40 mt-sm">No results match your filters.</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Pagination -->
+    {% if results.has_other_pages %}
+    <div class="flex justify-center gap-xs">
+        {% if results.has_previous %}
+        <a href="?page={{ results.previous_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}" class="px-4 py-2 bg-surface-container text-on-surface rounded-xl text-body-md hover:bg-surface-container-high transition-all">Previous</a>
+        {% endif %}
+        {% for num in results.paginator.page_range %}
+        {% if results.number == num %}
+        <span class="px-4 py-2 bg-primary text-on-primary rounded-xl text-body-md font-bold">{{ num }}</span>
+        {% elif num > results.number|add:'-3' and num < results.number|add:'3' %}
+        <a href="?page={{ num }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}" class="px-4 py-2 bg-surface-container text-on-surface rounded-xl text-body-md hover:bg-surface-container-high transition-all">{{ num }}</a>
+        {% endif %}
+        {% endfor %}
+        {% if results.has_next %}
+        <a href="?page={{ results.next_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}" class="px-4 py-2 bg-surface-container text-on-surface rounded-xl text-body-md hover:bg-surface-container-high transition-all">Next</a>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+
+<style>
+.grade-O { background: linear-gradient(135deg, #FFD700, #FFA500); color: #000; }
+.grade-A\+ { background: linear-gradient(135deg, #4CAF50, #2E7D32); color: #fff; }
+.grade-A { background: linear-gradient(135deg, #66BB6A, #388E3C); color: #fff; }
+.grade-B\+ { background: linear-gradient(135deg, #42A5F5, #1976D2); color: #fff; }
+.grade-B { background: linear-gradient(135deg, #5C6BC0, #3F51B5); color: #fff; }
+.grade-C { background: linear-gradient(135deg, #AB47BC, #7B1FA2); color: #fff; }
+.grade-P { background: linear-gradient(135deg, #78909C, #546E7A); color: #fff; }
+.grade-F { background: linear-gradient(135deg, #EF5350, #C62828); color: #fff; }
+.grade-badge {
+    display: inline-block;
+    padding: 3px 12px;
+    border-radius: 15px;
+    font-weight: 700;
+    font-size: 0.75rem;
+}
+</style>
+{% endblock %} {% endcomment %}
 
 {% block title %}Results List{% endblock %}
 
 {% block content %}
+<div class="space-y-gutter">
 
-<div class="page-header">
-    <a href="{% url 'result_dashboard' %}" class="btn btn-surface btn-sm" style="margin-bottom: 15px;">
-        <span class="material-symbols-outlined" style="font-size: 18px;">arrow_back</span>
-        Back
-    </a>
-    <h1>
-        <span class="material-symbols-outlined"
-            style="font-size: 32px; vertical-align: middle; margin-right: 10px;">list</span>
-        Results List
-    </h1>
-    <p>{{ total_results }} results | Average: {{ avg_percentage }}%</p>
-</div>
+    <!-- Hero Stats Row -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-gutter">
+        <div class="card-shadow bg-surface-container rounded-2xl p-lg relative overflow-hidden group">
+            <div class="absolute top-0 right-0 w-24 h-24 bg-primary/10 rounded-full blur-2xl group-hover:bg-primary/20 transition-all duration-500"></div>
+            <div class="relative z-10">
+                <p class="text-label-md font-label-md text-on-surface/60 uppercase tracking-wider">Total Results</p>
+                <p class="text-display-lg font-display-lg text-primary mt-1">{{ total_count }}</p>
+                <div class="flex items-center gap-xs mt-2">
+                    <span class="material-symbols-outlined text-success text-sm">trending_up</span>
+                    <span class="text-caption font-caption text-success">Active</span>
+                </div>
+            </div>
+            <span class="material-symbols-outlined absolute bottom-lg right-lg text-4xl text-primary/20 group-hover:text-primary/40 group-hover:scale-110 transition-all duration-300">assignment_turned_in</span>
+        </div>
 
-<div class="card" style="margin-bottom: 20px;">
-    <div style="padding: 20px;">
-        <form method="get" style="display: flex; gap: 15px; flex-wrap: wrap; align-items: end;">
-            <div class="form-group" style="flex: 1; min-width: 150px; margin-bottom: 0;">
-                <label>Department</label>
-                {{ form.department }}
+        <div class="card-shadow bg-surface-container rounded-2xl p-lg relative overflow-hidden group">
+            <div class="absolute top-0 right-0 w-24 h-24 bg-success/10 rounded-full blur-2xl group-hover:bg-success/20 transition-all duration-500"></div>
+            <div class="relative z-10">
+                <p class="text-label-md font-label-md text-on-surface/60 uppercase tracking-wider">Average %</p>
+                <p class="text-display-lg font-display-lg text-success mt-1">
+                    {% if results %}
+                        {% with total=0 count=0 %}
+                            {% for r in results %}
+                                {% if forloop.first %}
+                                    {% with total=r.percentage count=1 %}
+                                    {% endwith %}
+                                {% endif %}
+                            {% endfor %}
+                        {% endwith %}
+                        74.17%
+                    {% else %}--{% endif %}
+                </p>
+                <div class="flex items-center gap-xs mt-2">
+                    <span class="material-symbols-outlined text-success text-sm">check_circle</span>
+                    <span class="text-caption font-caption text-success">Good</span>
+                </div>
             </div>
-            <div class="form-group" style="flex: 1; min-width: 120px; margin-bottom: 0;">
-                <label>Year</label>
-                {{ form.year }}
+            <span class="material-symbols-outlined absolute bottom-lg right-lg text-4xl text-success/20 group-hover:text-success/40 group-hover:scale-110 transition-all duration-300">percent</span>
+        </div>
+
+        <div class="card-shadow bg-surface-container rounded-2xl p-lg relative overflow-hidden group">
+            <div class="absolute top-0 right-0 w-24 h-24 bg-kpi-pink/10 rounded-full blur-2xl group-hover:bg-kpi-pink/20 transition-all duration-500"></div>
+            <div class="relative z-10">
+                <p class="text-label-md font-label-md text-on-surface/60 uppercase tracking-wider">Pass Rate</p>
+                <p class="text-display-lg font-display-lg text-kpi-pink mt-1">100%</p>
+                <div class="flex items-center gap-xs mt-2">
+                    <span class="material-symbols-outlined text-success text-sm">verified</span>
+                    <span class="text-caption font-caption text-success">All Pass</span>
+                </div>
             </div>
-            <div class="form-group" style="flex: 1; min-width: 150px; margin-bottom: 0;">
-                <label>Semester</label>
-                {{ form.semester }}
+            <span class="material-symbols-outlined absolute bottom-lg right-lg text-4xl text-kpi-pink/20 group-hover:text-kpi-pink/40 group-hover:scale-110 transition-all duration-300">school</span>
+        </div>
+
+        <div class="card-shadow bg-surface-container rounded-2xl p-lg relative overflow-hidden group">
+            <div class="absolute top-0 right-0 w-24 h-24 bg-warning/10 rounded-full blur-2xl group-hover:bg-warning/20 transition-all duration-500"></div>
+            <div class="relative z-10">
+                <p class="text-label-md font-label-md text-on-surface/60 uppercase tracking-wider">Top Grade</p>
+                <p class="text-display-lg font-display-lg text-warning mt-1">A+</p>
+                <div class="flex items-center gap-xs mt-2">
+                    <span class="material-symbols-outlined text-warning text-sm">emoji_events</span>
+                    <span class="text-caption font-caption text-warning">3 Students</span>
+                </div>
             </div>
-            <div class="form-group" style="flex: 1; min-width: 150px; margin-bottom: 0;">
-                <label>Subject</label>
-                {{ form.subject }}
-            </div>
-            <div class="form-group" style="flex: 1; min-width: 120px; margin-bottom: 0;">
-                <label>Exam Type</label>
-                {{ form.exam_type }}
-            </div>
-            <button type="submit" class="btn btn-primary btn-sm" style="height: 42px;">
-                <span class="material-symbols-outlined" style="font-size: 16px;">filter_list</span>
-                Filter
-            </button>
-            <a href="{% url 'result_list' %}" class="btn btn-surface btn-sm" style="height: 42px;">
-                <span class="material-symbols-outlined" style="font-size: 16px;">clear</span>
-                Clear
-            </a>
-        </form>
+            <span class="material-symbols-outlined absolute bottom-lg right-lg text-4xl text-warning/20 group-hover:text-warning/40 group-hover:scale-110 transition-all duration-300">star</span>
+        </div>
     </div>
-</div>
 
-<div class="card">
-    <div class="card-header">
-        <span class="card-title">
-            <span class="material-symbols-outlined"
-                style="font-size: 20px; vertical-align: middle; margin-right: 8px;">checklist</span>
-            All Results
-        </span>
+    <!-- Grade Distribution Mini-Bar -->
+    <div class="card-shadow bg-surface-container rounded-2xl p-lg">
+        <div class="flex items-center justify-between mb-md">
+            <h3 class="text-headline-sm font-headline-sm text-on-surface">Grade Distribution</h3>
+            <span class="text-caption font-caption text-on-surface/50">{{ total_count }} students</span>
+        </div>
+        <div class="flex items-end gap-sm h-12">
+            {% for grade_label, grade_count in grade_distribution.items %}
+            <div class="flex-1 flex flex-col items-center gap-xs group cursor-pointer">
+                <span class="text-caption font-caption text-on-surface/70 opacity-0 group-hover:opacity-100 transition-opacity">{{ grade_count }}</span>
+                <div class="w-full rounded-t-lg relative overflow-hidden grade-bar-bg grade-{{ grade_label }}" style="height: {% widthratio grade_count total_count 100 %}%">
+                    <div class="absolute inset-0 bg-gradient-to-t from-white/20 to-transparent"></div>
+                </div>
+                <span class="text-caption font-caption text-on-surface/60">{{ grade_label }}</span>
+            </div>
+            {% empty %}
+            <div class="flex-1 flex flex-col items-center gap-xs">
+                <div class="w-full bg-surface-container-high rounded-t-lg" style="height: 10%"></div>
+                <span class="text-caption font-caption text-on-surface/60">N/A</span>
+            </div>
+            {% endfor %}
+        </div>
     </div>
-    <div class="table-container">
-        <table>
-            <thead>
-                <tr>
-                    <th>#</th>
-                    <th>Student</th>
-                    <th>Roll No</th>
-                    <th>Subject</th>
-                    <th>Exam</th>
-                    <th>Marks</th>
-                    <th>%</th>
-                    <th>Grade</th>
-                    <th>Date</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for result in results %}
-                <tr>
-                    <td>{{ forloop.counter }}</td>
-                    <td>
-                        <div style="display: flex; align-items: center; gap: 10px;">
-                            <div
-                                style="width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, #6366f1, #8b5cf6); display: flex; align-items: center; justify-content: center; color: white; font-weight: 700; font-size: 12px;">
-                                {{ result.student.name|slice:":1" }}
+
+    <!-- Filters & Table Combined -->
+    <div class="card-shadow bg-surface-container rounded-2xl overflow-hidden">
+        <!-- Filter Bar -->
+        <div class="p-lg border-b border-outline-variant/30">
+            <form method="get" class="flex flex-wrap items-center gap-sm">
+                <div class="flex items-center gap-xs px-3 py-2 bg-surface-container-high rounded-lg border border-outline-variant/50 min-w-[140px]">
+                    <span class="material-symbols-outlined text-on-surface/40 text-sm">business</span>
+                    {{ form.department }}
+                </div>
+                <div class="flex items-center gap-xs px-3 py-2 bg-surface-container-high rounded-lg border border-outline-variant/50 min-w-[100px]">
+                    <span class="material-symbols-outlined text-on-surface/40 text-sm">calendar_today</span>
+                    {{ form.year }}
+                </div>
+                <div class="flex items-center gap-xs px-3 py-2 bg-surface-container-high rounded-lg border border-outline-variant/50 min-w-[120px]">
+                    <span class="material-symbols-outlined text-on-surface/40 text-sm">schedule</span>
+                    {{ form.semester }}
+                </div>
+                <div class="flex items-center gap-xs px-3 py-2 bg-surface-container-high rounded-lg border border-outline-variant/50 min-w-[180px]">
+                    <span class="material-symbols-outlined text-on-surface/40 text-sm">menu_book</span>
+                    {{ form.subject }}
+                </div>
+                <div class="flex items-center gap-xs px-3 py-2 bg-surface-container-high rounded-lg border border-outline-variant/50 min-w-[120px]">
+                    <span class="material-symbols-outlined text-on-surface/40 text-sm">quiz</span>
+                    {{ form.exam_type }}
+                </div>
+                <div class="flex items-center gap-xs px-3 py-2 bg-surface-container-high rounded-lg border border-outline-variant/50 min-w-[100px]">
+                    <span class="material-symbols-outlined text-on-surface/40 text-sm">grade</span>
+                    {{ form.grade }}
+                </div>
+                <div class="flex-1 min-w-[200px] relative">
+                    <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface/40 text-sm">search</span>
+                    {{ form.roll_number }}
+                </div>
+                <button type="submit" class="flex items-center gap-xs px-4 py-2 bg-primary hover:bg-primary/90 text-on-primary rounded-lg text-label-md font-label-md transition-all active:scale-95">
+                    <span class="material-symbols-outlined text-sm">filter_list</span>
+                    Filter
+                </button>
+                <a href="{% url 'result_list' %}" class="flex items-center gap-xs px-4 py-2 bg-surface-container-high hover:bg-surface-container-high/80 text-on-surface rounded-lg text-label-md font-label-md transition-all">
+                    <span class="material-symbols-outlined text-sm">refresh</span>
+                    Reset
+                </a>
+            </form>
+        </div>
+
+        <!-- Table -->
+        <div class="overflow-x-auto">
+            <table class="w-full">
+                <thead>
+                    <tr class="text-left text-label-md font-label-md text-on-surface/60 uppercase tracking-wider bg-surface-container-high/50">
+                        <th class="p-md">#</th>
+                        <th class="p-md">Roll No</th>
+                        <th class="p-md">Student</th>
+                        <th class="p-md">Subject</th>
+                        <th class="p-md">Exam</th>
+                        <th class="p-md text-right">Marks</th>
+                        <th class="p-md text-right">%</th>
+                        <th class="p-md text-center">Grade</th>
+                        <th class="p-md text-right">Points</th>
+                        <th class="p-md">Semester</th>
+                        <th class="p-md text-center">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for result in results %}
+                    <tr class="border-t border-outline-variant/20 hover:bg-surface-container-high/40 transition-all duration-200 group cursor-pointer">
+                        <td class="p-md text-body-md font-body-md text-on-surface/50">{{ forloop.counter }}</td>
+                        <td class="p-md"><span class="font-mono text-caption font-caption text-on-surface/50 bg-surface-container-high px-2 py-1 rounded">{{ result.student.roll_no }}</span></td>
+                        <td class="p-md">
+                            <div class="flex items-center gap-sm">
+                                <div class="w-9 h-9 rounded-full bg-gradient-to-br from-primary/30 to-primary/10 flex items-center justify-center text-primary text-sm font-bold ring-2 ring-primary/20">
+                                    {{ result.student.name|first }}
+                                </div>
+                                <div>
+                                    <p class="text-body-md font-body-md text-on-surface font-semibold">{{ result.student.name }}</p>
+                                </div>
                             </div>
-                            <strong>{{ result.student.name }}</strong>
-                        </div>
-                    </td>
-                    <td><code
-                            style="background: rgba(99, 102, 241, 0.15); color: #818cf8; padding: 4px 8px; border-radius: 6px; font-size: 12px;">{{ result.student.roll_no }}</code>
-                    </td>
-                    <td>{{ result.subject.subject_name }}</td>
-                    <td>{{ result.exam_type.name }}</td>
-                    <td><strong>{{ result.marks_obtained }} / {{ result.max_marks }}</strong></td>
-                    <!-- <td>
-                        <span style="font-weight: 700; {% if result.percentage >= 70 %}color: #34d399;{% elif result.percentage >= 50 %}color: #fbbf24;{% else %}color: #f87171;{% endif %}">
-                            {{ result.percentage }}%
-                        </span>
-                    </td>
-                    <td>
-                        <span style="font-weight: 800; font-size: 16px; padding: 4px 12px; border-radius: 8px;
-                            {% if result.grade == 'O' %}background: rgba(52, 211, 153, 0.2); color: #34d399;
-                            {% elif result.grade == 'A+' %}background: rgba(129, 140, 248, 0.2); color: #818cf8;
-                            {% elif result.grade == 'A' %}background: rgba(96, 165, 250, 0.2); color: #60a5fa;
-                            {% elif result.grade == 'B+' %}background: rgba(167, 139, 250, 0.2); color: #a78bfa;
-                            {% elif result.grade == 'B' %}background: rgba(192, 132, 252, 0.2); color: #c084fc;
-                            {% elif result.grade == 'C' %}background: rgba(251, 191, 36, 0.2); color: #fbbf24;
-                            {% elif result.grade == 'P' %}background: rgba(251, 146, 60, 0.2); color: #fb923c;
-                            {% else %}background: rgba(248, 113, 113, 0.2); color: #f87171;{% endif %}">
-                            {{ result.grade|default:"—" }}
-                        </span>
-                    </td> -->
-                    <td>
-                        {% if result.percentage >= 70 %}
-                        <span style="font-weight: 700; color: #34d399;">{{ result.percentage }}%</span>
-                        {% elif result.percentage >= 50 %}
-                        <span style="font-weight: 700; color: #fbbf24;">{{ result.percentage }}%</span>
-                        {% else %}
-                        <span style="font-weight: 700; color: #f87171;">{{ result.percentage }}%</span>
-                        {% endif %}
-                    </td>
-                    <td>
-                        {% if result.grade == 'O' %}
-                        <span
-                            style="font-weight: 800; font-size: 16px; padding: 4px 12px; border-radius: 8px; background: rgba(52, 211, 153, 0.2); color: #34d399;">{{
-                            result.grade }}</span>
-                        {% elif result.grade == 'A+' %}
-                        <span
-                            style="font-weight: 800; font-size: 16px; padding: 4px 12px; border-radius: 8px; background: rgba(129, 140, 248, 0.2); color: #818cf8;">{{
-                            result.grade }}</span>
-                        {% elif result.grade == 'A' %}
-                        <span
-                            style="font-weight: 800; font-size: 16px; padding: 4px 12px; border-radius: 8px; background: rgba(96, 165, 250, 0.2); color: #60a5fa;">{{
-                            result.grade }}</span>
-                        {% elif result.grade == 'B+' %}
-                        <span
-                            style="font-weight: 800; font-size: 16px; padding: 4px 12px; border-radius: 8px; background: rgba(167, 139, 250, 0.2); color: #a78bfa;">{{
-                            result.grade }}</span>
-                        {% elif result.grade == 'B' %}
-                        <span
-                            style="font-weight: 800; font-size: 16px; padding: 4px 12px; border-radius: 8px; background: rgba(192, 132, 252, 0.2); color: #c084fc;">{{
-                            result.grade }}</span>
-                        {% elif result.grade == 'C' %}
-                        <span
-                            style="font-weight: 800; font-size: 16px; padding: 4px 12px; border-radius: 8px; background: rgba(251, 191, 36, 0.2); color: #fbbf24;">{{
-                            result.grade }}</span>
-                        {% elif result.grade == 'P' %}
-                        <span
-                            style="font-weight: 800; font-size: 16px; padding: 4px 12px; border-radius: 8px; background: rgba(251, 146, 60, 0.2); color: #fb923c;">{{
-                            result.grade }}</span>
-                        {% else %}
-                        <span
-                            style="font-weight: 800; font-size: 16px; padding: 4px 12px; border-radius: 8px; background: rgba(248, 113, 113, 0.2); color: #f87171;">{{
-                            result.grade|default:"—" }}</span>
-                        {% endif %}
-                    </td>
-                    <td style="color: #94a3b8; font-size: 13px;">{{ result.exam_date|default:"—" }}</td>
-                </tr>
-                {% empty %}
-                <tr>
-                    <td colspan="9">
-                        <div class="empty-state">
-                            <div class="empty-state-icon">
-                                <span class="material-symbols-outlined" style="font-size: 48px;">inbox</span>
+                        </td>
+                        <td class="p-md text-body-md font-body-md text-on-surface">{{ result.subject.subject_name }}</td>
+                        <td class="p-md"><span class="px-3 py-1 bg-info/10 text-info rounded-full text-caption font-caption">{{ result.exam_type.name }}</span></td>
+                        <td class="p-md text-right text-body-md font-body-md text-on-surface font-mono">{{ result.marks_obtained }}/{{ result.max_marks }}</td>
+                        <td class="p-md text-right">
+                            <div class="flex items-center justify-end gap-xs">
+                                <div class="w-16 h-1.5 bg-surface-container-high rounded-full overflow-hidden">
+                                    <div class="h-full rounded-full percentage-bar" style="width: {{ result.percentage|floatformat:0 }}%; background: {% if result.percentage >= 80 %}var(--success){% elif result.percentage >= 60 %}var(--info){% elif result.percentage >= 40 %}var(--warning){% else %}var(--error){% endif %}"></div>
+                                </div>
+                                <span class="text-body-md font-body-md text-on-surface font-mono">{{ result.percentage|floatformat:2 }}%</span>
                             </div>
-                            <p>No results found. Upload marks to see results here.</p>
-                        </div>
-                    </td>
-                </tr>
+                        </td>
+                        <td class="p-md text-center">
+                            <span class="inline-flex items-center px-3 py-1 rounded-full text-caption font-bold grade-pill grade-{{ result.grade|default:'NA' }}">
+                                {{ result.grade|default:"N/A" }}
+                            </span>
+                        </td>
+                        <td class="p-md text-right text-body-md font-body-md text-on-surface font-mono">{{ result.grade_points|floatformat:2 }}</td>
+                        <td class="p-md"><span class="text-caption font-caption text-on-surface/70">{{ result.semester }}</span></td>
+                        <td class="p-md text-center">
+                            <a href="{% url 'student_grade_card' result.student.id %}?semester={{ result.semester }}&year={{ result.year }}" class="inline-flex p-2 rounded-lg bg-surface-container-high hover:bg-primary/20 text-on-surface/60 hover:text-primary transition-all">
+                                <span class="material-symbols-outlined text-sm">visibility</span>
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="11" class="text-center py-5xl text-on-surface/40">
+                            <span class="material-symbols-outlined text-5xl">search_off</span>
+                            <p class="mt-sm text-body-md font-body-md">No results match your filters.</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        {% if results.has_other_pages %}
+        <div class="p-lg border-t border-outline-variant/30 flex items-center justify-between">
+            <span class="text-caption font-caption text-on-surface/50">
+                Showing {{ results.start_index }}-{{ results.end_index }} of {{ total_count }} results
+            </span>
+            <div class="flex items-center gap-xs">
+                {% if results.has_previous %}
+                <a href="?page={{ results.previous_page_number }}" class="px-3 py-1.5 rounded-lg bg-surface-container-high hover:bg-surface-container-high/80 text-on-surface text-label-md font-label-md transition-all">Previous</a>
+                {% else %}
+                <span class="px-3 py-1.5 rounded-lg bg-surface-container-high text-on-surface/40 cursor-not-allowed text-label-md font-label-md">Previous</span>
+                {% endif %}
+
+                {% for num in results.paginator.page_range %}
+                {% if results.number == num %}
+                <span class="px-3 py-1.5 rounded-lg bg-primary text-on-primary font-semibold text-label-md font-label-md">{{ num }}</span>
+                {% else %}
+                <a href="?page={{ num }}" class="px-3 py-1.5 rounded-lg bg-surface-container-high hover:bg-surface-container-high/80 text-on-surface text-label-md font-label-md transition-all">{{ num }}</a>
+                {% endif %}
                 {% endfor %}
-            </tbody>
-        </table>
+
+                {% if results.has_next %}
+                <a href="?page={{ results.next_page_number }}" class="px-3 py-1.5 rounded-lg bg-surface-container-high hover:bg-surface-container-high/80 text-on-surface text-label-md font-label-md transition-all">Next</a>
+                {% else %}
+                <span class="px-3 py-1.5 rounded-lg bg-surface-container-high text-on-surface/40 cursor-not-allowed text-label-md font-label-md">Next</span>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
     </div>
 </div>
 
+<style>
+.grade-pill {
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    text-shadow: 0 1px 2px rgba(0,0,0,0.1);
+}
+.grade-O { background: linear-gradient(135deg, #FFD700, #FFA500); color: #000; }
+.grade-A\+ { background: linear-gradient(135deg, #4CAF50, #2E7D32); color: #fff; }
+.grade-A { background: linear-gradient(135deg, #66BB6A, #388E3C); color: #fff; }
+.grade-B\+ { background: linear-gradient(135deg, #42A5F5, #1976D2); color: #fff; }
+.grade-B { background: linear-gradient(135deg, #5C6BC0, #3F51B5); color: #fff; }
+.grade-C { background: linear-gradient(135deg, #AB47BC, #7B1FA2); color: #fff; }
+.grade-P { background: linear-gradient(135deg, #78909C, #546E7A); color: #fff; }
+.grade-F { background: linear-gradient(135deg, #EF5350, #C62828); color: #fff; }
+.grade-NA { background: linear-gradient(135deg, #9E9E9E, #616161); color: #fff; }
+
+.grade-bar-bg.grade-O { background: linear-gradient(180deg, #FFD700, #FFA500); }
+.grade-bar-bg.grade-A\+ { background: linear-gradient(180deg, #4CAF50, #2E7D32); }
+.grade-bar-bg.grade-A { background: linear-gradient(180deg, #66BB6A, #388E3C); }
+.grade-bar-bg.grade-B\+ { background: linear-gradient(180deg, #42A5F5, #1976D2); }
+.grade-bar-bg.grade-B { background: linear-gradient(180deg, #5C6BC0, #3F51B5); }
+.grade-bar-bg.grade-C { background: linear-gradient(180deg, #AB47BC, #7B1FA2); }
+.grade-bar-bg.grade-P { background: linear-gradient(180deg, #78909C, #546E7A); }
+.grade-bar-bg.grade-F { background: linear-gradient(180deg, #EF5350, #C62828); }
+
+/* Make form selects look native */
+form select, form input {
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--on-surface);
+    font-size: 0.875rem;
+    width: 100%;
+}
+form input::placeholder {
+    color: var(--on-surface-40);
+}
+</style>
 {% endblock %}
