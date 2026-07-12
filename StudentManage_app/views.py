@@ -711,6 +711,27 @@ def attendance_dashboard(request):
     absent_today = today_records.filter(status='Absent').count()
     late_today = today_records.filter(status='Late').count()
     
+      # Added this section:
+    students = Student.objects.filter(attendances__session__teacher=teacher).distinct().select_related('department').prefetch_related('attendances')
+
+    students_list = []
+    for student in students:
+        student_attendances = student.attendances.filter(session__teacher=teacher)
+        total = student_attendances.count()
+        present = student_attendances.filter(status='Present').count()
+        absent = student_attendances.filter(status='Absent').count()
+        late = student_attendances.filter(status='Late').count()
+        percentage = round((present / total * 100), 1) if total > 0 else 0
+    
+        students_list.append({
+            'student': student,
+            'total': total,
+            'present': present,
+            'absent': absent,
+            'late': late,
+            'percentage': percentage,
+        })
+    
     context = {
         'teacher': teacher,
         'my_sessions_today': my_sessions_today,
@@ -720,6 +741,7 @@ def attendance_dashboard(request):
         'absent_today': absent_today,
         'late_today': late_today,
         'recent_sessions': recent_sessions,
+        'students_list': students_list,
     }
     
     return render(request, 'StudentManage_app/attendance/dashboard.html', context)
@@ -1238,38 +1260,87 @@ def attendance_report(request):
 #Individual student attendance analytics
 @teacher_login_required
 def student_attendance_detail(request, student_id):
-
     student = get_object_or_404(Student, id=student_id)
     teacher = get_teacher(request)
-    
+
     attendances = student.attendances.select_related(
         'session', 'session__subject'
     ).filter(session__teacher=teacher).order_by('-session__date')
-    
+
     total = attendances.count()
     present = attendances.filter(status='Present').count()
     absent = attendances.filter(status='Absent').count()
     late = attendances.filter(status='Late').count()
     excused = attendances.filter(status='Excused').count()
-    
-    # Subject-wise breakdown
-    subject_stats = []
+
+    # Determine which semesters based on year
+    # 1st Year -> Sem 1 & 2, 2nd Year -> Sem 3 & 4, etc.
+    year_num = 0
+    if student.year:
+        year_str = str(student.year).lower()
+        if '1' in year_str or 'first' in year_str:
+            year_num = 1
+        elif '2' in year_str or 'second' in year_str:
+            year_num = 2
+        elif '3' in year_str or 'third' in year_str:
+            year_num = 3
+        elif '4' in year_str or 'fourth' in year_str:
+            year_num = 4
+
+    sem1_num = (year_num - 1) * 2 + 1  # e.g., 2nd year -> 3
+    sem2_num = (year_num - 1) * 2 + 2  # e.g., 2nd year -> 4
+
+    sem1_label = f"{sem1_num}{'st' if sem1_num == 1 else 'nd' if sem1_num == 2 else 'rd' if sem1_num == 3 else 'th'} Semester"
+    sem2_label = f"{sem2_num}{'st' if sem2_num == 1 else 'nd' if sem2_num == 2 else 'rd' if sem2_num == 3 else 'th'} Semester"
+
+    # Subject-wise breakdown - SPLIT BY SEMESTER
     subjects = Subject.objects.filter(department=student.department, year=student.year)
-    
+
+    semester_1_stats = []
+    semester_2_stats = []
+
     for subject in subjects:
         sub_total = attendances.filter(session__subject=subject).count()
         sub_present = attendances.filter(session__subject=subject, status='Present').count()
         sub_late = attendances.filter(session__subject=subject, status='Late').count()
         sub_percentage = (sub_present / sub_total * 100) if sub_total > 0 else 0
-        
-        subject_stats.append({
+
+        subject_data = {
             'name': subject.subject_name,
             'total': sub_total,
             'present': sub_present,
             'late': sub_late,
             'percentage': round(sub_percentage, 1)
-        })
-    
+        }
+
+        # Split based on semester field
+        if hasattr(subject, 'semester'):
+            sem_val = subject.semester
+            # Handle both int and string semester values
+            if isinstance(sem_val, str):
+                sem_val = int(''.join(filter(str.isdigit, sem_val))) if any(c.isdigit() for c in sem_val) else 0
+
+            if sem_val == sem1_num:
+                semester_1_stats.append(subject_data)
+            elif sem_val == sem2_num:
+                semester_2_stats.append(subject_data)
+            else:
+                # Fallback: if semester doesn't match expected, put in sem 1
+                semester_1_stats.append(subject_data)
+        else:
+            # If no semester field, try to infer from subject name/code
+            sem_in_name = ''.join(filter(str.isdigit, subject.subject_name))
+            if sem_in_name:
+                sem_in_name = int(sem_in_name)
+                if sem_in_name == sem1_num:
+                    semester_1_stats.append(subject_data)
+                elif sem_in_name == sem2_num:
+                    semester_2_stats.append(subject_data)
+                else:
+                    semester_1_stats.append(subject_data)
+            else:
+                semester_1_stats.append(subject_data)
+
     context = {
         'student': student,
         'attendances': attendances,
@@ -1282,9 +1353,15 @@ def student_attendance_detail(request, student_id):
             'excused': excused,
             'percentage': round((present / total * 100), 1) if total else 0
         },
-        'subject_stats': subject_stats,
+        'semester_1_stats': semester_1_stats,
+        'semester_2_stats': semester_2_stats,
+        'sem1_label': sem1_label,
+        'sem2_label': sem2_label,
+        'sem1_num': sem1_num,
+        'sem2_num': sem2_num,
     }
     return render(request, 'StudentManage_app/attendance/student_detail.html', context)
+
 
 @teacher_login_required
 def low_attendance_report(request):
