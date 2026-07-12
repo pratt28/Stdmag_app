@@ -1,33 +1,4 @@
-{% extends 'StudentManage_app/attendance/base.html' %}
-
 {% comment %} 
-{% block title %}Attendance Marked{% endblock %}
-
-{% block content %}
-<div style="max-width: 400px; margin: 60px auto; text-align: center;">
-    <div class="card" style="padding: 50px 30px;">
-        <div style="font-size: 64px; margin-bottom: 20px;">🎉</div>
-        <h2 style="color: #059669; margin-bottom: 10px;">Attendance Marked!</h2>
-        <p style="color: #64748b; margin-bottom: 25px;">
-            <strong>{{ attendance.student.name }}</strong><br>
-            {{ attendance.session.subject.subject_name }}<br>
-            <small>{{ attendance.session.date|date:"M d, Y" }}</small>
-        </p>
-        
-        <div style="background: #d1fae5; padding: 15px; border-radius: 12px; margin-bottom: 25px;">
-            <span style="color: #065f46; font-weight: 600; font-size: 18px;">
-                ✅ Present
-            </span>
-            <p style="color: #059669; font-size: 12px; margin-top: 5px;">
-                Checked in at {{ attendance.checked_in_at|time:"H:i" }}
-            </p>
-        </div>
-        
-        <p style="color: #94a3b8; font-size: 13px;">You can close this page now.</p>
-    </div>
-</div>
-{% endblock %} {% endcomment %}
-
 {% block title %}Attendance Marked{% endblock %}
 
 {% block content %}
@@ -77,4 +48,529 @@
 .border-emerald-500\/20 { border-color: rgba(52, 211, 153, 0.2); }
 .text-emerald-400\/70 { color: rgba(52, 211, 153, 0.7); }
 </style>
-{% endblock %}
+{% endblock %} {% endcomment %}
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attendance Marked</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #0a0a14;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            overflow-x: hidden;
+            color: #e8e6f0;
+        }
+
+        /* Animated background */
+        .bg-orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.15;
+            pointer-events: none;
+            z-index: 0;
+        }
+        .bg-orb-1 {
+            width: 400px; height: 400px;
+            background: #10b981;
+            top: -100px; left: -100px;
+            animation: orbFloat 8s ease-in-out infinite;
+        }
+        .bg-orb-2 {
+            width: 300px; height: 300px;
+            background: #34d399;
+            bottom: -50px; right: -50px;
+            animation: orbFloat 10s ease-in-out infinite reverse;
+        }
+        @keyframes orbFloat {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(30px, -30px) scale(1.1); }
+        }
+
+        /* Card */
+        .card {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 420px;
+            background: rgba(20, 20, 35, 0.7);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(52, 211, 153, 0.12);
+            border-radius: 24px;
+            padding: 48px 36px;
+            box-shadow:
+                0 0 0 1px rgba(52, 211, 153, 0.05),
+                0 20px 60px -10px rgba(0, 0, 0, 0.6),
+                0 0 100px -20px rgba(52, 211, 153, 0.1);
+            animation: cardEntry 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            opacity: 0;
+            transform: translateY(40px) scale(0.95);
+            overflow: hidden;
+        }
+
+        @keyframes cardEntry {
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        /* Floating particles inside card */
+        .particles {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+            pointer-events: none;
+            border-radius: inherit;
+        }
+        .particles span {
+            position: absolute;
+            width: 3px; height: 3px;
+            background: rgba(52, 211, 153, 0.4);
+            border-radius: 50%;
+            animation: floatUp 4s ease-in-out infinite;
+        }
+        .particles span:nth-child(1) { left: 10%; animation-delay: 0s; animation-duration: 3.5s; }
+        .particles span:nth-child(2) { left: 25%; animation-delay: 0.7s; animation-duration: 4.2s; width: 2px; height: 2px; }
+        .particles span:nth-child(3) { left: 40%; animation-delay: 1.2s; animation-duration: 3.8s; }
+        .particles span:nth-child(4) { left: 55%; animation-delay: 1.8s; animation-duration: 4.5s; width: 2px; height: 2px; }
+        .particles span:nth-child(5) { left: 70%; animation-delay: 0.3s; animation-duration: 3.2s; }
+        .particles span:nth-child(6) { left: 85%; animation-delay: 0.9s; animation-duration: 4s; width: 2px; height: 2px; }
+        .particles span:nth-child(7) { left: 15%; animation-delay: 2s; animation-duration: 3.6s; }
+        .particles span:nth-child(8) { left: 50%; animation-delay: 2.5s; animation-duration: 4.8s; width: 2px; height: 2px; }
+        .particles span:nth-child(9) { left: 75%; animation-delay: 1.5s; animation-duration: 3.4s; }
+        .particles span:nth-child(10) { left: 30%; animation-delay: 3s; animation-duration: 4.1s; width: 2px; height: 2px; }
+
+        @keyframes floatUp {
+            0% { bottom: -10px; opacity: 0; transform: translateX(0) scale(0); }
+            10% { opacity: 1; transform: translateX(8px) scale(1); }
+            50% { transform: translateX(-8px); }
+            90% { opacity: 0.5; }
+            100% { bottom: 100%; opacity: 0; transform: translateX(4px) scale(0.5); }
+        }
+
+        /* Icon with rings */
+        .icon-wrapper {
+            position: relative;
+            width: 90px;
+            height: 90px;
+            margin: 0 auto 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .icon-ring {
+            position: absolute;
+            border-radius: 50%;
+            border: 2px solid rgba(52, 211, 153, 0.25);
+            animation: ringExpand 2.5s ease-out infinite;
+        }
+        .ring-1 { width: 90px; height: 90px; animation-delay: 0s; }
+        .ring-2 { width: 110px; height: 110px; animation-delay: 0.5s; opacity: 0.5; }
+        .ring-3 { width: 130px; height: 130px; animation-delay: 1s; opacity: 0.25; }
+        @keyframes ringExpand {
+            0% { transform: scale(0.7); opacity: 0.8; }
+            100% { transform: scale(1.4); opacity: 0; }
+        }
+
+        .icon-inner {
+            width: 72px;
+            height: 72px;
+            background: linear-gradient(135deg, rgba(52, 211, 153, 0.25), rgba(52, 211, 153, 0.08));
+            border: 1px solid rgba(52, 211, 153, 0.35);
+            border-radius: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            z-index: 2;
+            animation: iconBounce 0.7s cubic-bezier(0.68, -0.55, 0.265, 1.55) 0.3s both;
+            box-shadow:
+                0 0 30px rgba(52, 211, 153, 0.2),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        }
+        .icon-inner .material-symbols-outlined {
+            font-size: 36px;
+            color: #34d399;
+            font-variation-settings: 'FILL' 1;
+            animation: iconSpin 0.6s ease-out 0.6s both;
+        }
+        @keyframes iconBounce {
+            0% { transform: scale(0) rotate(-15deg); }
+            100% { transform: scale(1) rotate(0deg); }
+        }
+        @keyframes iconSpin {
+            0% { transform: rotate(-180deg) scale(0.5); opacity: 0; }
+            100% { transform: rotate(0deg) scale(1); opacity: 1; }
+        }
+
+        /* Title */
+        .title {
+            font-size: 26px;
+            font-weight: 800;
+            color: #34d399;
+            text-align: center;
+            margin-bottom: 6px;
+            text-shadow: 0 0 20px rgba(52, 211, 153, 0.35), 0 0 60px rgba(52, 211, 153, 0.15);
+            animation: titleSlide 0.6s ease-out 0.45s both;
+        }
+        @keyframes titleSlide {
+            0% { opacity: 0; transform: translateY(20px); filter: blur(10px); }
+            100% { opacity: 1; transform: translateY(0); filter: blur(0); }
+        }
+
+        .subtitle {
+            font-size: 14px;
+            color: rgba(232, 230, 240, 0.45);
+            text-align: center;
+            margin-bottom: 28px;
+            animation: fadeIn 0.5s ease-out 0.65s both;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* Student info card */
+        .student-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+            animation: slideUp 0.5s ease-out 0.55s both;
+            transition: all 0.3s ease;
+        }
+        .student-card:hover {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: rgba(52, 211, 153, 0.12);
+            transform: translateY(-2px);
+        }
+        @keyframes slideUp {
+            0% { opacity: 0; transform: translateY(20px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        .student-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+        .avatar {
+            width: 44px;
+            height: 44px;
+            background: linear-gradient(135deg, rgba(52, 211, 153, 0.2), rgba(52, 211, 153, 0.05));
+            border: 1px solid rgba(52, 211, 153, 0.2);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .avatar .material-symbols-outlined {
+            font-size: 22px;
+            color: #34d399;
+        }
+        .student-meta {
+            flex: 1;
+            min-width: 0;
+        }
+        .student-name {
+            font-size: 16px;
+            font-weight: 700;
+            color: #f2effc;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .roll-number {
+            font-size: 12px;
+            color: rgba(242, 239, 252, 0.45);
+            margin-top: 2px;
+        }
+
+        .divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.08), transparent);
+            margin: 14px 0;
+        }
+
+        .session-details {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .detail-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 13px;
+            color: rgba(232, 230, 240, 0.55);
+        }
+        .detail-row .material-symbols-outlined {
+            font-size: 16px;
+            color: rgba(52, 211, 153, 0.5);
+            flex-shrink: 0;
+        }
+        .detail-text {
+            color: rgba(232, 230, 240, 0.75);
+            font-weight: 500;
+        }
+
+        /* Status card */
+        .status-card {
+            background: linear-gradient(135deg, rgba(52, 211, 153, 0.08), rgba(52, 211, 153, 0.02));
+            border: 1px solid rgba(52, 211, 153, 0.12);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+            position: relative;
+            overflow: hidden;
+            animation: slideUp 0.5s ease-out 0.75s both;
+        }
+        .status-card::before {
+            content: '';
+            position: absolute;
+            top: -50%; left: -50%;
+            width: 200%; height: 200%;
+            background: linear-gradient(45deg, transparent 40%, rgba(52, 211, 153, 0.03) 50%, transparent 60%);
+            animation: shimmer 4s ease-in-out infinite;
+        }
+        @keyframes shimmer {
+            0% { transform: translateX(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) rotate(45deg); }
+        }
+
+        .status-inner {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+        }
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background: #34d399;
+            border-radius: 50%;
+            box-shadow: 0 0 10px rgba(52, 211, 153, 0.6);
+            animation: pulse 2s ease-in-out infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.4); opacity: 0.5; }
+        }
+        .status-icon {
+            font-size: 22px;
+            color: #34d399;
+            font-variation-settings: 'FILL' 1;
+        }
+        .status-text {
+            font-size: 18px;
+            font-weight: 700;
+            color: #34d399;
+            text-shadow: 0 0 10px rgba(52, 211, 153, 0.3);
+        }
+        .timestamp {
+            font-size: 12px;
+            color: rgba(52, 211, 153, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+        }
+        .timestamp .material-symbols-outlined {
+            font-size: 14px;
+        }
+
+        /* Close message */
+        .close-msg {
+            text-align: center;
+            font-size: 13px;
+            color: rgba(232, 230, 240, 0.35);
+            animation: fadeIn 0.5s ease-out 1s both;
+        }
+
+        /* Confetti canvas */
+        #confetti {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 5;
+            border-radius: inherit;
+        }
+
+        /* Responsive */
+        @media (max-width: 480px) {
+            body { padding: 16px; }
+            .card { padding: 32px 24px; border-radius: 20px; }
+            .title { font-size: 22px; }
+        }
+    </style>
+<base target="_blank">
+</head>
+<body>
+
+    <!-- Background orbs -->
+    <div class="bg-orb bg-orb-1"></div>
+    <div class="bg-orb bg-orb-2"></div>
+
+    <div class="card">
+        <!-- Floating particles -->
+        <div class="particles">
+            <span></span><span></span><span></span><span></span><span></span>
+            <span></span><span></span><span></span><span></span><span></span>
+        </div>
+
+        <!-- Confetti -->
+        <canvas id="confetti"></canvas>
+
+        <!-- Icon -->
+        <div class="icon-wrapper">
+            <div class="icon-ring ring-1"></div>
+            <div class="icon-ring ring-2"></div>
+            <div class="icon-ring ring-3"></div>
+            <div class="icon-inner">
+                <span class="material-symbols-outlined">celebration</span>
+            </div>
+        </div>
+
+        <!-- Title -->
+        <h2 class="title">Attendance Marked!</h2>
+        <p class="subtitle">Great job being on time</p>
+
+        <!-- Student Info -->
+        <div class="student-card">
+            <div class="student-header">
+                <div class="avatar">
+                    <span class="material-symbols-outlined">person</span>
+                </div>
+                <div class="student-meta">
+                    <div class="student-name">{{ student.name }}</div>
+                    <div class="roll-number">Roll No: {{ student.roll_no }}</div>
+                </div>
+            </div>
+            <div class="divider"></div>
+            <div class="session-details">
+                <div class="detail-row">
+                    <span class="material-symbols-outlined">menu_book</span>
+                    <span class="detail-text">{{ session.subject.subject_name }}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="material-symbols-outlined">calendar_month</span>
+                    <span class="detail-text">{{ session.date|date:"M d, Y" }}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="material-symbols-outlined">schedule</span>
+                    <span class="detail-text">Period {{ session.period }}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Status -->
+        <div class="status-card">
+            <div class="status-inner">
+                <div class="status-badge">
+                    <span class="status-dot"></span>
+                    <span class="material-symbols-outlined status-icon">check_circle</span>
+                    <span class="status-text">Present</span>
+                </div>
+                <div class="timestamp">
+                    <span class="material-symbols-outlined">access_time</span>
+                    Checked in at {{ marked_at|time:"h:i A" }}
+                </div>
+            </div>
+        </div>
+
+        <!-- Close message -->
+        <p class="close-msg">You can close this page now</p>
+    </div>
+
+    <script>
+    (function() {
+        const canvas = document.getElementById('confetti');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        const rect = canvas.parentElement.getBoundingClientRect();
+        canvas.width = rect.width;
+        canvas.height = rect.height;
+
+        const colors = ['#34d399', '#10b981', '#6ee7b7', '#a7f3d0', '#059669', '#86efac'];
+        const particles = [];
+        const count = 80;
+
+        for (let i = 0; i < count; i++) {
+            particles.push({
+                x: canvas.width / 2,
+                y: canvas.height / 2 - 60,
+                vx: (Math.random() - 0.5) * 14,
+                vy: (Math.random() - 1) * 12 - 4,
+                size: Math.random() * 5 + 2,
+                color: colors[Math.floor(Math.random() * colors.length)],
+                rotation: Math.random() * 360,
+                rotSpeed: (Math.random() - 0.5) * 12,
+                opacity: 1,
+                gravity: 0.18,
+                drag: 0.985,
+                shape: Math.random() > 0.4 ? 'rect' : 'circle'
+            });
+        }
+
+        let frame = 0;
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            let active = false;
+
+            particles.forEach(p => {
+                if (p.opacity <= 0) return;
+                active = true;
+                p.vy += p.gravity;
+                p.vx *= p.drag;
+                p.x += p.vx;
+                p.y += p.vy;
+                p.rotation += p.rotSpeed;
+                p.opacity -= 0.006;
+
+                ctx.save();
+                ctx.translate(p.x, p.y);
+                ctx.rotate((p.rotation * Math.PI) / 180);
+                ctx.globalAlpha = Math.max(0, p.opacity);
+                ctx.fillStyle = p.color;
+
+                if (p.shape === 'rect') {
+                    ctx.fillRect(-p.size/2, -p.size/2, p.size, p.size * 0.6);
+                } else {
+                    ctx.beginPath();
+                    ctx.arc(0, 0, p.size/2, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                ctx.restore();
+            });
+
+            frame++;
+            if (active && frame < 400) requestAnimationFrame(animate);
+        }
+        setTimeout(animate, 500);
+    })();
+    </script>
+</body>
+</html>

@@ -1,31 +1,11 @@
 # Create your views here.
 import csv
 import io
-from django.shortcuts import render, redirect, get_object_or_404
-from django.contrib.auth.decorators import login_required
-from django.contrib.auth import authenticate, login, logout, logout as django_logout
-from django.contrib import messages
-from django.contrib.auth.models import User
-from django.core.paginator import Paginator
-from django.db.models.functions import TruncMonth
-from collections import defaultdict
-from django.db.models import Count, Q, Sum, Case, When, FloatField, F, Avg, Max, Min ,StdDev
-from decimal import Decimal
-import json
-from django.db import transaction
-from django.utils import timezone
-from datetime import timedelta
-import hashlib
-from functools import wraps
-from .forms import StudentForm, DepartmentForm, SubjectForm, SubjectSelectForm
-from .models import (ExamType, SemesterGradeSheet, Student, Department, StudentResult, Teacher, Fee, Attendance, Result, Subject, AttendanceSession, TeacherSubject)
-import time
-import qrcode
-import qrcode.image.svg
-from io import BytesIO
-from django.http import HttpResponse, JsonResponse
-from django.urls import reverse
 from .forms import (
+    StudentForm,
+    DepartmentForm,
+    SubjectForm, 
+    SubjectSelectForm,
     AttendanceSessionForm, 
     AttendanceFilterForm, 
     LowAttendanceFilterForm, 
@@ -37,10 +17,36 @@ from .forms import (
     CalculateGradesForm,
     PublishGradesForm
 )
-from .models import AttendanceSession, Attendance, Subject, Student, Department, Teacher
 
-from django.views.decorators.cache import never_cache
-from django.views.decorators.http import require_POST
+from .models import (ExamType, SemesterGradeSheet, Student, Department, StudentResult, Teacher,
+                     Fee, Attendance,Subject, AttendanceSession, TeacherSubject)
+from django.contrib.auth.models import User
+from django.contrib import messages
+from django.http import HttpResponse, JsonResponse
+from django.urls import reverse
+from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib.auth.decorators import login_required
+from django.contrib.auth import authenticate, login, logout, logout as django_logout
+from django.core.paginator import Paginator
+from django.utils import timezone
+
+from django.db import transaction #( teacher saves a bulk of marks in enter_marks, either all records are saved successfully or none are, preventing partial data corruption)
+from django.db.models.functions import TruncMonth #(for monthly summary in dashboard)
+from collections import defaultdict
+from django.db.models import Count, Q, Sum, Case, When, FloatField, F, Avg, Max, Min ,StdDev
+#(Q is used for complex quires)
+from decimal import Decimal
+import json
+from functools import wraps
+from datetime import timedelta#(used for session expiry)
+import hashlib #(Used for secure data hashing. )
+
+import time#(to mitigate brute-force and timing attacks)(time.sleep(0.5))
+import qrcode#(main library for genegrating QR codes)
+import qrcode.image.svg #generate QR codes in SVG (Scalable Vector Graphics) format due can be used in different screen sizes without loosing quality.
+from io import BytesIO
+from django.views.decorators.cache import never_cache #(used to prevent caching in sesitive pages so that user gets the fresh page after logout)
+from django.views.decorators.http import require_POST #(for security while deleting and updating records,ensure requests via post method only)
 from .grading_utils import (
     assign_grades_for_exam, calculate_sgpa, calculate_cgpa,
     update_semester_grade_sheet, get_grade_distribution,
@@ -54,6 +60,31 @@ def custom_logout(request):
     request.session.flush()
     return redirect('/accounts/login/')
 #===========================================================
+
+
+# ("""Helper to get current teacher from session""")
+def get_teacher(request):
+    teacher_id = request.session.get('teacher_id')
+    if teacher_id:
+        try:
+            return Teacher.objects.get(id=teacher_id, status=True)
+        except Teacher.DoesNotExist:
+            if 'teacher_id' in request.session:
+                del request.session['teacher_id']
+    return None
+
+#Helper to get current student from session
+def get_student(request):
+    
+    student_id = request.session.get('student_id')
+    if student_id:
+        try:
+            return Student.objects.get(id=student_id, is_student_active=True)
+        except Student.DoesNotExist:
+            if 'student_id' in request.session:
+                del request.session['student_id']
+    return None
+
 
 
 #=============Custom decorators for teacher and student login=============
@@ -106,7 +137,7 @@ def student_login_required(view_func):
 
 #===========================================================
 
-
+# TEACHER AUTHENTICATION 
 #=======================TEACHER(login&logout)====================================
 def teacher_login(request):    
     # If already logged in as teacher, redirect to dashboard
@@ -125,9 +156,8 @@ def teacher_login(request):
             teacher = Teacher.objects.get(teacher_id=teacher_id, status=True)
             
             if teacher.check_password(password):
-                # CRITICAL: Set session and mark as modified
                 request.session['teacher_id'] = teacher.id
-                request.session.modified = True  # Forces Django to save the session without even anything changed
+                request.session.modified = True  # Forces Django to save the session data immediately
                 request.session.set_expiry(3600)  # 1 hour, will automatically logout after it
                 
                 messages.success(request, f'Welcome, {teacher.name}!')
@@ -156,7 +186,54 @@ def teacher_logout(request):
     messages.success(request, "You have been logged out successfully.")
     return redirect('teacher_login')
 
-# ============================================================
+
+# ==========STUDENT AUTHENTICATION (Independent student login)===================
+def student_login(request):
+    if request.session.get('student_id'):
+        return redirect('student_dashboard')
+    
+    if request.method == 'POST':
+        roll_no = request.POST.get('roll_no', '').strip()
+        password = request.POST.get('password', '')
+        
+        if not roll_no or not password:
+            messages.error(request, 'Both Roll Number and Password are required.')
+            return render(request, 'StudentManage_app/student/student_login.html')
+        
+        try:
+            student = Student.objects.get(roll_no=roll_no, is_student_active=True)
+            
+            if student.check_password(password):
+                request.session['student_id'] = student.id
+                request.session.modified = True
+                request.session.set_expiry(3600)
+                student.last_login = timezone.now()
+                student.save(update_fields=['last_login'])
+                
+                messages.success(request, f'Welcome, {student.name}!')
+                return redirect('student_dashboard')
+            else:
+                time.sleep(0.5)
+                messages.error(request, 'Invalid password. Please try again.')
+                
+        except Student.DoesNotExist:
+            time.sleep(0.5)
+            messages.error(request, 'Roll number not found.')
+    
+    return render(request, 'StudentManage_app/student/student_login.html')
+
+
+def student_logout(request):
+    for key in ['student_id']:
+        request.session.pop(key, None)
+    
+    django_logout(request)
+    request.session.flush()
+    
+    messages.success(request, "You have been logged out successfully.")
+    return redirect('student_login')
+
+# =========================================================================================
 
 
 # =============ADMIN DASHBOARD (using inbuilt Django Auth)======================
@@ -189,7 +266,7 @@ def dashboard(request):
         'total_teachers': Teacher.objects.count(),
         'total_fees': Fee.objects.count(),
         'total_attendance': Attendance.objects.count(),
-        'total_results': Result.objects.count(),
+        'total_results': StudentResult.objects.count(),
         'total_subjects': Subject.objects.count(),
         'total_users': User.objects.count(),
         'total_classes': Student.objects.values('department').distinct().count(),
@@ -203,7 +280,7 @@ def dashboard(request):
     }
     return render(request, 'dashboard.html', context)
 
-# ============================================================
+# =========================================================================================
 
 
 # =============STUDENT CRUD ===========================
@@ -265,126 +342,89 @@ def edit_student(request, id):
     context = {'form': form, 'student': student}
     return render(request, 'StudentManage_app/edit.html', context)
  
+# @login_required
+# def delete_student(request, id):
+#     student = get_object_or_404(Student, id=id)
+#     student.delete()
+#     return redirect('student_list')
+
+
 @login_required
 def delete_student(request, id):
     student = get_object_or_404(Student, id=id)
-    student.delete()
-    return redirect('student_list')
-
-
-
-# ==========STUDENT AUTHENTICATION (Independent student login)===================
-def student_login(request):
-    
-    if request.session.get('student_id'):
-        return redirect('student_dashboard')
-    
     if request.method == 'POST':
-        roll_no = request.POST.get('roll_no', '').strip()
-        password = request.POST.get('password', '')
-        
-        if not roll_no or not password:
-            messages.error(request, 'Both Roll Number and Password are required.')
-            return render(request, 'StudentManage_app/student/student_login.html')
-        
-        try:
-            student = Student.objects.get(roll_no=roll_no, is_student_active=True)
-            
-            if student.check_password(password):
-                request.session['student_id'] = student.id
-                request.session.modified = True
-                request.session.set_expiry(3600)
-                student.last_login = timezone.now()
-                student.save(update_fields=['last_login'])
-                
-                messages.success(request, f'Welcome, {student.name}!')
-                return redirect('student_dashboard')
-            else:
-                time.sleep(0.5)
-                messages.error(request, 'Invalid password. Please try again.')
-                
-        except Student.DoesNotExist:
-            time.sleep(0.5)
-            messages.error(request, 'Roll number not found.')
-    
-    return render(request, 'StudentManage_app/student/student_login.html')
-
-
-def student_logout(request):
-    
-    for key in ['student_id']:
-        request.session.pop(key, None)
-    
-    django_logout(request)
-    request.session.flush()
-    
-    messages.success(request, "You have been logged out successfully.")
-    return redirect('student_login')
-
-#Helper to get current student from session
-def get_student(request):
-    
-    student_id = request.session.get('student_id')
-    if student_id:
-        try:
-            return Student.objects.get(id=student_id, is_student_active=True)
-        except Student.DoesNotExist:
-            if 'student_id' in request.session:
-                del request.session['student_id']
-    return None
-
+        student.delete()
+        return redirect('student_list')
+    context={'student': student}
+    return render(request, 'StudentManage_app/student_confirm_delete.html', context)
 
 
 # =====STUDENT PORTAL (for student only)=======================
+
 @student_login_required
 def student_dashboard(request):
-    """Student dashboard showing overview"""
     student = get_student(request)
     
-    # Get student's results
-    results = Result.objects.filter(student=student).select_related('subject')
+    results = StudentResult.objects.filter(student=student).select_related('subject', 'exam_type')
     
     # Calculate stats
-    total_subjects = results.count()
-    total_marks = sum(r.marks for r in results) if results else 0
-    avg_marks = round(total_marks / total_subjects, 1) if total_subjects else 0
+    total_exams = results.count()
+    if total_exams > 0:
+        total_marks = sum(float(r.marks_obtained or 0) for r in results)
+        total_max = sum(float(r.max_marks or 100) for r in results)
+        avg_percentage = round((total_marks / total_max) * 100, 1) if total_max > 0 else 0
+    else:
+        total_marks = 0
+        avg_percentage = 0
     
     context = {
         'student': student,
         'results': results,
-        'total_subjects': total_subjects,
-        'avg_marks': avg_marks,
+        'total_exams': total_exams,
+        'avg_percentage': avg_percentage,
     }
     return render(request, 'StudentManage_app/student/student_dashboard.html', context)
 
 
 @student_login_required
 def student_results(request):
-    """Student result view with detailed breakdown"""
     student = get_student(request)
     
-    results = Result.objects.filter(
+    results = StudentResult.objects.filter(
         student=student
-    ).select_related('subject', 'subject__department').order_by('subject__subject_name')
+    ).select_related('subject', 'subject__department', 'exam_type').order_by('subject__subject_name', '-exam_date')
     
-    # Calculate CGPA / percentage
-    total_marks = sum(r.marks for r in results) if results else 0
-    total_possible = len(results) * 100 if results else 1
-    percentage = round((total_marks / total_possible) * 100, 1) if results else 0
+    total_exams = results.count()
+    if total_exams > 0:
+        total_marks = sum(float(r.marks_obtained or 0) for r in results)
+        total_max = sum(float(r.max_marks or 100) for r in results)
+        overall_percentage = round((total_marks / total_max) * 100, 1) if total_max > 0 else 0
+    else:
+        total_marks = 0
+        overall_percentage = 0
     
     # Grade distribution
     grade_counts = {}
     for r in results:
-        grade_counts[r.grade] = grade_counts.get(r.grade, 0) + 1
+        grade = r.grade or 'N/A'
+        grade_counts[grade] = grade_counts.get(grade, 0) + 1
+    
+    # Subject-wise grouping
+    subject_results = {}
+    for r in results:
+        subj_name = r.subject.subject_name
+        if subj_name not in subject_results:
+            subject_results[subj_name] = []
+        subject_results[subj_name].append(r)
     
     context = {
         'student': student,
         'results': results,
-        'percentage': percentage,
+        'overall_percentage': overall_percentage,
         'grade_counts': grade_counts,
+        'subject_results': subject_results,
     }
     return render(request, 'StudentManage_app/student/student_results.html', context)
-
 
 # ====================================================================================================================
 
@@ -395,10 +435,11 @@ def student_results(request):
 def department_list(request):
     departments = Department.objects.select_related('hod').all()
     hod_count = departments.filter(hod__isnull=False).count()
-    return render(request, 'StudentManage_app/departments.html', {
+    context= {
         'departments': departments,
         'hod_count': hod_count
-    })
+    }
+    return render(request, 'StudentManage_app/Dept/departments.html', context)
 
 @login_required
 def add_department(request):
@@ -410,14 +451,14 @@ def add_department(request):
     else:
         form = DepartmentForm()
     context = {'form': form}
-    return render(request, 'StudentManage_app/add_department.html', context)
+    return render(request, 'StudentManage_app/Dept/add_department.html', context)
 
  
 @login_required
 def department_detail(request, id):
     department = get_object_or_404(Department, id=id)
     context = {'department': department}
-    return render(request, 'StudentManage_app/department_detail.html', context)
+    return render(request, 'StudentManage_app/Dept/department_detail.html', context)
 
  
 @login_required
@@ -431,20 +472,36 @@ def edit_department(request, id):
     else:
         form = DepartmentForm(instance=department)
     context = {'form': form, 'department': department}
-    return render(request, 'StudentManage_app/edit_department.html', context)
+    return render(request, 'StudentManage_app/Dept/edit_department.html', context)
 
- 
+
 @login_required
 def delete_department(request, id):
     department = get_object_or_404(Department, id=id)
-    department.delete()
-    return redirect('department_list')
+    if request.method == 'POST':
+        department.delete()
+        return redirect('department_list')
+    context={'department': department}
+    return render(request, 'StudentManage_app/Dept/department_confirm_delete.html', context)
 
 
 # =============================================================================================
 
 
 # ===================SUBJECT CRUD========================================
+
+@login_required
+def subject_create(request):
+    if request.method == 'POST':
+        form = SubjectForm(request.POST)
+        if form.is_valid():
+            form.save()
+            return redirect('subject_list')
+    else:
+        form = SubjectForm()
+    return render(request, 'StudentManage_app/sub/subject_form.html', {'form': form})
+
+
 @login_required
 def subject_list(request):
     departments = Department.objects.annotate(
@@ -457,7 +514,6 @@ def subject_list(request):
  
 @login_required
 def subject_select(request):
-    """Select an existing subject"""
     if request.method == 'POST':
         form = SubjectSelectForm(request.POST)
         if form.is_valid():
@@ -497,26 +553,14 @@ def subject_department_list(request, department_id):
 
 
 @login_required
-def subject_create(request):
-    if request.method == 'POST':
-        form = SubjectForm(request.POST)
-        if form.is_valid():
-            form.save()
-            return redirect('subject_list')
-    else:
-        form = SubjectForm()
-    return render(request, 'StudentManage_app/sub/subject_form.html', {'form': form})
-
-
-@login_required
 def subject_detail(request, id):
     subject = get_object_or_404(Subject, id=id)
     return render(request, 'StudentManage_app/sub/subject_detail.html', {'subject': subject})
 
 
 @login_required
-def subject_update(request, pk):
-    subject = get_object_or_404(Subject, pk=pk)
+def subject_update(request, id):
+    subject = get_object_or_404(Subject, id=id)
     if request.method == 'POST':
         form = SubjectForm(request.POST, instance=subject)
         if form.is_valid():
@@ -526,9 +570,10 @@ def subject_update(request, pk):
         form = SubjectForm(instance=subject)
     return render(request, 'StudentManage_app/sub/subject_form.html', {'form': form})
 
+
 @login_required
-def subject_delete(request, pk):
-    subject = get_object_or_404(Subject, pk=pk)
+def subject_delete(request, id):
+    subject = get_object_or_404(Subject, id=id)
     if request.method == 'POST':
         subject.delete()
         return redirect('subject_list')
@@ -537,16 +582,7 @@ def subject_delete(request, pk):
 
 # ========================================================================================================================
 
-# TEACHER AUTHENTICATION ("""Helper to get current teacher from session""")
-def get_teacher(request):
-    teacher_id = request.session.get('teacher_id')
-    if teacher_id:
-        try:
-            return Teacher.objects.get(id=teacher_id, status=True)
-        except Teacher.DoesNotExist:
-            if 'teacher_id' in request.session:
-                del request.session['teacher_id']
-    return None
+
 
 # =======TEACHER CRUD (Admin)============================
 @login_required
@@ -645,13 +681,13 @@ def edit_teacher(request, id):
         return redirect('teacher_list')
     return render(request, 'StudentManage_app/tech/edit_teacher.html', {'teacher': teacher})
 
- 
 @login_required
 def delete_teacher(request, id):
     teacher = get_object_or_404(Teacher, id=id)
-    teacher.delete()
-    return redirect('teacher_list')
-
+    if request.method == 'POST':
+        teacher.delete()
+        return redirect('teacher_list')
+    return render(request, 'StudentManage_app/tech/teacher_confirm_delete.html', {'teacher': teacher})
 
 # =====================================================================================================
 
@@ -660,56 +696,20 @@ def delete_teacher(request, id):
 # =========ATTENDANCE (Teacher Portal)===================================
 @teacher_login_required
 def attendance_dashboard(request):
-    """Modern attendance dashboard with analytics"""
     teacher = get_teacher(request)
     today = timezone.now().date()
     
     # Teacher's stats
-    my_sessions_today = AttendanceSession.objects.filter(
-        teacher=teacher, date=today
-    ).count()
-    
+    my_sessions_today = AttendanceSession.objects.filter(teacher=teacher, date=today).count()
     my_total_sessions = AttendanceSession.objects.filter(teacher=teacher).count()
-    
-    recent_sessions = AttendanceSession.objects.filter(
-        teacher=teacher
-    ).select_related('subject').order_by('-date', '-start_time')[:10]
-    
+    recent_sessions = AttendanceSession.objects.filter(teacher=teacher ).select_related('subject').order_by('-date', '-start_time')[:10]
+        
     # Global stats
-    total_students = Student.objects.count()
-    today_records = Attendance.objects.filter(session__date=today)
+    total_students = Student.objects.filter(attendances__session__teacher=teacher).distinct().count()
+    today_records = Attendance.objects.filter(session__teacher=teacher,session__date=today)
     present_today = today_records.filter(status='Present').count()
     absent_today = today_records.filter(status='Absent').count()
     late_today = today_records.filter(status='Late').count()
-    
-    # Department stats (last 7 days) — FIXED: use correct reverse relation
-    last_7_days = today - timezone.timedelta(days=7)
-    
-    dept_stats = []
-    for dept in Department.objects.all():
-        # Get all students in this department
-        dept_student_ids = Student.objects.filter(department=dept).values_list('id', flat=True)
-        
-        # Count attendance for these students in last 7 days
-        total = Attendance.objects.filter(
-            session__date__gte=last_7_days,
-            student_id__in=dept_student_ids
-        ).count()
-        
-        present = Attendance.objects.filter(
-            session__date__gte=last_7_days,
-            student_id__in=dept_student_ids,
-            status='Present'
-        ).count()
-        
-        percentage = (present / total * 100) if total > 0 else 0
-        
-        dept_stats.append({
-            'name': dept.name,
-            'total': total,
-            'present': present,
-            'percentage': round(percentage, 1)
-        })
     
     context = {
         'teacher': teacher,
@@ -720,7 +720,6 @@ def attendance_dashboard(request):
         'absent_today': absent_today,
         'late_today': late_today,
         'recent_sessions': recent_sessions,
-        'dept_stats': dept_stats,
     }
     
     return render(request, 'StudentManage_app/attendance/dashboard.html', context)
@@ -728,10 +727,7 @@ def attendance_dashboard(request):
 
 @teacher_login_required
 def session_create(request):
-    """Create new attendance session with grouped subjects"""
-    from collections import defaultdict
     teacher = get_teacher(request)
-    
     if request.method == 'POST':
         form = AttendanceSessionForm(request.POST)
         if form.is_valid():
@@ -776,7 +772,6 @@ def session_create(request):
 
 @teacher_login_required
 def session_list(request):
-    """List all sessions with filtering"""
     teacher = get_teacher(request)
     
     sessions = AttendanceSession.objects.filter(
@@ -810,15 +805,15 @@ def session_list(request):
     completed_sessions = sessions.filter(is_completed=True).count()
     
     subjects = Subject.objects.all()
-    
-    return render(request, 'StudentManage_app/attendance/session_list.html', {
+    context={
         'teacher': teacher,
         'sessions': sessions,
         'subjects': subjects,
         'total_sessions': total_sessions,
         'today_sessions': today_sessions,
         'completed_sessions': completed_sessions,
-    })
+    }
+    return render(request, 'StudentManage_app/attendance/session_list.html', context)
 
 
 @teacher_login_required
@@ -1093,96 +1088,118 @@ def qr_display(request, session_id):
     }
     return render(request, 'StudentManage_app/attendance/qr_display.html', context)
 
+
+
 def qr_checkin(request, qr_uuid):
-    """Student self check-in via QR code scan using form"""
+    """Student QR check-in page - NO LOGIN REQUIRED"""
     session = get_object_or_404(AttendanceSession, qr_uuid=qr_uuid)
     
-    if not session.is_qr_valid:
-        messages.error(request, "This QR code has expired.")
-        return redirect('teacher_login')
+    # Check if QR is enabled and not expired
+    if not session.qr_enabled or not session.is_qr_valid:
+        return render(request, 'StudentManage_app/attendance/qr_expired.html', {
+            'message': 'This QR code has expired or been disabled.'
+        })
     
-    if session.is_completed:
-        messages.error(request, "This session has already been completed.")
-        return redirect('teacher_login')
+    # Calculate remaining time
+    expires_in = int((session.qr_expires_at - timezone.now()).total_seconds() / 60)
     
-    form = QRCheckinForm(request.POST or None)
+    if request.method == 'POST':
+        form = QRCheckinForm(request.POST)
+        if form.is_valid():
+            roll_no = form.cleaned_data['roll_no']
+            student_name = form.cleaned_data['student_name']
+            
+            try:
+                student = Student.objects.get(roll_no=roll_no)
+                
+                # Verify name matches (optional security)
+                if student.name.lower().strip() != student_name.lower().strip():
+                    messages.error(request, 'Name does not match our records.')
+                else:
+                    # Check if already marked
+                    existing = Attendance.objects.filter(session=session, student=student).first()
+                    if existing:
+                        # Already marked — redirect to success anyway
+                        return redirect(reverse('qr_success', kwargs={
+                            'attendance_id': existing.id
+                        }))
+                    else:
+                        # Mark attendance
+                        attendance=Attendance.objects.create(
+                            session=session,
+                            student=student,
+                            status='Present',
+                            checkin_method='qr_scan'
+                        )
+                        # ✅ Redirect to success page
+                        return redirect(reverse('qr_success', kwargs={
+                            'attendance_id': attendance.id
+                        }))
+                        
+            except Student.DoesNotExist:
+                messages.error(request, 'Student not found. Please check your roll number.')
+    else:
+        form = QRCheckinForm()
     
-    if request.method == 'POST' and form.is_valid():
-        roll_no = form.cleaned_data['roll_no']
-        student_name = form.cleaned_data['student_name']
-        
-        try:
-            student = Student.objects.get(roll_no=roll_no, name__iexact=student_name)
-            
-            # Verify eligibility
-            if not Student.objects.filter(
-                id=student.id,
-                department=session.subject.department,
-                year=session.subject.year
-            ).exists():
-                messages.error(request, "You are not eligible for this session.")
-                return redirect('qr_checkin', qr_uuid=qr_uuid)
-            
-            attendance, created = Attendance.objects.get_or_create(
-                session=session,
-                student=student,
-                defaults={
-                    'status': 'Present',
-                    'checkin_method': 'qr_scan',
-                    'checked_in_at': timezone.now()
-                }
-            )
-            
-            if not created:
-                messages.warning(request, "Your attendance was already recorded.")
-            else:
-                messages.success(request, f"Attendance marked as Present!")
-            
-            return redirect('qr_success', attendance_id=attendance.id)
-            
-        except Student.DoesNotExist:
-            messages.error(request, "Invalid roll number or name.")
-    
-    context = {
-        'form': form,
+    return render(request, 'StudentManage_app/attendance/qr_checkin.html', {
         'session': session,
-        'subject': session.subject,
-        'expires_in': int((session.qr_expires_at - timezone.now()).total_seconds() / 60),
-    }
-    return render(request, 'StudentManage_app/attendance/qr_checkin.html', context)
+        'form': form,
+        'expires_in': max(0, expires_in),
+    })
+
 
 def qr_success(request, attendance_id):
     """Success page after QR check-in"""
-    attendance = get_object_or_404(
-        Attendance.objects.select_related('session', 'session__subject', 'student'),
-        id=attendance_id
-    )
+    attendance = get_object_or_404(Attendance, id=attendance_id)
+    session = attendance.session
+    student = attendance.student
+    
     return render(request, 'StudentManage_app/attendance/qr_success.html', {
-        'attendance': attendance
+        'session': session,
+        'student': student,
+        'marked_at': timezone.now(),
     })
-
 
 # ======================== REPORTS ========================
 
 @teacher_login_required
 def attendance_report(request):
-    """Advanced attendance report with filter form"""
     teacher = get_teacher(request)
-    
-    # Initialize form with GET data
     form = AttendanceFilterForm(request.GET or None)
     
     records = Attendance.objects.select_related(
         'student', 'session', 'session__subject'
-    ).filter(session__teacher=teacher).order_by('-session__date')
+    ).filter(session__teacher=teacher).order_by('-session__date', '-session__start_time')
+    
+     
+    # Apply filters directly from GET parameters
+    subject_search = request.GET.get('subject', '').strip()
+    student_search = request.GET.get('student', '').strip()
+    status = request.GET.get('status', '')
+    checkin_method = request.GET.get('checkin_method', '')
+    date_from = request.GET.get('date_from', '')
+    date_to = request.GET.get('date_to', '')
     
     # Apply filters from form
     if form.is_valid():
         data = form.cleaned_data
+        # if data.get('subject'):
+        #     records = records.filter(session__subject=data['subject'])
+        
         if data.get('subject'):
-            records = records.filter(session__subject=data['subject'])
+            records = records.filter(
+                session__subject__subject_name__icontains=data['subject']
+            )
+            
         if data.get('student'):
-            records = records.filter(student=data['student'])
+            search_term = data['student']
+            records = records.filter(
+                Q(student__name__icontains=search_term) |
+                Q(student__roll_no__icontains=search_term)
+            )
+        
+        # if data.get('student'):
+        #     records = records.filter(student=data['student'])
         if data.get('date_from'):
             records = records.filter(session__date__gte=data['date_from'])
         if data.get('date_to'):
@@ -1195,14 +1212,24 @@ def attendance_report(request):
     # Summary stats
     total_records = records.count()
     present_count = records.filter(status='Present').count()
+    absent_count = records.filter(status='Absent').count()
+    late_count = records.filter(status='Late').count()
     qr_count = records.filter(checkin_method='qr_scan').count()
+    
+    # Pagination
+    paginator = Paginator(records, 15)  # 15 per page
+    page_number = request.GET.get('page')
+    page_obj = paginator.get_page(page_number)
     
     context = {
         'form': form,
-        'records': records,
+        'records': page_obj,
         'total_records': total_records,
         'present_count': present_count,
+        'absent_count': absent_count,
+        'late_count': late_count,
         'qr_adoption': round((qr_count / total_records * 100), 1) if total_records else 0,
+        'is_paginated': page_obj.has_other_pages(),
         'teacher': teacher,
     }
     return render(request, 'StudentManage_app/attendance/attendance_report.html', context)
@@ -1259,10 +1286,8 @@ def student_attendance_detail(request, student_id):
     }
     return render(request, 'StudentManage_app/attendance/student_detail.html', context)
 
-
 @teacher_login_required
 def low_attendance_report(request):
-    
     teacher = get_teacher(request)
     
     form = LowAttendanceFilterForm(request.GET or None)
@@ -1270,21 +1295,39 @@ def low_attendance_report(request):
     
     if form.is_valid():
         threshold = form.cleaned_data.get('threshold', 75)
-    students = Student.objects.filter(
+    
+    # Get all students with attendance data for this teacher
+    all_students = Student.objects.filter(
         attendances__session__teacher=teacher
     ).annotate(
-        total=Count('attendances'),
-        present=Count('attendances', filter=Q(attendances__status='Present')),
-        absent=Count('attendances', filter=Q(attendances__status='Absent')),
-        late=Count('attendances', filter=Q(attendances__status='Late'))
+        total=Count('attendances', distinct=True),
+        present=Count('attendances', filter=Q(attendances__status='Present'), distinct=True),
+        absent=Count('attendances', filter=Q(attendances__status='Absent'), distinct=True),
+        late=Count('attendances', filter=Q(attendances__status='Late'), distinct=True),
+        excused=Count('attendances', filter=Q(attendances__status='Excused'), distinct=True)
     ).annotate(
         percentage=Case(
             When(total__gt=0, then=F('present') * 100.0 / F('total')),
             default=0,
             output_field=FloatField()
         )
-    ).filter(percentage__lt=threshold).order_by('percentage')[:50]
+    )
     
+    # Filter low attendance
+    low_students = all_students.filter(percentage__lt=threshold).order_by('percentage')
+    
+    # Stats for all students
+    total_students = all_students.count()
+    at_risk_count = low_students.count()
+    critical_count = all_students.filter(percentage__lt=50).count()
+    avg_attendance = all_students.aggregate(avg=Avg('percentage'))['avg'] or 0
+    
+    # Paginate
+    paginator = Paginator(low_students, 20)
+    page = request.GET.get('page')
+    page_obj = paginator.get_page(page)
+    
+    # Build student data
     low_attendance_students = [
         {
             'student': student,
@@ -1292,79 +1335,32 @@ def low_attendance_report(request):
             'present': student.present,
             'absent': student.absent,
             'late': student.late,
-            'percentage': round(student.percentage, 1)
+            'excused': student.excused,
+            'percentage': round(student.percentage, 1),
+            'last_absent': Attendance.objects.filter(
+                student=student, status='Absent'
+            ).order_by('-session__date').first()
         }
-        for student in students
+        for student in page_obj
     ]
+    
     context = {
         'form': form,
         'students': low_attendance_students,
+        'page_obj': page_obj,
         'threshold': threshold,
         'teacher': teacher,
+        'total_students': total_students,
+        'at_risk_count': at_risk_count,
+        'critical_count': critical_count,
+        'avg_attendance': round(avg_attendance, 1),
     }
     return render(request, 'StudentManage_app/attendance/low_attendance.html', context)
 # ============================================================
 # RESULTS & FEES
 # ============================================================
-# @login_required
-# def result_dashboard(request):
-#     """Main results dashboard for teachers."""
-#     teacher = get_teacher(request)
-#     if not teacher:
-#         messages.error(request, "Teacher profile not found.")
-#         return redirect('attendance_dashboard')
-    
-#     total_subjects = Subject.objects.filter(department=teacher.department).count()
-#     total_exams = ExamType.objects.count()
-#     total_results = StudentResult.objects.filter(
-#         subject__department=teacher.department
-#     ).count()
-#     published_sheets = SemesterGradeSheet.objects.filter(
-#         student__department=teacher.department,
-#         is_published=True
-#     ).count()
-    
-#     recent_results = StudentResult.objects.filter(
-#         subject__department=teacher.department
-#     ).select_related('student', 'subject', 'exam_type').order_by('-created_at')[:10]
-    
-#     subjects = Subject.objects.filter(department=teacher.department)
-#     pending_subjects = []
-#     for subject in subjects:
-#         exam_types = ExamType.objects.all()
-#         for exam in exam_types:
-#             entered_count = StudentResult.objects.filter(
-#                 subject=subject, exam_type=exam
-#             ).count()
-#             total_students = Student.objects.filter(
-#                 department=teacher.department,
-#                 year=subject.year
-#             ).count()
-#             if entered_count < total_students:
-#                 pending_subjects.append({
-#                     'subject': subject,
-#                     'exam': exam,
-#                     'entered': entered_count,
-#                     'total': total_students
-#                 })
-    
-#     grade_dist = StudentResult.objects.filter(
-#         subject__department=teacher.department
-#     ).values('grade').annotate(count=Count('id')).order_by('grade')
-    
-#     context = {
-#         'teacher': teacher,
-#         'total_subjects': total_subjects,
-#         'total_exams': total_exams,
-#         'total_results': total_results,
-#         'published_sheets': published_sheets,
-#         'recent_results': recent_results,
-#         'pending_subjects': pending_subjects[:5],
-#         'grade_distribution': list(grade_dist),
-#     }
-#     return render(request, 'StudentManage_app/results/result_dashboard.html', context)
 
-@login_required
+@teacher_login_required
 def result_dashboard(request):
     """Main results dashboard for teachers."""
     teacher = get_teacher(request)
@@ -1425,7 +1421,7 @@ def result_dashboard(request):
     }
     return render(request, 'StudentManage_app/results/result_dashboard.html', context)
 
-@login_required
+@teacher_login_required
 def upload_marks(request):
     """Step 1: Select subject, exam type, semester, year."""
     teacher = get_teacher(request)
@@ -1455,105 +1451,7 @@ def upload_marks(request):
     return render(request, 'StudentManage_app/results/upload_marks.html', context)
 
 
-# @login_required
-# def enter_marks(request):
-#     """Step 2: Enter marks for all students in selected subject/exam."""
-#     teacher = get_teacher(request)
-#     if not teacher:
-#         messages.error(request, "Teacher profile not found.")
-#         return redirect('attendance_dashboard')
-    
-#     subject_id = request.session.get('upload_subject_id')
-#     exam_type_id = request.session.get('upload_exam_type_id')
-#     semester = request.session.get('upload_semester')
-#     year = request.session.get('upload_year')
-#     max_marks = Decimal(request.session.get('upload_max_marks', '100'))
-#     exam_date = request.session.get('upload_exam_date')
-    
-#     if not all([subject_id, exam_type_id, semester, year]):
-#         messages.error(request, "Please select subject and exam details first.")
-#         return redirect('upload_marks')
-    
-#     subject = get_object_or_404(Subject, id=subject_id)
-#     exam_type = get_object_or_404(ExamType, id=exam_type_id)
-    
-#     students = Student.objects.filter(
-#         department=subject.department,
-#         year=year
-#     ).order_by('roll_no')
-    
-#     existing_results = {
-#         r.student_id: r for r in StudentResult.objects.filter(
-#             subject=subject, exam_type=exam_type, semester=semester, year=year
-#         )
-#     }
-    
-#     if request.method == 'POST':
-#         formset = MarkEntryFormSet(request.POST)
-#         if formset.is_valid():
-#             saved_count = 0
-#             for form in formset:
-#                 student_id = form.cleaned_data.get('student_id')
-#                 marks = form.cleaned_data.get('marks_obtained')
-#                 is_absent = form.cleaned_data.get('is_absent', False)
-                
-#                 if is_absent:
-#                     marks = Decimal('0.00')
-                
-#                 if marks is not None:
-#                     result, created = StudentResult.objects.update_or_create(
-#                         student_id=student_id,
-#                         subject=subject,
-#                         exam_type=exam_type,
-#                         defaults={
-#                             'marks_obtained': marks,
-#                             'max_marks': max_marks,
-#                             'semester': semester,
-#                             'year': year,
-#                             'exam_date': exam_date,
-#                             'created_by': teacher,
-#                         }
-#                     )
-#                     saved_count += 1
-            
-#             assign_grades_for_exam(subject.id, exam_type.id, semester, year)
-#             messages.success(request, f"Marks saved for {saved_count} students. Grades auto-calculated!")
-#             return redirect('result_list')
-#     else:
-#         initial_data = []
-#         for student in students:
-#             existing = existing_results.get(student.id)
-#             initial_data.append({
-#                 'student_id': student.id,
-#                 'marks_obtained': existing.marks_obtained if existing else '',
-#                 'is_absent': False,
-#             })
-#         formset = MarkEntryFormSet(initial=initial_data)
-    
-#     student_forms = list(zip(students, formset))
-    
-#     stats = {
-#         'total_students': students.count(),
-#         'filled_count': len(existing_results),
-#         'avg_marks': StudentResult.objects.filter(
-#             subject=subject, exam_type=exam_type
-#         ).aggregate(avg=Avg('marks_obtained'))['avg'] or 0,
-#     }
-    
-#     context = {
-#         'teacher': teacher,
-#         'subject': subject,
-#         'exam_type': exam_type,
-#         'semester': semester,
-#         'year': year,
-#         'max_marks': max_marks,
-#         'formset': formset,
-#         'student_forms': student_forms,
-#         'stats': stats,
-#         'title': f'Enter Marks - {subject.subject_name}'
-#     }
-#     return render(request, 'StudentManage_app/results/enter_marks.html', context)
-@login_required
+@teacher_login_required
 def enter_marks(request):
     """Step 2: Enter marks for all students in selected subject/exam."""
     teacher = get_teacher(request)
@@ -1670,54 +1568,8 @@ def enter_marks(request):
         'title': f'Enter Marks - {subject.subject_name}'
     }
     return render(request, 'StudentManage_app/results/enter_marks.html', context)
-# def result_list(request):
-#     results = Result.objects.all()
-#     return render(request, 'StudentManage_app/results.html', {'results': results})
 
-# @login_required
-# def result_list_view(request):
-#     """View all results with filters."""
-#     teacher = get_teacher(request)
-#     if not teacher:
-#         messages.error(request, "Teacher profile not found.")
-#         return redirect('attendance_dashboard')
-    
-#     results = StudentResult.objects.filter(
-#     Q(student__department=teacher.department) | 
-#     Q(subject__department=teacher.department)
-# ).select_related('student', 'subject', 'exam_type').order_by('-created_at')
-    
-#     form = ResultFilterForm(request.GET or None)
-    
-#     if form.is_valid():
-#         if form.cleaned_data.get('department'):
-#             results = results.filter(student__department_id=form.cleaned_data['department'])
-#         if form.cleaned_data.get('year'):
-#             results = results.filter(year=form.cleaned_data['year'])
-#         if form.cleaned_data.get('semester'):
-#             results = results.filter(semester=form.cleaned_data['semester'])
-#         if form.cleaned_data.get('subject'):
-#             results = results.filter(subject=form.cleaned_data['subject'])
-#         if form.cleaned_data.get('exam_type'):
-#             results = results.filter(exam_type=form.cleaned_data['exam_type'])
-#         if form.cleaned_data.get('grade'):
-#             results = results.filter(grade=form.cleaned_data['grade'])
-#         if form.cleaned_data.get('roll_number'):
-#             results = results.filter(student__roll_number__icontains=form.cleaned_data['roll_number'])
-    
-#     paginator = Paginator(results, 25)
-#     page = request.GET.get('page')
-#     results_page = paginator.get_page(page)
-    
-#     context = {
-#         'teacher': teacher,
-#         'results': results_page,
-#         'form': form,
-#         'total_count': results.count(),
-#         'title': 'Results List'
-#     }
-#     return render(request, 'StudentManage_app/results/result_list.html', context)
-@login_required
+@teacher_login_required
 def result_list_view(request):
     """View all results with filters."""
     teacher = get_teacher(request)
@@ -1760,7 +1612,8 @@ def result_list_view(request):
         'title': 'Results List'
     }
     return render(request, 'StudentManage_app/results/result_list.html', context)
-@login_required
+
+@teacher_login_required
 def subject_result_detail(request, subject_id):
     """Detailed analytics for a specific subject."""
     teacher = get_teacher(request)
@@ -1813,7 +1666,7 @@ def subject_result_detail(request, subject_id):
     }
     return render(request, 'StudentManage_app/results/subject_result_detail.html', context)
 
-@login_required
+@teacher_login_required
 def calculate_semester_grades(request):
     """Calculate SGPA and CGPA for all students in a semester."""
     teacher = get_teacher(request)
@@ -1853,7 +1706,7 @@ def calculate_semester_grades(request):
     return render(request, 'StudentManage_app/results/calculate_grades.html', context)
 
 
-@login_required
+@teacher_login_required
 def semester_grade_list(request):
     """List all semester grade sheets."""
     teacher = get_teacher(request)
@@ -1891,7 +1744,7 @@ def semester_grade_list(request):
     }
     return render(request, 'StudentManage_app/results/semester_grade_list.html', context)
 
-@login_required
+@teacher_login_required
 def student_grade_card(request, student_id):
     """View complete grade card for a student."""
     teacher = get_teacher(request)
@@ -1933,7 +1786,7 @@ def student_grade_card(request, student_id):
     return render(request, 'StudentManage_app/results/student_grade_card.html', context)
 
 
-@login_required
+@teacher_login_required
 def exam_type_list(request):
     """Manage exam types."""
     teacher = get_teacher(request)
@@ -1962,7 +1815,7 @@ def exam_type_list(request):
 
 #new added(pratyush)
 
-@login_required
+@teacher_login_required
 def publish_grades(request):
     """Publish grades for a semester."""
     teacher = get_teacher(request)
@@ -2017,7 +1870,7 @@ def get_students_ajax(request):
     
     return JsonResponse({'students': list(students)})
 
-@login_required
+@teacher_login_required
 def export_results_csv(request):
     """Export filtered results to CSV."""
     teacher = get_teacher(request)

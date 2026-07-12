@@ -5,6 +5,7 @@ from django.core.exceptions import ValidationError
 import hashlib
 import uuid #(for generating unique identifires for teachers and students)
 from django.db.models import Count, Q, F, Case, When, FloatField #(for calculating attendance percentahges)
+from decimal import Decimal, InvalidOperation
 
 
 class Department(models.Model):
@@ -248,19 +249,19 @@ class Attendance(models.Model):
             self.marked_by = teacher
         self.save()
 
-class Result(models.Model):
-    student = models.ForeignKey(Student, on_delete=models.CASCADE, related_name='results')
-    subject = models.ForeignKey(Subject, on_delete=models.CASCADE, related_name='results')
-    marks = models.IntegerField()
-    grade = models.CharField(max_length=5)
-    # exam_date = models.DateField(null=True, blank=True)
-    created_at = models.DateTimeField(blank=True, null=True)
+# class Result(models.Model):
+#     student = models.ForeignKey(Student, on_delete=models.CASCADE, related_name='results')
+#     subject = models.ForeignKey(Subject, on_delete=models.CASCADE, related_name='results')
+#     marks = models.IntegerField()
+#     grade = models.CharField(max_length=5)
+#     # exam_date = models.DateField(null=True, blank=True)
+#     created_at = models.DateTimeField(blank=True, null=True)
 
-    class Meta:
-        unique_together = ['student', 'subject']
+#     class Meta:
+#         unique_together = ['student', 'subject']
 
-    def __str__(self):
-        return f"{self.student.name} - {self.subject.subject_name}"
+#     def __str__(self):
+#         return f"{self.student.name} - {self.subject.subject_name}"
 
 # # ============================================================
 # # ENHANCED RESULT SYSTEM
@@ -367,15 +368,17 @@ class ExamType(models.Model):
 # ============================================================
 # STUDENT RESULT MODEL
 # ============================================================
+
+
 class StudentResult(models.Model):
     student = models.ForeignKey(Student, on_delete=models.CASCADE, related_name='student_results')
     subject = models.ForeignKey(Subject, on_delete=models.CASCADE, related_name='subject_results')
     exam_type = models.ForeignKey(ExamType, on_delete=models.CASCADE, related_name='exam_results')
-    marks_obtained = models.DecimalField(max_digits=5, decimal_places=2)
-    max_marks = models.DecimalField(max_digits=5, decimal_places=2, default=100.00)
-    percentage = models.DecimalField(max_digits=5, decimal_places=2, default=0.00)
+    marks_obtained = models.DecimalField(max_digits=5, decimal_places=2,null=True, blank=True, default=Decimal('0.00'))
+    max_marks = models.DecimalField(max_digits=5, decimal_places=2, default=Decimal('100.00'))
+    percentage = models.DecimalField(max_digits=6, decimal_places=2, default=Decimal('0.00')) 
     grade = models.CharField(max_length=5, blank=True, null=True)
-    grade_points = models.DecimalField(max_digits=3, decimal_places=2, default=0.00)
+    grade_points = models.DecimalField(max_digits=4, decimal_places=2, default=Decimal('0.00'))  
     exam_date = models.DateField(null=True, blank=True)
     semester = models.CharField(max_length=20, choices=Subject.SEMESTER_CHOICES, null=True, blank=True)
     year = models.CharField(max_length=20, choices=Subject.YEAR_CHOICES, null=True, blank=True)
@@ -388,41 +391,44 @@ class StudentResult(models.Model):
         ordering = ['-exam_date', 'subject__subject_name']
     
     # def save(self, *args, **kwargs):
-    #     if self.max_marks and self.max_marks > 0:
-    #         self.percentage = (self.marks_obtained / self.max_marks) * 100
-    #     super().save(*args, **kwargs)
-    # def save(self, *args, **kwargs):
     #     # Ensure all decimal fields have valid values
-    #     if self.marks_obtained is None:
+    #     if self.marks_obtained is None or self.marks_obtained == '':
     #         self.marks_obtained = Decimal('0.00')
-    #     if self.max_marks is None or self.max_marks == 0:
+        
+    #     if self.max_marks is None or self.max_marks == '' or self.max_marks == 0:
     #         self.max_marks = Decimal('100.00')
-    #     if self.percentage is None:
-    #         self.percentage = (self.marks_obtained / self.max_marks) * 100
-    #     if self.grade_points is None:
+        
+    #     # Calculate percentage safely
+    #     try:
+    #         self.percentage = (Decimal(str(self.marks_obtained)) / Decimal(str(self.max_marks))) * 100
+    #     except (InvalidOperation, ZeroDivisionError):
+    #         self.percentage = Decimal('0.00')
+        
+    #     if self.grade_points is None or self.grade_points == '':
     #         self.grade_points = Decimal('0.00')
         
-    #     super().save(*args, **kwargs)
-    # def save(self, *args, **kwargs):
-    #     # Calculate percentage
-    #     if self.max_marks and self.max_marks > 0:
-    #         self.percentage = (self.marks_obtained / self.max_marks) * 100
-    #     else:
-    #         self.percentage = Decimal('0.00')
+    #     if not self.grade:
+    #         self.grade = 'F'
         
     #     super().save(*args, **kwargs)
     def save(self, *args, **kwargs):
+        from decimal import Decimal, ROUND_HALF_UP
         
-            # Ensure marks_obtained is valid
+        # Ensure marks_obtained is valid
         if self.marks_obtained is None or self.marks_obtained == '':
             self.marks_obtained = Decimal('0.00')
         
         # Ensure max_marks is valid
         if self.max_marks is None or self.max_marks == '' or self.max_marks == 0:
-            self.max_marks = Decimal('30.00')  # or your default
+            self.max_marks = Decimal('30.00')
         
-        # Calculate percentage
-        self.percentage = (self.marks_obtained / self.max_marks) * 100
+        # Calculate percentage and ROUND to 2 decimal places
+        try:
+            raw_pct = (Decimal(str(self.marks_obtained)) / Decimal(str(self.max_marks))) * 100
+            # Round to 2 decimal places to avoid float precision issues
+            self.percentage = raw_pct.quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)
+        except (InvalidOperation, ZeroDivisionError):
+            self.percentage = Decimal('0.00')
         
         # Ensure grade_points is valid
         if self.grade_points is None or self.grade_points == '':
@@ -432,7 +438,7 @@ class StudentResult(models.Model):
         if not self.grade:
             self.grade = 'F'
         
-        super().save(*args, **kwargs)
+        super().save(*args, **kwargs)   
 # ============================================================
 # SEMESTER GRADE SHEET MODEL
 # ============================================================

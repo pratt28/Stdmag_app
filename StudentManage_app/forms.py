@@ -114,15 +114,30 @@ class BulkAttendanceForm(forms.Form):
 
 class AttendanceFilterForm(forms.Form):
     """Form for filtering attendance reports"""
-    subject = forms.ModelChoiceField(
-        queryset=Subject.objects.all(),
+    # subject = forms.ModelChoiceField(
+    #     queryset=Subject.objects.all(),
+    #     required=False,
+    #     widget=forms.Select(attrs={'class': 'form-select'})
+    # )
+    # student = forms.ModelChoiceField(
+    #     queryset=Student.objects.all(),
+    #     required=False,
+    #     widget=forms.Select(attrs={'class': 'form-select'})
+    # )
+    subject = forms.CharField(
         required=False,
-        widget=forms.Select(attrs={'class': 'form-select'})
+        widget=forms.TextInput(attrs={
+            'placeholder': 'Search subject name...',
+            'class': 'form-control',
+        })
     )
-    student = forms.ModelChoiceField(
-        queryset=Student.objects.all(),
+    
+    student = forms.CharField(
         required=False,
-        widget=forms.Select(attrs={'class': 'form-select'})
+        widget=forms.TextInput(attrs={
+            'placeholder': 'Search student',
+            'class': 'form-control',
+        })
     )
     date_from = forms.DateField(
         required=False,
@@ -162,15 +177,29 @@ class QRCheckinForm(forms.Form):
     )
 
 
+# class LowAttendanceFilterForm(forms.Form):
+#     """Form for filtering low attendance report"""
+#     threshold = forms.IntegerField(
+#         min_value=0,
+#         max_value=100,
+#         initial=75,
+#         widget=forms.NumberInput(attrs={
+#             'class': 'form-control',
+#             'placeholder': 'Threshold %'
+#         })
+#     )
+
 class LowAttendanceFilterForm(forms.Form):
-    """Form for filtering low attendance report"""
     threshold = forms.IntegerField(
         min_value=0,
         max_value=100,
         initial=75,
+        required=False,
         widget=forms.NumberInput(attrs={
-            'class': 'form-control',
-            'placeholder': 'Threshold %'
+            'class': 'threshold-input',  # Custom class
+            'placeholder': '75',
+            'min': '0',
+            'max': '100',
         })
     )
 

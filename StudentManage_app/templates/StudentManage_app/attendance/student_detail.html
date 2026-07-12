@@ -142,114 +142,113 @@
 </div>
 {% endblock %} {% endcomment %}
 
-
 {% block title %}{{ student.name }} - Attendance Detail{% endblock %}
 
 {% block content %}
 <!-- Page Header -->
-<div class="mb-8">
-    <div class="flex items-center gap-3 mb-2">
-        <a href="{% url 'attendance_report' %}" class="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-surface-container hover:bg-surface-container-high transition-colors">
+<section class="card-shadow bg-surface-container rounded-xl p-md flex flex-col md:flex-row justify-between items-start md:items-center gap-md border border-outline-variant/30">
+    <div class="flex items-center gap-md">
+        <a href="{% url 'attendance_report' %}" class="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-surface-container-high hover:bg-surface-container-highest transition-colors">
             <span class="material-symbols-outlined text-on-surface-variant">arrow_back</span>
         </a>
         <div>
-            <div class="flex items-center gap-2 mb-1">
-                <span class="material-symbols-outlined text-primary text-xl">person</span>
-                <h1 class="text-2xl font-bold text-on-surface">{{ student.name }}</h1>
+            <div class="flex items-center gap-sm mb-xs">
+                <span class="material-symbols-outlined text-primary">person</span>
+                <h1 class="text-headline-lg font-headline-lg text-on-surface">{{ student.name }}</h1>
             </div>
-            <div class="flex items-center gap-3 text-sm text-on-surface-variant">
-                <span class="flex items-center gap-1"><span class="material-symbols-outlined text-sm">badge</span> {{ student.roll_no }}</span>
+            <div class="flex items-center gap-sm text-body-md text-on-surface/60 flex-wrap">
+                <span class="flex items-center gap-xs"><span class="material-symbols-outlined text-sm">badge</span> {{ student.roll_no }}</span>
                 <span class="w-1 h-1 rounded-full bg-outline-variant"></span>
-                <span class="flex items-center gap-1"><span class="material-symbols-outlined text-sm">domain</span> {{ student.department.name|default:"—" }}</span>
+                <span class="flex items-center gap-xs"><span class="material-symbols-outlined text-sm">domain</span> {{ student.department.name|default:"—" }}</span>
                 <span class="w-1 h-1 rounded-full bg-outline-variant"></span>
-                <span class="flex items-center gap-1"><span class="material-symbols-outlined text-sm">school</span> {{ student.year|default:"—" }}</span>
+                <span class="flex items-center gap-xs"><span class="material-symbols-outlined text-sm">school</span> {{ student.year|default:"—" }} Year</span>
             </div>
         </div>
     </div>
-</div>
+</section>
 
 <!-- Overall Stats -->
-<div class="grid grid-cols-2 md:grid-cols-5 gap-4 mb-6">
-    <div class="glass-card rounded-2xl p-4 text-center">
-        <div class="w-10 h-10 rounded-xl bg-blue-500/15 flex items-center justify-center mx-auto mb-2">
-            <span class="material-symbols-outlined text-blue-400">bar_chart</span>
+<section class="grid grid-cols-2 md:grid-cols-5 gap-gutter">
+    <div class="card-shadow bg-surface-container rounded-xl p-md border border-outline-variant/30 flex flex-col items-center text-center">
+        <div class="p-2.5 bg-primary/10 rounded-lg mb-xs">
+            <span class="material-symbols-outlined text-xl text-primary">bar_chart</span>
         </div>
-        <p class="text-xs text-on-surface-variant uppercase tracking-wider font-semibold mb-1">Total Sessions</p>
-        <div class="text-2xl font-bold text-blue-400">{{ stats.total }}</div>
+        <div class="text-headline-lg font-headline-lg text-on-surface">{{ stats.total }}</div>
+        <div class="text-label-md font-label-md text-on-surface/50 uppercase tracking-wider">Total Sessions</div>
     </div>
-    <div class="glass-card rounded-2xl p-4 text-center">
-        <div class="w-10 h-10 rounded-xl bg-emerald-500/15 flex items-center justify-center mx-auto mb-2">
-            <span class="material-symbols-outlined text-emerald-400">check_circle</span>
+    <div class="card-shadow bg-surface-container rounded-xl p-md border border-outline-variant/30 flex flex-col items-center text-center">
+        <div class="p-2.5 bg-success/10 rounded-lg mb-xs">
+            <span class="material-symbols-outlined text-xl text-success">check_circle</span>
         </div>
-        <p class="text-xs text-on-surface-variant uppercase tracking-wider font-semibold mb-1">Present</p>
-        <div class="text-2xl font-bold text-emerald-400">{{ stats.present }}</div>
+        <div class="text-headline-lg font-headline-lg text-success">{{ stats.present }}</div>
+        <div class="text-label-md font-label-md text-on-surface/50 uppercase tracking-wider">Present</div>
     </div>
-    <div class="glass-card rounded-2xl p-4 text-center">
-        <div class="w-10 h-10 rounded-xl bg-red-500/15 flex items-center justify-center mx-auto mb-2">
-            <span class="material-symbols-outlined text-red-400">cancel</span>
+    <div class="card-shadow bg-surface-container rounded-xl p-md border border-outline-variant/30 flex flex-col items-center text-center">
+        <div class="p-2.5 bg-error/10 rounded-lg mb-xs">
+            <span class="material-symbols-outlined text-xl text-error">cancel</span>
         </div>
-        <p class="text-xs text-on-surface-variant uppercase tracking-wider font-semibold mb-1">Absent</p>
-        <div class="text-2xl font-bold text-red-400">{{ stats.absent }}</div>
+        <div class="text-headline-lg font-headline-lg text-error">{{ stats.absent }}</div>
+        <div class="text-label-md font-label-md text-on-surface/50 uppercase tracking-wider">Absent</div>
     </div>
-    <div class="glass-card rounded-2xl p-4 text-center">
-        <div class="w-10 h-10 rounded-xl bg-amber-500/15 flex items-center justify-center mx-auto mb-2">
-            <span class="material-symbols-outlined text-amber-400">schedule</span>
+    <div class="card-shadow bg-surface-container rounded-xl p-md border border-outline-variant/30 flex flex-col items-center text-center">
+        <div class="p-2.5 bg-warning/10 rounded-lg mb-xs">
+            <span class="material-symbols-outlined text-xl text-warning">schedule</span>
         </div>
-        <p class="text-xs text-on-surface-variant uppercase tracking-wider font-semibold mb-1">Late</p>
-        <div class="text-2xl font-bold text-amber-400">{{ stats.late }}</div>
+        <div class="text-headline-lg font-headline-lg text-warning">{{ stats.late }}</div>
+        <div class="text-label-md font-label-md text-on-surface/50 uppercase tracking-wider">Late</div>
     </div>
-    <div class="glass-card rounded-2xl p-4 text-center col-span-2 md:col-span-1">
-        <div class="w-10 h-10 rounded-xl bg-purple-500/15 flex items-center justify-center mx-auto mb-2">
-            <span class="material-symbols-outlined text-purple-400">trending_up</span>
+    <div class="card-shadow bg-surface-container rounded-xl p-md border border-outline-variant/30 flex flex-col items-center text-center col-span-2 md:col-span-1">
+        <div class="p-2.5 bg-primary/10 rounded-lg mb-xs">
+            <span class="material-symbols-outlined text-xl text-primary">trending_up</span>
         </div>
-        <p class="text-xs text-on-surface-variant uppercase tracking-wider font-semibold mb-1">Overall %</p>
-        <div class="text-2xl font-bold {% if stats.percentage >= 75 %}text-emerald-400{% elif stats.percentage >= 60 %}text-amber-400{% else %}text-red-400{% endif %}">{{ stats.percentage }}%</div>
+        <div class="text-headline-lg font-headline-lg {% if stats.percentage >= 75 %}text-success{% elif stats.percentage >= 60 %}text-warning{% else %}text-error{% endif %}">{{ stats.percentage }}%</div>
+        <div class="text-label-md font-label-md text-on-surface/50 uppercase tracking-wider">Overall %</div>
     </div>
-</div>
+</section>
 
 <!-- Subject-wise Stats -->
-<div class="glass-card rounded-2xl overflow-hidden mb-6">
-    <div class="flex items-center gap-3 px-6 py-4 border-b border-outline-variant/30">
-        <span class="material-symbols-outlined text-primary text-xl">menu_book</span>
-        <h2 class="text-lg font-semibold text-on-surface">Subject-wise Attendance</h2>
+<section class="card-shadow bg-surface-container rounded-xl border border-outline-variant/30 overflow-hidden">
+    <div class="flex items-center gap-sm p-md border-b border-outline-variant/30">
+        <span class="material-symbols-outlined text-primary">menu_book</span>
+        <h2 class="text-headline-md font-headline-md text-on-surface">Subject-wise Attendance</h2>
     </div>
     <div class="overflow-x-auto">
         <table class="w-full">
             <thead>
-                <tr class="border-b border-outline-variant/30">
-                    <th class="text-left text-xs font-semibold text-on-surface-variant uppercase tracking-wider px-4 py-3">Subject</th>
-                    <th class="text-center text-xs font-semibold text-on-surface-variant uppercase tracking-wider px-4 py-3">Total Classes</th>
-                    <th class="text-center text-xs font-semibold text-on-surface-variant uppercase tracking-wider px-4 py-3">Present</th>
-                    <th class="text-center text-xs font-semibold text-on-surface-variant uppercase tracking-wider px-4 py-3">Percentage</th>
-                    <th class="text-left text-xs font-semibold text-on-surface-variant uppercase tracking-wider px-4 py-3 min-w-[180px]">Progress</th>
+                <tr class="border-b border-outline-variant/30 bg-surface-container-low">
+                    <th class="text-left px-md py-3 text-label-md font-label-md text-on-surface/70 uppercase tracking-wider">Subject</th>
+                    <th class="text-center px-md py-3 text-label-md font-label-md text-on-surface/70 uppercase tracking-wider">Total Classes</th>
+                    <th class="text-center px-md py-3 text-label-md font-label-md text-on-surface/70 uppercase tracking-wider">Present</th>
+                    <th class="text-center px-md py-3 text-label-md font-label-md text-on-surface/70 uppercase tracking-wider">Percentage</th>
+                    <th class="text-left px-md py-3 text-label-md font-label-md text-on-surface/70 uppercase tracking-wider min-w-[180px]">Progress</th>
                 </tr>
             </thead>
             <tbody>
                 {% for stat in subject_stats %}
-                <tr class="border-b border-outline-variant/20 hover:bg-surface-container-high/30 transition-colors">
-                    <td class="px-4 py-3.5 text-sm font-medium text-on-surface">{{ stat.name }}</td>
-                    <td class="px-4 py-3.5 text-sm text-on-surface-variant text-center">{{ stat.total }}</td>
-                    <td class="px-4 py-3.5 text-center">
-                        <span class="text-sm font-semibold text-emerald-400">{{ stat.present }}</span>
+                <tr class="border-b border-outline-variant/20 hover:bg-surface-container-high/50 transition-colors">
+                    <td class="px-md py-3 text-body-md font-bold text-on-surface">{{ stat.name }}</td>
+                    <td class="px-md py-3 text-body-md text-on-surface-variant text-center">{{ stat.total }}</td>
+                    <td class="px-md py-3 text-center">
+                        <span class="text-body-md font-bold text-success">{{ stat.present }}</span>
                     </td>
-                    <td class="px-4 py-3.5 text-center">
-                        <span class="text-sm font-bold {% if stat.percentage >= 75 %}text-emerald-400{% elif stat.percentage >= 60 %}text-amber-400{% else %}text-red-400{% endif %}">{{ stat.percentage }}%</span>
+                    <td class="px-md py-3 text-center">
+                        <span class="text-body-md font-bold {% if stat.percentage >= 75 %}text-success{% elif stat.percentage >= 60 %}text-warning{% else %}text-error{% endif %}">{{ stat.percentage }}%</span>
                     </td>
-                    <td class="px-4 py-3.5">
+                    <td class="px-md py-3">
                         <div class="w-full h-2 rounded-full bg-surface-container-high overflow-hidden">
-                            <div class="h-full rounded-full transition-all duration-500 {% if stat.percentage >= 75 %}bg-emerald-500{% elif stat.percentage >= 60 %}bg-amber-500{% else %}bg-red-500{% endif %}" style="width: {{ stat.percentage }}%"></div>
+                            <div class="h-full rounded-full transition-all duration-500 {% if stat.percentage >= 75 %}bg-success{% elif stat.percentage >= 60 %}bg-warning{% else %}bg-error{% endif %}" style="width: {{ stat.percentage }}%"></div>
                         </div>
                     </td>
                 </tr>
                 {% empty %}
                 <tr>
-                    <td colspan="5" class="px-6 py-16">
-                        <div class="flex flex-col items-center justify-center text-center">
-                            <div class="w-16 h-16 rounded-2xl bg-surface-container-high flex items-center justify-center mb-4">
-                                <span class="material-symbols-outlined text-3xl text-on-surface-variant">bar_chart</span>
+                    <td colspan="5" class="px-md py-xl text-center">
+                        <div class="flex flex-col items-center gap-sm">
+                            <div class="w-16 h-16 rounded-2xl bg-primary/10 text-primary flex items-center justify-center">
+                                <span class="material-symbols-outlined text-4xl">bar_chart</span>
                             </div>
-                            <h3 class="text-lg font-semibold text-on-surface mb-1">No Subject Data</h3>
-                            <p class="text-on-surface-variant text-sm max-w-sm">No subject-wise attendance data available for this student.</p>
+                            <div class="text-headline-md font-headline-md text-on-surface">No Subject Data</div>
+                            <p class="text-body-md text-on-surface/60">No subject-wise attendance data available for this student.</p>
                         </div>
                     </td>
                 </tr>
@@ -257,56 +256,56 @@
             </tbody>
         </table>
     </div>
-</div>
+</section>
 
 <!-- Attendance History -->
-<div class="glass-card rounded-2xl overflow-hidden mb-6">
-    <div class="flex items-center gap-3 px-6 py-4 border-b border-outline-variant/30">
-        <span class="material-symbols-outlined text-primary text-xl">history</span>
-        <h2 class="text-lg font-semibold text-on-surface">Attendance History</h2>
+<section class="card-shadow bg-surface-container rounded-xl border border-outline-variant/30 overflow-hidden">
+    <div class="flex items-center gap-sm p-md border-b border-outline-variant/30">
+        <span class="material-symbols-outlined text-primary">history</span>
+        <h2 class="text-headline-md font-headline-md text-on-surface">Attendance History</h2>
     </div>
     <div class="overflow-x-auto">
         <table class="w-full">
             <thead>
-                <tr class="border-b border-outline-variant/30">
-                    <th class="text-left text-xs font-semibold text-on-surface-variant uppercase tracking-wider px-4 py-3">Date</th>
-                    <th class="text-left text-xs font-semibold text-on-surface-variant uppercase tracking-wider px-4 py-3">Subject</th>
-                    <th class="text-center text-xs font-semibold text-on-surface-variant uppercase tracking-wider px-4 py-3">Period</th>
-                    <th class="text-center text-xs font-semibold text-on-surface-variant uppercase tracking-wider px-4 py-3">Status</th>
-                    <th class="text-left text-xs font-semibold text-on-surface-variant uppercase tracking-wider px-4 py-3">Remarks</th>
+                <tr class="border-b border-outline-variant/30 bg-surface-container-low">
+                    <th class="text-left px-md py-3 text-label-md font-label-md text-on-surface/70 uppercase tracking-wider">Date</th>
+                    <th class="text-left px-md py-3 text-label-md font-label-md text-on-surface/70 uppercase tracking-wider">Subject</th>
+                    <th class="text-center px-md py-3 text-label-md font-label-md text-on-surface/70 uppercase tracking-wider">Period</th>
+                    <th class="text-center px-md py-3 text-label-md font-label-md text-on-surface/70 uppercase tracking-wider">Status</th>
+                    <th class="text-left px-md py-3 text-label-md font-label-md text-on-surface/70 uppercase tracking-wider">Remarks</th>
                 </tr>
             </thead>
             <tbody>
                 {% for att in attendances %}
-                <tr class="border-b border-outline-variant/20 hover:bg-surface-container-high/30 transition-colors">
-                    <td class="px-4 py-3.5 text-sm text-on-surface-variant">{{ att.session.date|date:"M d, Y" }}</td>
-                    <td class="px-4 py-3.5 text-sm font-medium text-on-surface">{{ att.session.subject.subject_name }}</td>
-                    <td class="px-4 py-3.5 text-sm text-on-surface-variant text-center">{{ att.session.period }}</td>
-                    <td class="px-4 py-3.5 text-center">
-                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium
-                            {% if att.status == 'Present' %}bg-emerald-500/15 text-emerald-400
-                            {% elif att.status == 'Absent' %}bg-red-500/15 text-red-400
-                            {% elif att.status == 'Late' %}bg-amber-500/15 text-amber-400
-                            {% else %}bg-blue-500/15 text-blue-400{% endif %}">
+                <tr class="border-b border-outline-variant/20 hover:bg-surface-container-high/50 transition-colors">
+                    <td class="px-md py-3 text-body-md text-on-surface-variant">{{ att.session.date|date:"M d, Y" }}</td>
+                    <td class="px-md py-3 text-body-md font-bold text-on-surface">{{ att.session.subject.subject_name }}</td>
+                    <td class="px-md py-3 text-body-md text-on-surface-variant text-center">{{ att.session.period }}</td>
+                    <td class="px-md py-3 text-center">
+                        <span class="inline-flex items-center gap-xs px-3 py-1 rounded-full text-label-sm font-label-md
+                            {% if att.status == 'Present' %}bg-success/10 text-success
+                            {% elif att.status == 'Absent' %}bg-error/10 text-error
+                            {% elif att.status == 'Late' %}bg-warning/10 text-warning
+                            {% else %}bg-primary/10 text-primary{% endif %}">
                             <span class="w-1.5 h-1.5 rounded-full
-                                {% if att.status == 'Present' %}bg-emerald-400
-                                {% elif att.status == 'Absent' %}bg-red-400
-                                {% elif att.status == 'Late' %}bg-amber-400
-                                {% else %}bg-blue-400{% endif %}"></span>
+                                {% if att.status == 'Present' %}bg-success
+                                {% elif att.status == 'Absent' %}bg-error
+                                {% elif att.status == 'Late' %}bg-warning
+                                {% else %}bg-primary{% endif %}"></span>
                             {{ att.status }}
                         </span>
                     </td>
-                    <td class="px-4 py-3.5 text-sm text-on-surface-variant">{{ att.remarks|default:"—" }}</td>
+                    <td class="px-md py-3 text-body-md text-on-surface-variant">{{ att.remarks|default:"—" }}</td>
                 </tr>
                 {% empty %}
                 <tr>
-                    <td colspan="5" class="px-6 py-16">
-                        <div class="flex flex-col items-center justify-center text-center">
-                            <div class="w-16 h-16 rounded-2xl bg-surface-container-high flex items-center justify-center mb-4">
-                                <span class="material-symbols-outlined text-3xl text-on-surface-variant">inbox</span>
+                    <td colspan="5" class="px-md py-xl text-center">
+                        <div class="flex flex-col items-center gap-sm">
+                            <div class="w-16 h-16 rounded-2xl bg-primary/10 text-primary flex items-center justify-center">
+                                <span class="material-symbols-outlined text-4xl">inbox</span>
                             </div>
-                            <h3 class="text-lg font-semibold text-on-surface mb-1">No History</h3>
-                            <p class="text-on-surface-variant text-sm max-w-sm">No attendance records found for this student.</p>
+                            <div class="text-headline-md font-headline-md text-on-surface">No History</div>
+                            <p class="text-body-md text-on-surface/60">No attendance records found for this student.</p>
                         </div>
                     </td>
                 </tr>
@@ -314,41 +313,33 @@
             </tbody>
         </table>
     </div>
-</div>
+</section>
 
 <!-- Action Buttons -->
-<div class="flex flex-wrap gap-3">
-    <a href="{% url 'attendance_report' %}" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-medium bg-surface-container text-on-surface hover:bg-surface-container-high transition-colors border border-outline-variant/30">
+<section class="flex flex-wrap gap-sm">
+    <a href="{% url 'attendance_report' %}" class="inline-flex items-center gap-xs px-5 py-2.5 bg-surface-container-high text-on-surface rounded-xl font-bold border border-outline-variant/30 hover:bg-surface-container-highest transition-all active:scale-95 text-label-md font-label-md">
         <span class="material-symbols-outlined text-sm">arrow_back</span>
         Back to Reports
     </a>
-    <a href="{% url 'student_list' %}" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-medium bg-surface-container text-on-surface hover:bg-surface-container-high transition-colors border border-outline-variant/30">
-        <span class="material-symbols-outlined text-sm">group</span>
-        Student List
-    </a>
-</div>
+</section>
 
+{% block extra_css %}
 <style>
-.glass-card {
-    background: rgba(30, 30, 30, 0.6);
-    backdrop-filter: blur(20px);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-}
+/* Use Dashboard's color system - no custom colors needed */
+.text-success { color: #34d399 !important; }
+.text-warning { color: #fbbf24 !important; }
+.text-error { color: #f87171 !important; }
+.text-primary { color: #8b7cff !important; }
 
-.text-blue-400 { color: #60a5fa; }
-.text-emerald-400 { color: #34d399; }
-.text-red-400 { color: #f87171; }
-.text-amber-400 { color: #fbbf24; }
-.text-purple-400 { color: #c084fc; }
+.bg-success { background-color: #34d399 !important; }
+.bg-warning { background-color: #fbbf24 !important; }
+.bg-error { background-color: #f87171 !important; }
+.bg-primary { background-color: #8b7cff !important; }
 
-.bg-blue-500\/15 { background: rgba(96, 165, 250, 0.15); }
-.bg-emerald-500\/15 { background: rgba(52, 211, 153, 0.15); }
-.bg-red-500\/15 { background: rgba(248, 113, 113, 0.15); }
-.bg-amber-500\/15 { background: rgba(251, 191, 36, 0.15); }
-.bg-purple-500\/15 { background: rgba(192, 132, 252, 0.15); }
-
-.bg-emerald-500 { background: #34d399; }
-.bg-amber-500 { background: #fbbf24; }
-.bg-red-500 { background: #f87171; }
+.bg-success\/10 { background-color: rgba(52, 211, 153, 0.10) !important; }
+.bg-warning\/10 { background-color: rgba(251, 191, 36, 0.10) !important; }
+.bg-error\/10 { background-color: rgba(248, 113, 113, 0.10) !important; }
+.bg-primary\/10 { background-color: rgba(139, 124, 255, 0.10) !important; }
 </style>
+{% endblock %}
 {% endblock %}

@@ -1,6 +1,6 @@
 from django.contrib import admin
 from django import forms
-from .models import Teacher, Department, Student, Subject, AttendanceSession, Attendance, Result, Fee ,ExamType, StudentResult, SemesterGradeSheet
+from .models import Teacher, Department, Student, Subject, AttendanceSession, Attendance, Fee ,ExamType, StudentResult, SemesterGradeSheet
 
 
 
@@ -158,9 +158,9 @@ class SemesterGradeSheetAdmin(admin.ModelAdmin):
     ordering = ['-year', '-semester']
     
     
-@admin.register(Result)
-class ResultAdmin(admin.ModelAdmin):
-    list_display = ['student', 'subject', 'marks', 'grade']
+# @admin.register(Result)
+# class ResultAdmin(admin.ModelAdmin):
+#     list_display = ['student', 'subject', 'marks', 'grade']
 
 
 @admin.register(Fee)

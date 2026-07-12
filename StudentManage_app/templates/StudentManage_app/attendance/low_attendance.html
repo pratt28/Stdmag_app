@@ -1,274 +1,612 @@
-{% extends 'StudentManage_app/attendance/base.html' %}
+{% extends 'StudentManage_app/attendance/base.html' %} 
+{% block title %}Low Attendance Report{% endblock %} {% block content %}
 
-{% comment %} 
-{% block title %}Low Attendance Report{% endblock %}
-
-{% block content %}
-<div class="page-header">
-    <h1>⚠️ Low Attendance Report</h1>
-    <p>Students with attendance below threshold</p>
-</div>
-
-<!-- Threshold Filter -->
-<div class="card" style="padding: 20px; max-width: 400px;">
-    <form method="get" class="filters" style="align-items: center;">
-        <label style="font-weight: 600; color: #374151; white-space: nowrap;">Threshold:</label>
-        {{ form.threshold }}
-        <span style="color: #64748b; font-size: 14px;">%</span>
-        <button type="submit" class="btn btn-primary btn-sm">Apply</button>
-    </form>
-</div>
-
-<div class="card">
-    <div class="card-header">
-        <span class="card-title">🚨 At-Risk Students ({{ students|length }} found)</span>
-        <span class="badge badge-danger" style="font-size: 14px;">Below {{ threshold }}%</span>
-    </div>
-    
-    <div class="table-container">
-        <table>
-            <thead>
-                <tr>
-                    <th>#</th>
-                    <th>Student</th>
-                    <th>Roll No</th>
-                    <th>Department</th>
-                    <th>Year</th>
-                    <th>Total</th>
-                    <th>Present</th>
-                    <th>Late</th>
-                    <th>Percentage</th>
-                    <th>Action</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for item in students %}
-                <tr style="{% if item.percentage < 50 %}background: #fef2f2;{% endif %}">
-                    <td>{{ forloop.counter }}</td>
-                    <td>
-                        <div style="display: flex; align-items: center; gap: 10px;">
-                            {% if item.student.photo %}
-                            <img src="{{ item.student.photo.url }}" style="width: 36px; height: 36px; border-radius: 50%; object-fit: cover;">
-                            {% else %}
-                            <div style="width: 36px; height: 36px; border-radius: 50%; background: #e2e8f0; display: flex; align-items: center; justify-content: center;">👤</div>
-                            {% endif %}
-                            <strong>{{ item.student.name }}</strong>
-                        </div>
-                    </td>
-                    <td>{{ item.student.roll_no }}</td>
-                    <td>{{ item.student.department.name }}</td>
-                    <td>{{ item.student.year }}</td>
-                    <td>{{ item.total }}</td>
-                    <td style="color: #059669; font-weight: 600;">{{ item.present }}</td>
-                    <td style="color: #d97706;">{{ item.late }}</td>
-                    <td>
-                        <span style="font-weight: 800; font-size: 16px; 
-                            {% if item.percentage >= 60 %}color: #d97706;
-                            {% else %}color: #dc2626;{% endif %}">
-                            {{ item.percentage }}%
-                        </span>
-                    </td>
-                    <td>
-                        <a href="{% url 'student_attendance_detail' item.student.id %}" class="btn btn-primary btn-sm">View Details</a>
-                    </td>
-                </tr>
-                {% empty %}
-                <tr>
-                    <td colspan="10">
-                        <div class="empty-state">
-                            <div class="empty-state-icon">🎉</div>
-                            <p>Great! All students have attendance above {{ threshold }}%</p>
-                        </div>
-                    </td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
-</div>
-{% endblock %} {% endcomment %}
-
-{% block title %}Low Attendance Report{% endblock %}
-
-{% block content %}
 <!-- Page Header -->
-<div class="mb-8">
-    <div class="flex items-center gap-3 mb-2">
-        <a href="{% url 'attendance_dashboard' %}" class="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-surface-container hover:bg-surface-container-high transition-colors">
-            <span class="material-symbols-outlined text-on-surface-variant">arrow_back</span>
-        </a>
-        <div>
-            <div class="flex items-center gap-2 mb-1">
-                <span class="material-symbols-outlined text-error text-xl">warning</span>
-                <h1 class="text-2xl font-bold text-on-surface">Low Attendance Report</h1>
+<section
+  class="card-shadow bg-surface-container rounded-xl p-md flex flex-col md:flex-row justify-between items-start md:items-center gap-md border border-outline-variant/30"
+>
+  <div>
+    <div class="flex items-center gap-2 mb-1">
+      <a
+        href="{% url 'attendance_dashboard' %}"
+        class="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-surface-container-high hover:bg-surface-container-highest transition-colors mr-2"
+      >
+        <span class="material-symbols-outlined text-on-surface-variant"
+          >arrow_back</span
+        >
+      </a>
+      <span
+        class="inline-block px-3 py-1 bg-error/10 text-error text-label-md font-label-md rounded-full"
+        >Alert</span
+      >
+    </div>
+    <h1 class="text-headline-lg font-headline-lg text-on-surface mt-2">
+      Low Attendance Report
+    </h1>
+    <p class="text-body-md text-on-surface/60 mt-xs">
+      Students with attendance below threshold
+    </p>
+  </div>
+</section>
+
+<!-- Stats Overview Cards - Matches Dashboard Style -->
+<section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter">
+  <!-- Total Students -->
+  <div
+    class="card-shadow bg-surface-container rounded-xl p-md border border-outline-variant/30 flex flex-col"
+  >
+    <div class="flex items-center justify-between mb-xs">
+      <div class="p-2.5 bg-primary/10 rounded-lg">
+        <span class="material-symbols-outlined text-xl text-primary"
+          >groups</span
+        >
+      </div>
+    </div>
+    <div class="text-headline-lg font-headline-lg text-on-surface">
+      {{ total_students|default:"0" }}
+    </div>
+    <div
+      class="text-label-md font-label-md text-on-surface/50 uppercase tracking-wider"
+    >
+      Total Students
+    </div>
+  </div>
+
+  <!-- At Risk -->
+  <div
+    class="card-shadow bg-surface-container rounded-xl p-md border border-outline-variant/30 flex flex-col"
+  >
+    <div class="flex items-center justify-between mb-xs">
+      <div class="p-2.5 bg-error/10 rounded-lg">
+        <span class="material-symbols-outlined text-xl text-error"
+          >trending_down</span
+        >
+      </div>
+    </div>
+    <div class="text-headline-lg font-headline-lg text-error">
+      {{ at_risk_count|default:"0" }}
+    </div>
+    <div
+      class="text-label-md font-label-md text-on-surface/50 uppercase tracking-wider"
+    >
+      At Risk
+    </div>
+  </div>
+
+  <!-- Critical -->
+  <div
+    class="card-shadow bg-surface-container rounded-xl p-md border border-outline-variant/30 flex flex-col"
+  >
+    <div class="flex items-center justify-between mb-xs">
+      <div class="p-2.5 bg-error/10 rounded-lg">
+        <span class="material-symbols-outlined text-xl text-error"
+          >crisis_alert</span
+        >
+      </div>
+    </div>
+    <div class="text-headline-lg font-headline-lg text-error">
+      {{ critical_count|default:"0" }}
+    </div>
+    <div
+      class="text-label-md font-label-md text-on-surface/50 uppercase tracking-wider"
+    >
+      Critical
+    </div>
+  </div>
+
+  <!-- Average -->
+  <div
+    class="card-shadow bg-surface-container rounded-xl p-md border border-outline-variant/30 flex flex-col"
+  >
+    <div class="flex items-center justify-between mb-xs">
+      <div class="p-2.5 bg-success/10 rounded-lg">
+        <span class="material-symbols-outlined text-xl text-success"
+          >trending_up</span
+        >
+      </div>
+    </div>
+    <div class="text-headline-lg font-headline-lg text-success">
+      {{ avg_attendance|default:"0" }}%
+    </div>
+    <div
+      class="text-label-md font-label-md text-on-surface/50 uppercase tracking-wider"
+    >
+      Avg Attendance
+    </div>
+  </div>
+</section>
+
+<!-- Threshold Filter - Matches Dashboard Card Style -->
+<section
+  class="card-shadow bg-surface-container rounded-xl p-md border border-outline-variant/30"
+>
+  <form method="get" class="flex flex-wrap items-center gap-md">
+    <div class="flex items-center gap-sm flex-1 min-w-[200px]">
+      <label
+        class="text-label-md font-label-md text-on-surface/70 uppercase tracking-wider"
+        >Threshold:</label
+      >
+      <div class="relative flex-1 max-w-[120px]">
+        {{ form.threshold }}
+        <span
+          class="absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-sm pointer-events-none"
+          >%</span
+        >
+      </div>
+    </div>
+
+    <!-- Quick threshold buttons -->
+    <div class="flex items-center gap-xs">
+      <button
+        type="submit"
+        name="threshold"
+        value="50"
+        class="px-3 py-2 rounded-lg text-label-sm font-label-md bg-surface-container-high text-on-surface hover:bg-error/10 hover:text-error transition-all border border-outline-variant/30 {% if threshold == 50 %}bg-error/10 text-error border-error/30{% endif %}"
+      >
+        50%
+      </button>
+      <button
+        type="submit"
+        name="threshold"
+        value="60"
+        class="px-3 py-2 rounded-lg text-label-sm font-label-md bg-surface-container-high text-on-surface hover:bg-warning/10 hover:text-warning transition-all border border-outline-variant/30 {% if threshold == 60 %}bg-warning/10 text-warning border-warning/30{% endif %}"
+      >
+        60%
+      </button>
+      <button
+        type="submit"
+        name="threshold"
+        value="75"
+        class="px-3 py-2 rounded-lg text-label-sm font-label-md bg-surface-container-high text-on-surface hover:bg-primary/10 hover:text-primary transition-all border border-outline-variant/30 {% if threshold == 75 %}bg-primary/10 text-primary border-primary/30{% endif %}"
+      >
+        75%
+      </button>
+      <button
+        type="submit"
+        name="threshold"
+        value="85"
+        class="px-3 py-2 rounded-lg text-label-sm font-label-md bg-surface-container-high text-on-surface hover:bg-success/10 hover:text-success transition-all border border-outline-variant/30 {% if threshold == 85 %}bg-success/10 text-success border-success/30{% endif %}"
+      >
+        85%
+      </button>
+    </div>
+
+    <button
+      type="submit"
+      class="flex items-center gap-xs px-5 py-2.5 bg-primary-container text-on-primary rounded-xl font-bold hover:opacity-90 transition-all active:scale-95 text-label-md font-label-md ml-auto"
+    >
+      <span class="material-symbols-outlined text-sm">check</span>
+      Apply
+    </button>
+  </form>
+</section>
+
+<!-- At-Risk Students Table - Matches Dashboard Table Style -->
+<section
+  class="card-shadow bg-surface-container rounded-xl border border-outline-variant/30 overflow-hidden"
+>
+  <!-- Card Header -->
+  <div
+    class="p-md border-b border-outline-variant/30 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-sm"
+  >
+    <h2 class="text-headline-md font-headline-md text-on-surface flex items-center gap-sm">
+    <span class="material-symbols-outlined text-error">notification_important</span>
+    At-Risk Students
+    <span class="px-3 py-1 rounded-full text-label-sm font-label-md bg-error/10 text-error badge-spacing">{{ page_obj.paginator.count|default:"0" }} found</span>
+</h2>
+    <div class="flex items-center gap-sm">
+      <span
+        class="px-3 py-1 rounded-full text-xs font-bold bg-error/10 text-error border border-error/20"
+        >Below {{ threshold }}%</span
+      >
+      {% if page_obj.has_other_pages %}
+      <span class="text-label-md text-on-surface/50"
+        >Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span
+      >
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="overflow-x-auto">
+    <table class="w-full">
+      <thead>
+        <tr class="border-b border-outline-variant/30 bg-surface-container-low">
+          <th
+            class="text-left px-md py-3 text-label-md font-label-md text-on-surface/70 uppercase tracking-wider w-12"
+          >
+            #
+          </th>
+          <th
+            class="text-left px-md py-3 text-label-md font-label-md text-on-surface/70 uppercase tracking-wider"
+          >
+            Student
+          </th>
+          <th
+            class="text-left px-md py-3 text-label-md font-label-md text-on-surface/70 uppercase tracking-wider"
+          >
+            Roll No
+          </th>
+          <th
+            class="text-left px-md py-3 text-label-md font-label-md text-on-surface/70 uppercase tracking-wider"
+          >
+            Department
+          </th>
+          <th
+            class="text-left px-md py-3 text-label-md font-label-md text-on-surface/70 uppercase tracking-wider"
+          >
+            Year
+          </th>
+          <th
+            class="text-center px-md py-3 text-label-md font-label-md text-on-surface/70 uppercase tracking-wider"
+          >
+            Total
+          </th>
+          <th
+            class="text-center px-md py-3 text-label-md font-label-md text-on-surface/70 uppercase tracking-wider"
+          >
+            Present
+          </th>
+          <th
+            class="text-center px-md py-3 text-label-md font-label-md text-on-surface/70 uppercase tracking-wider"
+          >
+            Absent
+          </th>
+          <th
+            class="text-center px-md py-3 text-label-md font-label-md text-on-surface/70 uppercase tracking-wider"
+          >
+            Late
+          </th>
+          <th
+            class="text-center px-md py-3 text-label-md font-label-md text-on-surface/70 uppercase tracking-wider"
+          >
+            Percentage
+          </th>
+          <th
+            class="text-left px-md py-3 text-label-md font-label-md text-on-surface/70 uppercase tracking-wider"
+          >
+            Action
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in students %}
+        <tr
+          class="border-b border-outline-variant/20 hover:bg-surface-container-high/50 transition-colors group {% if item.percentage < 50 %}bg-error/5{% endif %}"
+        >
+          <td class="px-md py-3 text-body-md text-on-surface-variant">
+            {{ forloop.counter0|add:page_obj.start_index }}
+          </td>
+          <td class="px-md py-3">
+            <div class="flex items-center gap-sm">
+              {% if item.student.photo %}
+              <img
+                src="{{ item.student.photo.url }}"
+                class="w-9 h-9 rounded-full object-cover border border-outline-variant/30 flex-shrink-0"
+                alt="{{ item.student.name }}"
+              />
+              {% else %}
+              <div
+                class="w-9 h-9 rounded-full bg-primary/10 flex items-center justify-center text-primary text-sm font-bold border border-outline-variant/30 flex-shrink-0"
+              >
+                {{ item.student.name|first|upper }}
+              </div>
+              {% endif %}
+              <div class="min-w-0">
+                <span
+                  class="text-body-md font-bold text-on-surface block student-name"
+                  >{{ item.student.name }}</span
+                >
+                {% if item.last_absent and item.last_absent.session %}
+                <span class="last-absent">Last absent: {{ item.last_absent.session.date|date:"M d"}}</span>
+                {% endif %}
+              </div>
             </div>
-            <p class="text-on-surface-variant text-sm">Students with attendance below threshold</p>
-        </div>
+          </td>
+          <td class="px-md py-3 text-body-md text-on-surface font-mono">
+            {{ item.student.roll_no }}
+          </td>
+          <td class="px-md py-3">
+            <span
+              class="px-2 py-1 rounded-lg text-label-sm font-label-md bg-primary/10 text-primary dept-badge"
+              title="{{ item.student.department.name|default:'—' }}"
+            >
+              {{ item.student.department.name|default:"—" }}
+            </span>
+          </td>
+          <td class="px-md py-3 text-body-md text-on-surface-variant">
+            {{ item.student.year|default:"—" }}
+          </td>
+          <td
+            class="px-md py-3 text-body-md text-on-surface text-center font-medium"
+          >
+            {{ item.total }}
+          </td>
+          <td class="px-md py-3 text-center">
+            <span class="text-body-md font-bold text-success"
+              >{{ item.present }}</span
+            >
+          </td>
+          <td class="px-md py-3 text-center">
+            <span class="text-body-md font-bold text-error"
+              >{{ item.absent }}</span
+            >
+          </td>
+          <td class="px-md py-3 text-center">
+            <span class="text-body-md font-bold text-warning"
+              >{{ item.late }}</span
+            >
+          </td>
+          <td class="px-md py-3 text-center">
+            <div class="flex flex-col items-center">
+              <span
+                class="text-body-md font-extrabold {% if item.percentage >= 60 %}text-warning{% else %}text-error{% endif %}"
+              >
+                {{ item.percentage }}%
+              </span>
+              <div
+                class="w-16 h-1.5 bg-surface-container-high rounded-full mt-1 overflow-hidden"
+              >
+                <div
+                  class="h-full rounded-full {% if item.percentage >= 60 %}bg-warning{% else %}bg-error{% endif %}"
+                  style="width: {{ item.percentage }}%"
+                ></div>
+              </div>
+            </div>
+          </td>
+          <td class="px-md py-3">
+            <div
+              class="flex items-center gap-xs opacity-0 group-hover:opacity-100 transition-opacity"
+            >
+              <a
+                href="{% url 'student_attendance_detail' item.student.id %}"
+                class="inline-flex items-center gap-xs px-3 py-1.5 rounded-lg text-label-sm font-label-md bg-primary-container text-on-primary hover:opacity-90 transition-all"
+                title="View Details"
+              >
+                <span class="material-symbols-outlined text-sm"
+                  >visibility</span
+                >
+              </a>
+              <button
+                onclick="notifyStudent('{{ item.student.id }}')"
+                class="inline-flex items-center gap-xs px-3 py-1.5 rounded-lg text-label-sm font-label-md bg-error/10 text-error hover:bg-error/20 transition-all"
+                title="Send Alert"
+              >
+                <span class="material-symbols-outlined text-sm"
+                  >notifications</span
+                >
+              </button>
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="11" class="px-md py-xl text-center">
+            <div class="flex flex-col items-center gap-sm">
+              <div
+                class="w-16 h-16 rounded-2xl bg-success/10 text-success flex items-center justify-center"
+              >
+                <span class="material-symbols-outlined text-4xl"
+                  >celebration</span
+                >
+              </div>
+              <div class="text-headline-md font-headline-md text-on-surface">
+                Great News!
+              </div>
+              <p class="text-body-md text-on-surface/60">
+                All students have attendance above {{ threshold }}%. No at-risk
+                students found.
+              </p>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Pagination - Matches Dashboard Style -->
+  {% if page_obj.has_other_pages %}
+  <div
+    class="p-md border-t border-outline-variant/30 flex items-center justify-between"
+  >
+    <div class="text-label-md text-on-surface/50">
+      Showing {{ page_obj.start_index }} - {{ page_obj.end_index }} of {{
+      page_obj.paginator.count }}
     </div>
-</div>
-
-<!-- Threshold Filter Card -->
-<div class="glass-card rounded-2xl p-5 mb-6 max-w-md">
-    <form method="get" class="flex items-center gap-3">
-        <label class="text-sm font-semibold text-on-surface whitespace-nowrap">Threshold:</label>
-        <div class="relative flex-1">
-            {{ form.threshold }}
-            <span class="absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-sm pointer-events-none">%</span>
-        </div>
-        <button type="submit" class="btn-primary flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium">
-            <span class="material-symbols-outlined text-sm">check</span>
-            Apply
-        </button>
-    </form>
-</div>
-
-<!-- At-Risk Students Card -->
-<div class="glass-card rounded-2xl overflow-hidden">
-    <!-- Card Header -->
-    <div class="flex items-center justify-between px-6 py-4 border-b border-outline-variant/30">
-        <div class="flex items-center gap-3">
-            <span class="material-symbols-outlined text-error text-xl">notification_important</span>
-            <h2 class="text-lg font-semibold text-on-surface">At-Risk Students</h2>
-            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-error-container text-on-error-container">{{ students|length }} found</span>
-        </div>
-        <span class="px-3 py-1 rounded-full text-xs font-bold bg-error text-on-error">Below {{ threshold }}%</span>
+    <div class="flex items-center gap-xs">
+      {% if page_obj.has_previous %}
+      <a
+        href="?{% for k,v in request.GET.items %}{% if k != 'page' %}{{k}}={{v}}&{% endif %}{% endfor %}page={{ page_obj.previous_page_number }}"
+        class="inline-flex items-center px-3 py-1.5 rounded-lg bg-surface-container-high text-on-surface text-label-sm hover:bg-primary-container hover:text-on-primary transition-all"
+      >
+        <span class="material-symbols-outlined text-sm">chevron_left</span>
+      </a>
+      {% endif %} {% for num in page_obj.paginator.page_range %} {% if num ==
+      page_obj.number %}
+      <span
+        class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-primary-container text-on-primary text-label-sm font-bold"
+        >{{ num }}</span
+      >
+      {% if num > page_obj.number|add:-3 and num < page_obj.number|add:3 %}
+      <a
+        href="?{% for k,v in request.GET.items %}{% if k != 'page' %}{{k}}={{v}}&{% endif %}{% endfor %}page={{ num }}"
+        class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-surface-container-high text-on-surface text-label-sm hover:bg-primary-container hover:text-on-primary transition-all"
+        >{{ num }}</a
+      >
+      {% endif %} {% endfor %} {% if page_obj.has_next %}
+      <a
+        href="?{% for k,v in request.GET.items %}{% if k != 'page' %}{{k}}={{v}}&{% endif %}{% endfor %}page={{ page_obj.next_page_number }}"
+        class="inline-flex items-center px-3 py-1.5 rounded-lg bg-surface-container-high text-on-surface text-label-sm hover:bg-primary-container hover:text-on-primary transition-all"
+      >
+        <span class="material-symbols-outlined text-sm">chevron_right</span>
+      </a>
+      {% endif %}
     </div>
-
-    <!-- Table -->
-    <div class="overflow-x-auto">
-        <table class="w-full">
-            <thead>
-                <tr class="border-b border-outline-variant/30">
-                    <th class="text-left text-xs font-semibold text-on-surface-variant uppercase tracking-wider px-4 py-3 w-12">#</th>
-                    <th class="text-left text-xs font-semibold text-on-surface-variant uppercase tracking-wider px-4 py-3">Student</th>
-                    <th class="text-left text-xs font-semibold text-on-surface-variant uppercase tracking-wider px-4 py-3">Roll No</th>
-                    <th class="text-left text-xs font-semibold text-on-surface-variant uppercase tracking-wider px-4 py-3">Department</th>
-                    <th class="text-left text-xs font-semibold text-on-surface-variant uppercase tracking-wider px-4 py-3">Year</th>
-                    <th class="text-center text-xs font-semibold text-on-surface-variant uppercase tracking-wider px-4 py-3">Total</th>
-                    <th class="text-center text-xs font-semibold text-on-surface-variant uppercase tracking-wider px-4 py-3">Present</th>
-                    <th class="text-center text-xs font-semibold text-on-surface-variant uppercase tracking-wider px-4 py-3">Late</th>
-                    <th class="text-center text-xs font-semibold text-on-surface-variant uppercase tracking-wider px-4 py-3">Percentage</th>
-                    <th class="text-left text-xs font-semibold text-on-surface-variant uppercase tracking-wider px-4 py-3">Action</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for item in students %}
-                <tr class="border-b border-outline-variant/20 hover:bg-surface-container-high/30 transition-colors {% if item.percentage < 50 %}bg-error-container/10{% endif %}">
-                    <td class="px-4 py-3.5 text-sm text-on-surface-variant">{{ forloop.counter }}</td>
-                    <td class="px-4 py-3.5">
-                        <div class="flex items-center gap-3">
-                            {% if item.student.photo %}
-                            <img src="{{ item.student.photo.url }}" class="w-9 h-9 rounded-full object-cover border border-outline-variant/30" alt="{{ item.student.name }}">
-                            {% else %}
-                            <div class="w-9 h-9 rounded-full bg-primary-container flex items-center justify-center text-on-primary-container text-sm font-bold border border-outline-variant/30">
-                                {{ item.student.name|first|upper }}
-                            </div>
-                            {% endif %}
-                            <span class="text-sm font-medium text-on-surface">{{ item.student.name }}</span>
-                        </div>
-                    </td>
-                    <td class="px-4 py-3.5 text-sm text-on-surface font-mono">{{ item.student.roll_no }}</td>
-                    <td class="px-4 py-3.5">
-                        <span class="px-2 py-1 rounded-lg text-xs font-medium bg-primary-container text-on-primary-container">{{ item.student.department.name|default:"—" }}</span>
-                    </td>
-                    <td class="px-4 py-3.5 text-sm text-on-surface-variant">{{ item.student.year|default:"—" }}</td>
-                    <td class="px-4 py-3.5 text-sm text-on-surface text-center font-medium">{{ item.total }}</td>
-                    <td class="px-4 py-3.5 text-center">
-                        <span class="text-sm font-semibold text-success">{{ item.present }}</span>
-                    </td>
-                    <td class="px-4 py-3.5 text-center">
-                        <span class="text-sm font-semibold text-warning">{{ item.late }}</span>
-                    </td>
-                    <td class="px-4 py-3.5 text-center">
-                        <span class="text-base font-extrabold {% if item.percentage >= 60 %}text-warning{% else %}text-error{% endif %}">
-                            {{ item.percentage }}%
-                        </span>
-                    </td>
-                    <td class="px-4 py-3.5">
-                        <a href="{% url 'student_attendance_detail' item.student.id %}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-primary text-on-primary hover:bg-primary/90 transition-colors">
-                            <span class="material-symbols-outlined text-sm">visibility</span>
-                            View Details
-                        </a>
-                    </td>
-                </tr>
-                {% empty %}
-                <tr>
-                    <td colspan="10" class="px-6 py-16">
-                        <div class="flex flex-col items-center justify-center text-center">
-                            <div class="w-16 h-16 rounded-2xl bg-success-container flex items-center justify-center mb-4">
-                                <span class="material-symbols-outlined text-3xl text-on-success-container">celebration</span>
-                            </div>
-                            <h3 class="text-lg font-semibold text-on-surface mb-1">Great News!</h3>
-                            <p class="text-on-surface-variant text-sm max-w-sm">All students have attendance above {{ threshold }}%. No at-risk students found.</p>
-                        </div>
-                    </td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
-</div>
-
+  </div>
+  {% endif %}
+</section>
+{% endblock %} {% block extra_css %}
 <style>
-.glass-card {
-    background: rgba(30, 30, 30, 0.6);
-    backdrop-filter: blur(20px);
-    border: 1px solid rgba(255, 255, 255, 0.08);
+  /* ============================================
+   THRESHOLD INPUT - FORCE VISIBLE
+   ============================================ */
+  input[type="number"],
+  input#id_threshold,
+  input[name="threshold"],
+  .form-styled input[type="number"] {
+    background: #23222a !important;
+    border: 1px solid #464555 !important;
+    color: #f2effc !important;
+    border-radius: 0.75rem !important;
+    padding: 0.5rem 0.75rem !important;
+    padding-right: 2.5rem !important;
+    font-size: 0.875rem !important;
+    font-weight: 600 !important;
+    width: 100% !important;
+    height: 42px !important;
+    outline: none !important;
+    -webkit-appearance: none !important;
+    -moz-appearance: textfield !important;
+    appearance: none !important;
+  }
+
+  /* Remove number spinner arrows */
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button,
+  input#id_threshold::-webkit-inner-spin-button,
+  input#id_threshold::-webkit-outer-spin-button {
+    -webkit-appearance: none !important;
+    margin: 0 !important;
+    display: none !important;
+  }
+
+  input[type="number"]:focus,
+  input#id_threshold:focus,
+  input[name="threshold"]:focus {
+    border-color: #3525cd !important;
+    box-shadow: 0 0 0 3px rgba(53, 37, 205, 0.2) !important;
+  }
+
+  /* ============================================
+   BADGE SPACING
+   ============================================ */
+  .badge-spacing {
+    margin-left: 0.5rem;
+    padding: 0.25rem 0.75rem;
+    white-space: nowrap;
+  }
+
+  /* ============================================
+   STUDENT NAME - NO WRAP
+   ============================================ */
+  .student-name {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 160px;
+    display: block;
+  }
+
+  /* ============================================
+   LAST ABSENT TEXT
+   ============================================ */
+  .last-absent {
+    white-space: nowrap;
+    font-size: 10px;
+    color: rgba(248, 113, 113, 0.7);
+    display: block;
+  }
+
+  /* ============================================
+   DEPARTMENT BADGE
+   ============================================ */
+  .dept-badge {
+    display: inline-block;
+    max-width: 160px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    vertical-align: middle;
+  }
+
+  /* ============================================
+   AVATAR - DON'T SHRINK
+   ============================================ */
+  .flex-shrink-0 {
+    flex-shrink: 0 !important;
+  }
+
+  .min-w-0 {
+    min-width: 0;
+  }
+
+  /* ============================================
+   COLOR FIXES
+   ============================================ */
+  .text-success {
+    color: #34d399 !important;
+  }
+  .text-warning {
+    color: #fbbf24 !important;
+  }
+  .text-error {
+    color: #f87171 !important;
+  }
+  .text-primary {
+    color: #8b7cff !important;
+  }
+
+  .bg-primary\/10 {
+    background-color: rgba(139, 124, 255, 0.1) !important;
+  }
+  .bg-error\/10 {
+    background-color: rgba(248, 113, 113, 0.1) !important;
+  }
+  .bg-success\/10 {
+    background-color: rgba(52, 211, 153, 0.1) !important;
+  }
+  .bg-warning\/10 {
+    background-color: rgba(251, 191, 36, 0.1) !important;
+  }
+  .bg-error\/5 {
+    background-color: rgba(248, 113, 113, 0.05) !important;
+  }
+
+  .threshold-input,
+input.threshold-input,
+input[type="number"].threshold-input {
+    background: #23222a !important;
+    background-color: #23222a !important;
+    border: 1px solid #464555 !important;
+    color: #f2effc !important;
+    
 }
-
-.btn-primary {
-    background: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%);
-    color: white;
-    border: none;
-    transition: all 0.2s ease;
-}
-
-.btn-primary:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 4px 12px rgba(124, 58, 237, 0.3);
-}
-
-/* Dark themed inputs */
-input[type="number"], select, input[type="text"] {
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    color: #e2e8f0;
-    border-radius: 0.75rem;
-    padding: 0.5rem 0.75rem;
-    font-size: 0.875rem;
-    width: 100%;
-    outline: none;
-    transition: all 0.2s ease;
-}
-
-input[type="number"]:focus, select:focus, input[type="text"]:focus {
-    border-color: #a855f7;
-    box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.15);
-}
-
-select {
-    appearance: none;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%2394a3b8' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E");
-    background-repeat: no-repeat;
-    background-position: right 0.75rem center;
-    padding-right: 2.5rem;
-}
-
-select option {
-    background: #1e1e1e;
-    color: #e2e8f0;
-}
-
-.text-success { color: #34d399; }
-.text-warning { color: #fbbf24; }
-.text-error { color: #f87171; }
-
-.bg-success-container { background: rgba(52, 211, 153, 0.15); }
-.bg-error-container { background: rgba(248, 113, 113, 0.15); }
-.bg-primary-container { background: rgba(168, 85, 247, 0.15); }
-
-.text-on-success-container { color: #34d399; }
-.text-on-error-container { color: #f87171; }
-.text-on-primary-container { color: #c4b5fd; }
 </style>
+{% endblock %} {% block extra_js %}
+<script>
+  function notifyStudent(studentId) {
+    fetch(`/api/notify-student/${studentId}/`, {
+      method: "POST",
+      headers: {
+        "X-CSRFToken": "{{ csrf_token }}",
+        "Content-Type": "application/json",
+      },
+    })
+      .then((response) => {
+        if (!response.ok) throw new Error("Network response was not ok");
+        return response.json();
+      })
+      .then((data) => {
+        if (data.success) {
+          alert(data.message);
+        } else {
+          alert("Error: " + data.error);
+        }
+      })
+      .catch((error) => {
+        console.error("Error:", error);
+        alert("Failed to send notification. URL may not be configured.");
+      });
+  }
+</script>
 {% endblock %}

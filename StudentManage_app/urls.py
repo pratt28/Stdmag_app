@@ -8,18 +8,19 @@ from django.contrib.auth import views as auth_views
 urlpatterns = [
     
     path('', views.dashboard, name='dashboard'),
-    #  DJANGO AUTH (Admin/University)
+    #========== DJANGO AUTH (Admin/University) ==========
     path('accounts/login/', auth_views.LoginView.as_view(template_name='registration/login.html'), name='login'),
-    # path('accounts/logout/', auth_views.LogoutView.as_view(next_page='login'), name='logout'),
-    # path('accounts/logout/', auth_views.LogoutView.as_view(next_page='/accounts/login/'), name='logout'),
     path('logout/', views.custom_logout, name='logout'),
-    
     
     # ========== TEACHER AUTH (Independent) ==========
     path('teacher/login/', views.teacher_login, name='teacher_login'),
     path('teacher/logout/', views.teacher_logout, name='teacher_logout'),
+    
+    #========== Student AUTH(Independent) ==========
+    path('student/login/', views.student_login, name='student_login'),
+    path('student/logout/', views.student_logout, name='student_logout'),
  
-   #========== Attendance Management ==========
+    #========== Attendance Management ==========
     path('attendance/', views.attendance_dashboard, name='attendance_dashboard'),
     path('attendance/sessions/', views.session_list, name='session_list'),
     path('attendance/session/create/', views.session_create, name='session_create'),
@@ -41,17 +42,15 @@ urlpatterns = [
     path('attendance/student/<int:student_id>/', views.student_attendance_detail, name='student_attendance_detail'),
     path('attendance/low-attendance/', views.low_attendance_report, name='low_attendance_report'),
 
+
     #student CRUD views
-    
     path('students/',views.student_list,name='student_list'),
     path('students/add/',views.add_student,name='add_student'),
     path('students/<int:id>/',views.student_detail,name='student_detail'),
     path('students/edit/<int:id>/',views.edit_student,name='edit_student'),
     path('students/delete/<int:id>/',views.delete_student,name='delete_student'),
 
-     # NEW: Student Auth
-    path('student/login/', views.student_login, name='student_login'),
-    path('student/logout/', views.student_logout, name='student_logout'),
+   
     
     # NEW: Student Portal
     path('student/dashboard/', views.student_dashboard, name='student_dashboard'),
@@ -71,8 +70,8 @@ urlpatterns = [
     path('subjects/select/', views.subject_select, name='subject_select'),
     path('subjects/department/<int:department_id>/', views.subject_department_list, name='subject_department_list'),
     path('subjects/<int:id>/', views.subject_detail, name='subject_detail'),
-    path('subjects/edit/<int:pk>/', views.subject_update, name='subject_update'),
-    path('subjects/delete/<int:pk>/', views.subject_delete, name='subject_delete'),
+    path('subjects/edit/<int:id>/', views.subject_update, name='subject_update'),
+    path('subjects/delete/<int:id>/', views.subject_delete, name='subject_delete'),
 
     #teacher CRUD views
     path('teachers/',views.teacher_list,name='teacher_list'),
@@ -99,7 +98,6 @@ urlpatterns = [
     path('teacher/results/export/csv/', views.export_results_csv, name='export_results_csv'),# Export Results to CSV
     path('teacher/results/ajax/students/', views.get_students_ajax, name='get_students_ajax'),# AJAX Endpoints
     
-    # path('results/',views.result_list,name='result_list'),
     path('fees/',views.fee_list,name='fee_list'),
     path('users/', views.user_list, name='user_list'),
     path('profile/', views.profile, name='profile'),
