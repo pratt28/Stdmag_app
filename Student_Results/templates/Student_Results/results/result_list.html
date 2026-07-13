@@ -1,0 +1,332 @@
+{% extends 'StudentManage_app/attendance/base.html' %}
+
+{% block title %}Results List{% endblock %}
+
+{% block content %}
+
+<!-- Page Header -->
+<section class="card-shadow bg-surface-container rounded-xl p-md flex flex-col md:flex-row justify-between items-start md:items-center gap-md border border-outline-variant/30 mb-gutter">
+    <div class="flex items-start gap-sm">
+        <div class="p-2.5 bg-primary/10 rounded-lg mt-0.5">
+            <span class="material-symbols-outlined text-xl text-primary">list_alt</span>
+        </div>
+        <div>
+            <h1 class="text-headline-md font-headline-md text-on-surface">Results List</h1>
+            <p class="text-body-md text-on-surface/60 mt-xs">View and filter all entered marks</p>
+        </div>
+    </div>
+    <div class="flex flex-wrap gap-sm">
+        <a href="{% url 'export_results_csv' %}" class="flex items-center gap-xs px-4 py-2.5 bg-success/10 text-success rounded-xl text-label-md font-label-md hover:bg-success/20 transition-all active:scale-95 border border-success/20">
+            <span class="material-symbols-outlined text-sm">download</span>
+            Export CSV
+        </a>
+        <a href="{% url 'upload_marks' %}" class="flex items-center gap-xs px-4 py-2.5 bg-primary-container text-on-primary rounded-xl text-label-md font-label-md hover:bg-primary/90 transition-all active:scale-95 shadow-md">
+            <span class="material-symbols-outlined text-sm">add</span>
+            Enter New Marks
+        </a>
+    </div>
+</section>
+<!-- Filters -->
+<section class="card-shadow bg-surface-container rounded-2xl border border-outline-variant/30 overflow-hidden mb-gutter">
+    <div class="p-md border-b border-outline-variant/30 flex items-center gap-sm">
+        <div class="p-2 bg-primary/10 rounded-lg">
+            <span class="material-symbols-outlined text-lg text-primary">filter_list</span>
+        </div>
+        <h2 class="text-headline-sm font-headline-sm text-on-surface">Filters</h2>
+    </div>
+    
+    <form method="get" class="p-lg">
+        <!-- Row 1: Main filters -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-md mb-md">
+            <div class="space-y-xs">
+                <label class="block text-label-md font-label-md text-on-surface/80">Department</label>
+                {{ form.department }}
+            </div>
+            <div class="space-y-xs">
+                <label class="block text-label-md font-label-md text-on-surface/80">Year</label>
+                {{ form.year }}
+            </div>
+            <div class="space-y-xs">
+                <label class="block text-label-md font-label-md text-on-surface/80">Semester</label>
+                {{ form.semester }}
+            </div>
+            <div class="space-y-xs">
+                <label class="block text-label-md font-label-md text-on-surface/80">Subject</label>
+                {{ form.subject }}
+            </div>
+            <div class="space-y-xs">
+                <label class="block text-label-md font-label-md text-on-surface/80">Exam Type</label>
+                {{ form.exam_type }}
+            </div>
+            <div class="flex items-end">
+                <button type="submit" class="w-full flex items-center justify-center gap-xs px-4 py-3 bg-primary-container text-on-primary rounded-xl text-label-md font-label-md hover:bg-primary/90 transition-all active:scale-95 shadow-sm">
+                    <span class="material-symbols-outlined text-sm">filter_alt</span>
+                    Apply
+                </button>
+            </div>
+        </div>
+        
+        <!-- Row 2: Secondary filters -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-md pt-md border-t border-outline-variant/20">
+            <div class="space-y-xs">
+                <label class="block text-label-md font-label-md text-on-surface/80">Grade</label>
+                {{ form.grade }}
+            </div>
+            <div class="space-y-xs">
+                <label class="block text-label-md font-label-md text-on-surface/80">Roll Number</label>
+                {{ form.roll_number }}
+            </div>
+            <div class="flex items-end">
+                <a href="{% url 'result_list' %}" class="w-full flex items-center justify-center gap-xs px-4 py-3 bg-surface-container-high text-on-surface rounded-xl text-label-md font-label-md hover:bg-surface-container-highest transition-all active:scale-95 border border-outline-variant/30">
+                    <span class="material-symbols-outlined text-sm">clear_all</span>
+                    Clear Filters
+                </a>
+            </div>
+        </div>
+    </form>
+</section>
+<!-- Results Table -->
+<section class="card-shadow bg-surface-container rounded-2xl border border-outline-variant/30 overflow-hidden">
+    <div class="p-md border-b border-outline-variant/30 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-sm">
+        <h2 class="text-headline-sm font-headline-sm text-on-surface flex items-center gap-sm">
+            <span class="material-symbols-outlined text-primary">table_rows</span>
+            Results
+            <span class="px-3 py-1 rounded-full text-label-sm font-label-md bg-primary/10 text-primary border border-primary/20">{{ total_count }} records</span>
+        </h2>
+    </div>
+
+    <div class="overflow-x-auto">
+        {% if results %}
+        <table class="w-full">
+            <thead>
+                <tr class="border-b border-outline-variant/30 bg-surface-container-low">
+                    <th class="text-center px-md py-3 text-label-md font-label-md text-on-surface/70 uppercase tracking-wider w-10">#</th>
+                    <th class="text-left px-md py-3 text-label-md font-label-md text-on-surface/70 uppercase tracking-wider w-16">Roll</th>
+                    <th class="text-left px-md py-3 text-label-md font-label-md text-on-surface/70 uppercase tracking-wider">Student</th>
+                    <th class="text-left px-md py-3 text-label-md font-label-md text-on-surface/70 uppercase tracking-wider">Subject</th>
+                    <th class="text-left px-md py-3 text-label-md font-label-md text-on-surface/70 uppercase tracking-wider w-28">Exam</th>
+                    <th class="text-center px-md py-3 text-label-md font-label-md text-on-surface/70 uppercase tracking-wider w-24">Raw</th>
+                    <th class="text-center px-md py-3 text-label-md font-label-md text-on-surface/70 uppercase tracking-wider w-24">Weighted</th>
+                    <th class="text-center px-md py-3 text-label-md font-label-md text-on-surface/70 uppercase tracking-wider w-16">%</th>
+                    <th class="text-center px-md py-3 text-label-md font-label-md text-on-surface/70 uppercase tracking-wider w-14">Grade</th>
+                    <th class="text-center px-md py-3 text-label-md font-label-md text-on-surface/70 uppercase tracking-wider w-12">GP</th>
+                    <th class="text-left px-md py-3 text-label-md font-label-md text-on-surface/70 uppercase tracking-wider">Semester</th>
+                    <th class="text-left px-md py-3 text-label-md font-label-md text-on-surface/70 uppercase tracking-wider w-24">Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in results %}
+                <tr class="border-b border-outline-variant/20 hover:bg-surface-container-high/50 transition-colors group">
+                    <td class="px-md py-3 text-center">
+                        <span class="text-body-sm text-on-surface/60">{{ forloop.counter0|add:results.start_index }}</span>
+                    </td>
+                    <td class="px-md py-3">
+                        <span class="inline-block px-2 py-1 rounded-md bg-surface-container-high text-on-surface-variant text-label-sm font-mono border border-outline-variant/30">
+                            {{ r.student.roll_no }}
+                        </span>
+                    </td>
+                    <td class="px-md py-3">
+                        <div class="flex items-center gap-sm">
+                            <div class="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary text-xs font-bold border border-outline-variant/30">
+                                {{ r.student.name|first|upper }}
+                            </div>
+                            <span class="text-body-sm font-medium text-on-surface">{{ r.student.name }}</span>
+                        </div>
+                    </td>
+                    <td class="px-md py-3">
+                        <span class="text-body-sm text-on-surface">{{ r.subject.subject_name }}</span>
+                    </td>
+                    <td class="px-md py-3">
+                        <span class="inline-flex items-center px-2 py-1 rounded-md bg-surface-container-high text-on-surface-variant text-label-sm border border-outline-variant/30">
+                            {{ r.exam_type.name }}
+                        </span>
+                    </td>
+                    <td class="px-md py-3 text-center">
+                        {% if r.is_absent %}
+                            <span class="inline-flex items-center gap-xs px-3 py-1 rounded-full text-label-sm font-label-md bg-warning/10 text-warning">
+                                <span class="w-1.5 h-1.5 rounded-full bg-warning"></span>
+                                Absent
+                            </span>
+                        {% else %}
+                            <span class="text-body-sm text-on-surface font-medium">{{ r.marks_obtained }}/{{ r.raw_max_marks }}</span>
+                        {% endif %}
+                    </td>
+                    <td class="px-md py-3 text-center">
+                        <span class="text-body-sm font-bold text-primary">{{ r.weighted_marks }}/{{ r.weighted_max }}</span>
+                    </td>
+                    <td class="px-md py-3 text-center">
+                        <span class="text-body-sm font-medium {% if r.percentage >= 90 %}text-success{% elif r.percentage >= 60 %}text-primary{% elif r.percentage >= 35 %}text-warning{% else %}text-error{% endif %}">
+                            {{ r.percentage }}%
+                        </span>
+                    </td>
+                    <td class="px-md py-3 text-center">
+                        <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg text-label-sm font-bold
+                            {% if r.grade == 'O' or r.grade == 'A+' %}bg-success/15 text-success
+                            {% elif r.grade == 'A' %}bg-primary/15 text-primary
+                            {% elif r.grade == 'B' or r.grade == 'B+' %}bg-info/15 text-info
+                            {% elif r.grade == 'C' or r.grade == 'P' %}bg-warning/15 text-warning
+                            {% elif r.grade == 'F' %}bg-error/15 text-error
+                            {% else %}bg-surface-container-high text-on-surface/50{% endif %}">
+                            {{ r.grade }}
+                        </span>
+                    </td>
+                    <td class="px-md py-3 text-center">
+                        <span class="text-body-sm font-medium text-on-surface">{{ r.grade_points }}</span>
+                    </td>
+                    <td class="px-md py-3">
+                        <span class="text-body-sm text-on-surface/70">{{ r.semester }} {{ r.year }}</span>
+                    </td>
+                    <td class="px-md py-3">
+                        <span class="text-body-sm text-on-surface/50">{{ r.created_at|date:"M d, Y" }}</span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <!-- Pagination -->
+        {% if results.has_other_pages %}
+        <div class="p-md border-t border-outline-variant/20 flex flex-col sm:flex-row justify-between items-center gap-sm">
+            <span class="text-body-sm text-on-surface/50">
+                Showing {{ results.start_index }} - {{ results.end_index }} of {{ results.paginator.count }} results
+            </span>
+            <div class="flex items-center gap-xs">
+                {% if results.has_previous %}
+                <a href="?page={{ results.previous_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}" 
+                   class="flex items-center gap-xs px-3 py-2 bg-surface-container-high text-on-surface rounded-lg text-label-sm font-label-md hover:bg-surface-container-highest transition-all border border-outline-variant/30">
+                    <span class="material-symbols-outlined text-sm">chevron_left</span>
+                    Prev
+                </a>
+                {% endif %}
+
+                {% for num in results.paginator.page_range %}
+                    {% if results.number == num %}
+                    <span class="w-9 h-9 flex items-center justify-center bg-primary-container text-on-primary rounded-lg text-label-sm font-label-md">{{ num }}</span>
+                    {% elif num > results.number|add:'-3' and num < results.number|add:'3' %}
+                    <a href="?page={{ num }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}" 
+                       class="w-9 h-9 flex items-center justify-center bg-surface-container-high text-on-surface rounded-lg text-label-sm font-label-md hover:bg-surface-container-highest transition-all border border-outline-variant/30">
+                        {{ num }}
+                    </a>
+                    {% endif %}
+                {% endfor %}
+
+                {% if results.has_next %}
+                <a href="?page={{ results.next_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}" 
+                   class="flex items-center gap-xs px-3 py-2 bg-surface-container-high text-on-surface rounded-lg text-label-sm font-label-md hover:bg-surface-container-highest transition-all border border-outline-variant/30">
+                    Next
+                    <span class="material-symbols-outlined text-sm">chevron_right</span>
+                </a>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+
+        {% else %}
+        <div class="flex flex-col items-center gap-sm py-xl">
+            <div class="w-16 h-16 rounded-2xl bg-primary/10 text-primary flex items-center justify-center">
+                <span class="material-symbols-outlined text-4xl">inbox</span>
+            </div>
+            <div class="text-headline-md font-headline-md text-on-surface">No Results Found</div>
+            <p class="text-body-md text-on-surface/60">No marks have been entered yet.</p>
+            <a href="{% url 'upload_marks' %}" class="flex items-center gap-xs px-5 py-2.5 bg-primary-container text-on-primary rounded-xl text-label-md font-label-md hover:bg-primary/90 transition-all active:scale-95 shadow-md mt-sm">
+                <span class="material-symbols-outlined text-sm">add</span>
+                Enter Marks Now
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+<style>
+/* Force all selects and inputs to use dark theme */
+select, input[type="text"], input[type="number"], input[type="search"], input[type="date"] {
+    color: #f2effc !important;
+    background-color: #23222a !important;
+    border-color: rgba(255, 255, 255, 0.08) !important;
+}
+select option {
+    background-color: #23222a !important;
+    color: #f2effc !important;
+}
+</style>
+<style>
+/* Dark theme for ALL form inputs/selects - overrides browser defaults */
+select, 
+input[type="text"], 
+input[type="number"], 
+input[type="search"], 
+input[type="date"],
+input[type="email"],
+input[type="tel"],
+textarea {
+    width: 100%;
+    padding: 12px 40px 12px 16px; /* right padding for custom arrow */
+    background: #23222a !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    border-radius: 12px !important;
+    color: #f2effc !important;
+    font-size: 14px !important;
+    font-weight: 500 !important;
+    line-height: 20px !important;
+    appearance: none !important;
+    -webkit-appearance: none !important;
+    -moz-appearance: none !important;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+/* Custom dropdown arrow for selects */
+select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23777587' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E") !important;
+    background-repeat: no-repeat !important;
+    background-position: right 12px center !important;
+    background-size: 18px !important;
+}
+
+/* Text inputs don't need the arrow */
+input[type="text"],
+input[type="number"],
+input[type="search"],
+input[type="date"] {
+    background-image: none !important;
+    padding-right: 16px !important;
+}
+
+/* Search icon for roll number */
+input[name="roll_number"] {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23777587' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'%3E%3C/circle%3E%3Cline x1='21' y1='21' x2='16.65' y2='16.65'%3E%3C/line%3E%3C/svg%3E") !important;
+    background-repeat: no-repeat !important;
+    background-position: right 12px center !important;
+    background-size: 18px !important;
+    padding-right: 40px !important;
+}
+
+/* Focus states */
+select:focus,
+input:focus,
+textarea:focus {
+    outline: none !important;
+    border-color: rgba(195, 192, 255, 0.5) !important;
+    box-shadow: 0 0 0 3px rgba(195, 192, 255, 0.1) !important;
+}
+
+/* Dropdown options */
+select option,
+select optgroup {
+    background: #23222a !important;
+    color: #f2effc !important;
+    padding: 8px 16px !important;
+}
+
+/* Placeholder color */
+::placeholder {
+    color: rgba(242, 239, 252, 0.4) !important;
+}
+
+/* Disabled state */
+select:disabled,
+input:disabled {
+    opacity: 0.5 !important;
+    cursor: not-allowed !important;
+}
+</style>
+{% endblock %}

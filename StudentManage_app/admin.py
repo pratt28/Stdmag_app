@@ -1,6 +1,6 @@
 from django.contrib import admin
 from django import forms
-from .models import Teacher, Department, Student, Subject, AttendanceSession, Attendance, Fee ,ExamType, StudentResult, SemesterGradeSheet
+from .models import Teacher, Department, Student, Subject, AttendanceSession, Attendance, Fee , TeacherSubject
 
 
 
@@ -132,37 +132,12 @@ class AttendanceAdmin(admin.ModelAdmin):
             'fields': ('checkin_method', 'checked_in_at', 'marked_by')
         }),
     )
-from .models import ExamType, StudentResult, SemesterGradeSheet
 
-
-@admin.register(ExamType)
-class ExamTypeAdmin(admin.ModelAdmin):
-    list_display = ['name', 'code', 'weightage']
-    search_fields = ['name', 'code']
-    ordering = ['name']
-
-
-@admin.register(StudentResult)
-class StudentResultAdmin(admin.ModelAdmin):
-    list_display = ['student', 'subject', 'exam_type', 'marks_obtained', 'max_marks', 'percentage', 'grade', 'grade_points', 'semester', 'year']
-    list_filter = ['grade', 'semester', 'year', 'exam_type', 'subject__department']
-    search_fields = ['student__name', 'student__roll_number', 'subject__subject_name']
-    ordering = ['-created_at']
-
-
-@admin.register(SemesterGradeSheet)
-class SemesterGradeSheetAdmin(admin.ModelAdmin):
-    list_display = ['student', 'semester', 'year', 'sgpa', 'cgpa', 'total_credits', 'is_published']
-    list_filter = ['is_published', 'semester', 'year']
-    search_fields = ['student__name', 'student__roll_number']
-    ordering = ['-year', '-semester']
+@admin.register(TeacherSubject)
+class TeacherSubjectAdmin(admin.ModelAdmin):
+    list_display =['teacher', 'subject']
     
     
-# @admin.register(Result)
-# class ResultAdmin(admin.ModelAdmin):
-#     list_display = ['student', 'subject', 'marks', 'grade']
-
-
 @admin.register(Fee)
 class FeeAdmin(admin.ModelAdmin):
     list_display = ['student', 'fee_type', 'amount', 'paid']

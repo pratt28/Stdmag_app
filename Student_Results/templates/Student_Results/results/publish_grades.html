@@ -1,0 +1,109 @@
+{% extends 'StudentManage_app/attendance/base.html' %}
+{% comment %} 
+{% block title %}Publish Grades{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="card bg-dark border-secondary">
+                <div class="card-header bg-transparent border-secondary">
+                    <h4 class="mb-0">📢 Publish Grades</h4>
+                    <p class="text-muted mb-0">Make grades visible to students</p>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-warning bg-warning bg-opacity-10 border-warning">
+                        <span class="material-symbols-outlined">warning</span>
+                        <strong>Warning:</strong> Once published, students will be able to view their grades. This action cannot be undone.
+                    </div>
+
+                    <form method="post" class="mt-4">
+                        {% csrf_token %}
+                        
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Semester</label>
+                                {{ form.semester }}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Year</label>
+                                {{ form.year }}
+                            </div>
+                        </div>
+
+                        <div class="form-check mt-3">
+                            {{ form.confirm }}
+                            <label class="form-check-label" for="{{ form.confirm.id_for_label }}">
+                                {{ form.confirm.label }}
+                            </label>
+                        </div>
+
+                        <div class="d-flex justify-content-between mt-4">
+                            <a href="{% url 'semester_grade_list' %}" class="btn btn-outline-secondary">
+                                <span class="material-symbols-outlined">arrow_back</span> Back
+                            </a>
+                            <button type="submit" class="btn btn-success btn-lg">
+                                <span class="material-symbols-outlined">publish</span> Publish Grades
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} {% endcomment %}
+
+
+
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow">
+                <div class="card-header bg-warning text-dark">
+                    <h4 class="mb-0"><i class="fas fa-bullhorn me-2"></i>Publish Grades</h4>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-warning">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        <strong>Warning:</strong> Once published, students will be able to view their grades. This action cannot be undone.
+                    </div>
+
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Semester <span class="text-danger">*</span></label>
+                            {{ form.semester }}
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Year <span class="text-danger">*</span></label>
+                            {{ form.year }}
+                        </div>
+
+                        {% if teacher.is_teacher_admin %}
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Department</label>
+                            {{ form.department }}
+                            <div class="form-text text-muted">Leave blank to publish for all departments.</div>
+                        </div>
+                        {% endif %}
+
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-between">
+                            <a href="{% url 'semester_grade_list' %}" class="btn btn-outline-secondary">
+                                <i class="fas fa-arrow-left me-1"></i> Back
+                            </a>
+                            <button type="submit" class="btn btn-warning btn-lg" onclick="return confirm('Are you sure you want to publish these grades? Students will be able to see them.')">
+                                <i class="fas fa-bullhorn me-2"></i>Publish Grades
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

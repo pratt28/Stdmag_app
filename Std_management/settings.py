@@ -37,6 +37,8 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'StudentManage_app',
+    'Student_Results',
+    
 ]
 
 MIDDLEWARE = [

@@ -176,6 +176,7 @@
                 <span class="material-symbols-outlined">event_available</span>
                 <span class="text-label-md font-label-md">Attendance</span>
             </a>
+    
             <a class="flex items-center gap-sm px-sm py-xs rounded-xl text-on-surface/70 hover:bg-surface-container hover:text-primary transition-colors {% if request.resolver_match.url_name == 'result_list' %}bg-primary-container text-on-primary font-bold{% endif %}" href="{% url 'result_list' %}">
                 <span class="material-symbols-outlined">assignment_turned_in</span>
                 <span class="text-label-md font-label-md">Results</span>

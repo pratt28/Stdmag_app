@@ -80,23 +80,7 @@ urlpatterns = [
     path('teachers/edit/<int:id>/', views.edit_teacher, name='edit_teacher'),
     path('teachers/delete/<int:id>/', views.delete_teacher, name='delete_teacher'),
     
-    # ============================================================
-    # RESULT MANAGEMENT URLS
-    # ============================================================
     
-    path('teacher/results/', views.result_dashboard, name='result_dashboard'),
-    path('teacher/results/upload/', views.upload_marks, name='upload_marks'),
-    path('teacher/results/enter/', views.enter_marks, name='enter_marks'),
-    path('teacher/results/list/', views.result_list_view, name='result_list'),
-    path('teacher/results/subject/<int:subject_id>/', views.subject_result_detail, name='subject_result_detail'),
-    path('teacher/results/calculate/', views.calculate_semester_grades, name='calculate_semester_grades'),
-    path('teacher/results/semester-grades/', views.semester_grade_list, name='semester_grade_list'),
-    path('teacher/results/student/<int:student_id>/grade-card/', views.student_grade_card, name='student_grade_card'),
-    path('teacher/results/exam-types/', views.exam_type_list, name='exam_type_list'),
-    #newly added urls for result management
-    path('teacher/results/publish/', views.publish_grades, name='publish_grades'),# Publish Grades
-    path('teacher/results/export/csv/', views.export_results_csv, name='export_results_csv'),# Export Results to CSV
-    path('teacher/results/ajax/students/', views.get_students_ajax, name='get_students_ajax'),# AJAX Endpoints
     
     path('fees/',views.fee_list,name='fee_list'),
     path('users/', views.user_list, name='user_list'),

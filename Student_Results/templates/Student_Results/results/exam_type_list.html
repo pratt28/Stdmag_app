@@ -1,0 +1,257 @@
+{% extends 'StudentManage_app/attendance/base.html' %}
+
+{% block title %}Exam Types{% endblock %}
+
+{% block content %}
+
+<!-- Page Header -->
+<section class="card-shadow bg-surface-container rounded-xl p-md flex flex-col md:flex-row justify-between items-start md:items-center gap-md border border-outline-variant/30 mb-gutter">
+    <div class="flex items-start gap-sm">
+        <div class="p-2.5 bg-primary/10 rounded-lg mt-0.5">
+            <span class="material-symbols-outlined text-xl text-primary">format_list_bulleted</span>
+        </div>
+        <div>
+            <span class="inline-block px-3 py-1 bg-primary/10 text-primary text-label-md font-label-md rounded-full mb-xs">Configuration</span>
+            <h1 class="text-headline-md font-headline-md text-on-surface">Exam Types</h1>
+            <p class="text-body-md text-on-surface/60 mt-xs">Manage exam categories and their weightage distribution</p>
+        </div>
+    </div>
+    <a href="{% url 'result_dashboard' %}" class="flex items-center gap-xs px-4 py-2.5 bg-surface-container-high text-on-surface rounded-xl text-label-md font-label-md hover:bg-surface-container-highest transition-all active:scale-95 border border-outline-variant/30">
+        <span class="material-symbols-outlined text-sm">arrow_back</span>
+        Back
+    </a>
+</section>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-gutter">
+
+    <!-- Existing Exam Types -->
+    <section class="lg:col-span-2 card-shadow bg-surface-container rounded-2xl border border-outline-variant/30 overflow-hidden">
+        <div class="p-md border-b border-outline-variant/30 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-sm">
+            <h2 class="text-headline-sm font-headline-sm text-on-surface flex items-center gap-sm">
+                <span class="material-symbols-outlined text-primary">table_rows</span>
+                Existing Exam Types
+            </h2>
+            <span class="px-3 py-1 rounded-full text-label-sm font-label-md bg-primary/10 text-primary border border-primary/20">
+                {{ exam_types|length }} Types
+            </span>
+        </div>
+
+        <div class="overflow-x-auto">
+            {% if exam_types %}
+            <table class="w-full">
+                <thead>
+                    <tr class="border-b border-outline-variant/30 bg-surface-container-low">
+                        <th class="text-left px-md py-3 text-label-md font-label-md text-on-surface/70 uppercase tracking-wider w-16">Order</th>
+                        <th class="text-left px-md py-3 text-label-md font-label-md text-on-surface/70 uppercase tracking-wider">Name</th>
+                        <th class="text-left px-md py-3 text-label-md font-label-md text-on-surface/70 uppercase tracking-wider">Code</th>
+                        <th class="text-center px-md py-3 text-label-md font-label-md text-on-surface/70 uppercase tracking-wider">Raw Max</th>
+                        <th class="text-center px-md py-3 text-label-md font-label-md text-on-surface/70 uppercase tracking-wider">Weightage</th>
+                        <th class="text-left px-md py-3 text-label-md font-label-md text-on-surface/70 uppercase tracking-wider">Contribution</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for et in exam_types %}
+                    <tr class="border-b border-outline-variant/20 hover:bg-surface-container-high/50 transition-colors group">
+                        <td class="px-md py-3">
+                            <div class="w-8 h-8 rounded-lg bg-surface-container-high flex items-center justify-center text-label-md font-bold text-on-surface/70 border border-outline-variant/30">
+                                {{ et.order }}
+                            </div>
+                        </td>
+                        <td class="px-md py-3">
+                            <span class="text-body-md font-bold text-on-surface">{{ et.name }}</span>
+                        </td>
+                        <td class="px-md py-3">
+                            <span class="inline-block px-2 py-1 rounded-md bg-surface-container-high text-on-surface-variant text-label-sm font-mono border border-outline-variant/30">
+                                {{ et.code }}
+                            </span>
+                        </td>
+                        <td class="px-md py-3 text-center">
+                            <span class="text-body-md font-semibold text-on-surface">{{ et.raw_max_marks }}</span>
+                        </td>
+                        <td class="px-md py-3 text-center">
+                            <span class="inline-flex items-center px-3 py-1 rounded-full text-label-md font-label-md
+                                {% if et.weightage >= 40 %}bg-error/10 text-error
+                                {% elif et.weightage >= 20 %}bg-warning/10 text-warning
+                                {% else %}bg-success/10 text-success{% endif %}">
+                                {{ et.weightage }}%
+                            </span>
+                        </td>
+                        <td class="px-md py-3">
+                            <div class="flex items-center gap-sm">
+                                <div class="flex-1 h-2 bg-surface-container-high rounded-full overflow-hidden border border-outline-variant/20">
+                                    <div class="h-full rounded-full transition-all duration-500
+                                        {% if et.weightage >= 40 %}bg-error
+                                        {% elif et.weightage >= 20 %}bg-warning
+                                        {% else %}bg-success{% endif %}" 
+                                        style="width: {{ et.weightage }}%"></div>
+                                </div>
+                                <span class="text-label-sm text-on-surface/50 w-8 text-right">{{ et.weightage }}%</span>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot>
+                    <tr class="border-t-2 border-outline-variant/30 bg-surface-container-low">
+                        <td colspan="4" class="px-md py-3 text-right">
+                            <span class="text-label-md font-label-md text-on-surface/70">Total Weightage:</span>
+                        </td>
+                        <td class="px-md py-3 text-center">
+                            <span class="inline-flex items-center gap-xs px-3 py-1.5 rounded-full text-label-md font-label-md
+                                {% if total_weightage == 100 %}bg-success/10 text-success
+                                {% else %}bg-warning/10 text-warning{% endif %}">
+                                <span class="w-1.5 h-1.5 rounded-full
+                                    {% if total_weightage == 100 %}bg-success
+                                    {% else %}bg-warning{% endif %}"></span>
+                                {{ total_weightage }}%
+                            </span>
+                        </td>
+                        <td class="px-md py-3">
+                            <span class="text-label-sm text-on-surface/50">
+                                {% if total_weightage == 100 %}
+                                    <span class="text-success">Perfect ✓</span>
+                                {% else %}
+                                    Should be 100
+                                {% endif %}
+                            </span>
+                        </td>
+                    </tr>
+                </tfoot>
+            </table>
+            {% else %}
+            <div class="flex flex-col items-center gap-sm py-xl">
+                <div class="w-16 h-16 rounded-2xl bg-primary/10 text-primary flex items-center justify-center">
+                    <span class="material-symbols-outlined text-4xl">add_circle</span>
+                </div>
+                <div class="text-headline-md font-headline-md text-on-surface">No Exam Types Found</div>
+                <p class="text-body-md text-on-surface/60">Create exam types to start entering marks.</p>
+            </div>
+            {% endif %}
+        </div>
+    </section>
+{% comment %} 
+    <!-- Add New Exam Type -->
+    <div class="space-y-gutter">
+        <section class="card-shadow bg-surface-container rounded-2xl border border-outline-variant/30 overflow-hidden">
+            <div class="p-md border-b border-outline-variant/30 flex items-center gap-sm">
+                <div class="p-2 bg-primary/10 rounded-lg">
+                    <span class="material-symbols-outlined text-lg text-primary">add</span>
+                </div>
+                <h2 class="text-headline-sm font-headline-sm text-on-surface">Add Exam Type</h2>
+            </div>
+            <div class="p-lg">
+                <form method="post" novalidate class="space-y-md">
+                    {% csrf_token %}
+
+                    <div class="space-y-xs">
+                        <label class="block text-label-md font-label-md text-on-surface/80">Name</label>
+                        <div class="relative">
+                            {{ form.name }}
+                            <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-on-surface/40 pointer-events-none text-lg">edit</span>
+                        </div>
+                    </div>
+
+                    <div class="space-y-xs">
+                        <label class="block text-label-md font-label-md text-on-surface/80">Code</label>
+                        <div class="relative">
+                            {{ form.code }}
+                            <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-on-surface/40 pointer-events-none text-lg">tag</span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-md">
+                        <div class="space-y-xs">
+                            <label class="block text-label-md font-label-md text-on-surface/80">Raw Max Marks</label>
+                            <div class="relative">
+                                {{ form.raw_max_marks }}
+                                <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-on-surface/40 pointer-events-none text-lg">score</span>
+                            </div>
+                        </div>
+                        <div class="space-y-xs">
+                            <label class="block text-label-md font-label-md text-on-surface/80">Weightage (%)</label>
+                            <div class="relative">
+                                {{ form.weightage }}
+                                <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-on-surface/40 pointer-events-none text-lg">percent</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-xs">
+                        <label class="block text-label-md font-label-md text-on-surface/80">Display Order</label>
+                        <div class="relative">
+                            {{ form.order }}
+                            <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-on-surface/40 pointer-events-none text-lg">sort</span>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="w-full flex items-center justify-center gap-xs px-6 py-3 bg-primary-container text-on-primary rounded-xl text-label-md font-label-md hover:bg-primary/90 transition-all active:scale-95 shadow-md mt-sm">
+                        <span class="material-symbols-outlined text-sm">save</span>
+                        Create Exam Type
+                    </button>
+                </form>
+            </div>
+        </section> {% endcomment %}
+
+        <!-- Recommended Setup -->
+        <section class="card-shadow bg-surface-container rounded-2xl p-lg border border-outline-variant/30">
+            <div class="flex items-center gap-sm mb-md">
+                <div class="p-1.5 bg-success/10 rounded-lg">
+                    <span class="material-symbols-outlined text-lg text-success">check_circle</span>
+                </div>
+                <h3 class="text-label-md font-label-md text-success uppercase tracking-wider">Recommended Setup</h3>
+            </div>
+            <div class="overflow-hidden rounded-xl border border-outline-variant/30">
+                <table class="w-full">
+                    <thead>
+                        <tr class="bg-surface-container-low border-b border-outline-variant/30">
+                            <th class="text-left px-3 py-2 text-label-sm font-label-md text-on-surface/70">Exam</th>
+                            <th class="text-center px-3 py-2 text-label-sm font-label-md text-on-surface/70">Raw</th>
+                            <th class="text-center px-3 py-2 text-label-sm font-label-md text-on-surface/70">Weight</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="border-b border-outline-variant/20">
+                            <td class="px-3 py-2 text-body-sm text-on-surface font-medium">End Semester</td>
+                            <td class="px-3 py-2 text-center text-body-sm text-on-surface-variant">60</td>
+                            <td class="px-3 py-2 text-center">
+                                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-label-sm font-label-md bg-error/10 text-error">60%</span>
+                            </td>
+                        </tr>
+                        <tr class="border-b border-outline-variant/20">
+                            <td class="px-3 py-2 text-body-sm text-on-surface font-medium">Mid Semester</td>
+                            <td class="px-3 py-2 text-center text-body-sm text-on-surface-variant">30</td>
+                            <td class="px-3 py-2 text-center">
+                                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-label-sm font-label-md bg-warning/10 text-warning">15%</span>
+                            </td>
+                        </tr>
+                        <tr class="border-b border-outline-variant/20">
+                            <td class="px-3 py-2 text-body-sm text-on-surface font-medium">Assignment</td>
+                            <td class="px-3 py-2 text-center text-body-sm text-on-surface-variant">10</td>
+                            <td class="px-3 py-2 text-center">
+                                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-label-sm font-label-md bg-success/10 text-success">10%</span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="px-3 py-2 text-body-sm text-on-surface font-medium">Quiz</td>
+                            <td class="px-3 py-2 text-center text-body-sm text-on-surface-variant">15</td>
+                            <td class="px-3 py-2 text-center">
+                                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-label-sm font-label-md bg-success/10 text-success">15%</span>
+                            </td>
+                        </tr>
+                    </tbody>
+                    <tfoot>
+                        <tr class="border-t-2 border-outline-variant/30 bg-surface-container-low">
+                            <th class="px-3 py-2 text-left text-label-sm font-label-md text-on-surface">Total</th>
+                            <th class="px-3 py-2 text-center text-label-sm font-label-md text-on-surface">115</th>
+                            <th class="px-3 py-2 text-center">
+                                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-label-sm font-label-md bg-success/10 text-success">100%</span>
+                            </th>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </section>
+    </div>
+</div>
+
+{% endblock %}

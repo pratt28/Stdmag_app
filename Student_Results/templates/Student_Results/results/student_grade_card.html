@@ -1,0 +1,370 @@
+{% extends 'StudentManage_app/attendance/base.html' %}
+{% comment %} 
+{% block title %}Grade Card - {{ student.name }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card bg-dark border-secondary" id="gradeCard">
+                <div class="card-header bg-transparent border-secondary text-center">
+                    <h4 class="mb-1">🏫 Student Grade Card</h4>
+                    <p class="text-muted mb-0">{{ student.department.name }}</p>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-4 p-3 rounded bg-secondary bg-opacity-10">
+                        <div class="col-md-6">
+                            <p class="mb-1"><strong>Name:</strong> {{ student.name }}</p>
+                            <p class="mb-1"><strong>Roll No:</strong> {{ student.roll_number }}</p>
+                            <p class="mb-0"><strong>Department:</strong> {{ student.department.name }}</p>
+                        </div>
+                        <div class="col-md-6 text-md-end">
+                            <p class="mb-1"><strong>Year:</strong> {{ student.year }}</p>
+                            <p class="mb-1"><strong>Semester:</strong> {{ request.GET.semester|default:"All" }}</p>
+                            <p class="mb-0"><strong>Date:</strong> {% now "F d, Y" %}</p>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table table-dark table-bordered">
+                            <thead class="bg-secondary">
+                                <tr>
+                                    <th>#</th>
+                                    <th>Subject</th>
+                                    <th>Exam</th>
+                                    <th>Credits</th>
+                                    <th>Marks</th>
+                                    <th>%</th>
+                                    <th>Grade</th>
+                                    <th>Points</th>
+                                    <th>Credit×Points</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for result in results %}
+                                <tr>
+                                    <td>{{ forloop.counter }}</td>
+                                    <td>{{ result.subject.subject_name }}</td>
+                                    <td>{{ result.exam_type.name }}</td>
+                                    <td class="text-center">{{ result.subject.credits }}</td>
+                                    <td class="text-center">{{ result.marks_obtained }}/{{ result.max_marks }}</td>
+                                    <td class="text-center">{{ result.percentage|floatformat:2 }}%</td>
+                                    <td class="text-center">
+                                        <span class="badge grade-badge grade-{{ result.grade }}">{{ result.grade }}</span>
+                                    </td>
+                                    <td class="text-center">{{ result.grade_points }}</td>
+                                    <td class="text-center">{{ result.subject.credits|default:0|add:0|floatformat:2 }}</td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="9" class="text-center py-4 text-muted">No results found.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                            <tfoot class="bg-secondary bg-opacity-25">
+                                <tr>
+                                    <td colspan="3" class="text-end"><strong>Total Credits:</strong></td>
+                                    <td class="text-center"><strong>{{ total_credits }}</strong></td>
+                                    <td colspan="4" class="text-end"><strong>SGPA:</strong></td>
+                                    <td class="text-center">
+                                        <span class="badge bg-primary fs-6">{{ sgpa|floatformat:2 }}</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td colspan="8" class="text-end"><strong>CGPA (Cumulative):</strong></td>
+                                    <td class="text-center">
+                                        <span class="badge bg-success fs-6">{{ cgpa|floatformat:2 }}</span>
+                                    </td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+
+                    {% if all_sheets %}
+                    <div class="mt-4">
+                        <h6 class="mb-3">📚 Semester History</h6>
+                        <div class="table-responsive">
+                            <table class="table table-dark table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>Semester</th>
+                                        <th>Year</th>
+                                        <th>Credits</th>
+                                        <th>SGPA</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for sheet in all_sheets %}
+                                    <tr>
+                                        <td>{{ sheet.semester }}</td>
+                                        <td>{{ sheet.year }}</td>
+                                        <td>{{ sheet.total_credits }}</td>
+                                        <td>
+                                            <span class="badge {% if sheet.sgpa >= 8 %}bg-success{% elif sheet.sgpa >= 6 %}bg-warning{% else %}bg-danger{% endif %}">
+                                                {{ sheet.sgpa|floatformat:2 }}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            {% if sheet.is_published %}
+                                            <span class="badge bg-success">Published</span>
+                                            {% else %}
+                                            <span class="badge bg-secondary">Draft</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="card-footer bg-transparent border-secondary text-center">
+                    <button class="btn btn-outline-primary" onclick="window.print()">
+                        <span class="material-symbols-outlined">print</span> Print Grade Card
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.grade-O { background: linear-gradient(135deg, #FFD700, #FFA500); color: #000; }
+.grade-A\+ { background: linear-gradient(135deg, #4CAF50, #2E7D32); }
+.grade-A { background: linear-gradient(135deg, #66BB6A, #388E3C); }
+.grade-B\+ { background: linear-gradient(135deg, #42A5F5, #1976D2); }
+.grade-B { background: linear-gradient(135deg, #5C6BC0, #3F51B5); }
+.grade-C { background: linear-gradient(135deg, #AB47BC, #7B1FA2); }
+.grade-P { background: linear-gradient(135deg, #78909C, #546E7A); }
+.grade-F { background: linear-gradient(135deg, #EF5350, #C62828); }
+.grade-badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 15px;
+    font-weight: bold;
+    font-size: 0.8rem;
+    min-width: 35px;
+}
+@media print {
+    .sidebar, .navbar, .btn { display: none !important; }
+    .card { border: 2px solid #333 !important; }
+    body { background: white !important; color: black !important; }
+}
+</style>
+{% endblock %} {% endcomment %}
+
+
+
+
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="text-white mb-1"><i class="fas fa-id-card me-2"></i>Grade Card</h2>
+            <p class="text-muted mb-0">{{ student.name }} | Roll: {{ student.roll_no }} | {{ student.department.name }}</p>
+        </div>
+        <div>
+            <a href="{% url 'semester_grade_list' %}" class="btn btn-outline-light">
+                <i class="fas fa-arrow-left me-1"></i> Back
+            </a>
+        </div>
+    </div>
+
+    <!-- GPA Summary -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card bg-gradient-success text-white h-100">
+                <div class="card-body text-center">
+                    <h6 class="text-uppercase mb-2">SGPA</h6>
+                    <h1 class="display-4 fw-bold mb-0">{{ sgpa }}</h1>
+                    <small>Semester GPA</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-gradient-info text-white h-100">
+                <div class="card-body text-center">
+                    <h6 class="text-uppercase mb-2">CGPA</h6>
+                    <h1 class="display-4 fw-bold mb-0">{{ cgpa }}</h1>
+                    <small>Cumulative GPA</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-gradient-primary text-white h-100">
+                <div class="card-body text-center">
+                    <h6 class="text-uppercase mb-2">Total Credits</h6>
+                    <h1 class="display-4 fw-bold mb-0">{{ total_credits }}</h1>
+                    <small>Credits Earned</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-gradient-warning text-white h-100">
+                <div class="card-body text-center">
+                    <h6 class="text-uppercase mb-2">Subjects</h6>
+                    <h1 class="display-4 fw-bold mb-0">{{ subject_totals|length }}</h1>
+                    <small>Total Subjects</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Subject-wise Results -->
+    <div class="card mb-4">
+        <div class="card-header bg-dark text-white">
+            <h5 class="mb-0"><i class="fas fa-book-open me-2"></i>Subject-wise Performance</h5>
+        </div>
+        <div class="card-body p-0">
+            {% if subject_totals %}
+            <div class="table-responsive">
+                <table class="table table-hover table-striped mb-0">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>#</th>
+                            <th>Subject</th>
+                            <th>Code</th>
+                            <th>Credits</th>
+                            <th class="text-center">Total Marks</th>
+                            <th class="text-center">%</th>
+                            <th class="text-center">Grade</th>
+                            <th class="text-center">GP</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for st in subject_totals %}
+                        <tr>
+                            <td>{{ forloop.counter }}</td>
+                            <td><strong>{{ st.subject.subject_name }}</strong></td>
+                            <td><code>{{ st.subject.subject_code }}</code></td>
+                            <td><span class="badge bg-info">{{ st.subject.credits }} Cr</span></td>
+                            <td class="text-center fw-bold">{{ st.total_weighted_marks }}/{{ st.total_max_marks }}</td>
+                            <td class="text-center">
+                                <span class="badge bg-{% if st.overall_percentage >= 90 %}success{% elif st.overall_percentage >= 60 %}primary{% elif st.overall_percentage >= 40 %}warning{% else %}danger{% endif %}">
+                                    {{ st.overall_percentage }}%
+                                </span>
+                            </td>
+                            <td class="text-center">
+                                <span class="badge fs-6 bg-{% if st.grade == 'O' or st.grade == 'A+' %}success{% elif st.grade == 'F' %}danger{% else %}primary{% endif %}">
+                                    {{ st.grade }}
+                                </span>
+                            </td>
+                            <td class="text-center fw-bold">{{ st.grade_points }}</td>
+                            <td>
+                                {% if st.is_complete %}
+                                    <span class="badge bg-success"><i class="fas fa-check"></i> Complete</span>
+                                {% else %}
+                                    <span class="badge bg-warning text-dark"><i class="fas fa-clock"></i> {{ st.exams_entered }}/{{ st.total_exams }}</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-5">
+                <i class="fas fa-inbox fa-4x text-muted mb-3"></i>
+                <h4 class="text-muted">No Results Found</h4>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Individual Exam Results -->
+    <div class="card mb-4">
+        <div class="card-header bg-dark text-white">
+            <h5 class="mb-0"><i class="fas fa-list me-2"></i>Individual Exam Results</h5>
+        </div>
+        <div class="card-body p-0">
+            {% if results %}
+            <div class="table-responsive">
+                <table class="table table-hover table-striped mb-0">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Subject</th>
+                            <th>Exam Type</th>
+                            <th class="text-center">Raw Marks</th>
+                            <th class="text-center">Weighted</th>
+                            <th class="text-center">%</th>
+                            <th class="text-center">Grade</th>
+                            <th class="text-center">GP</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for r in results %}
+                        <tr>
+                            <td>{{ r.subject.subject_name }}</td>
+                            <td><span class="badge bg-secondary">{{ r.exam_type.name }}</span></td>
+                            <td class="text-center">{{ r.marks_obtained }}/{{ r.raw_max_marks }}</td>
+                            <td class="text-center fw-bold">{{ r.weighted_marks }}/{{ r.weighted_max }}</td>
+                            <td class="text-center">{{ r.percentage }}%</td>
+                            <td class="text-center">
+                                <span class="badge bg-{% if r.grade == 'O' or r.grade == 'A+' %}success{% elif r.grade == 'F' %}danger{% else %}primary{% endif %}">{{ r.grade }}</span>
+                            </td>
+                            <td class="text-center">{{ r.grade_points }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-4">
+                <p class="text-muted">No individual exam results available.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Semester History -->
+    {% if all_sheets %}
+    <div class="card">
+        <div class="card-header bg-dark text-white">
+            <h5 class="mb-0"><i class="fas fa-history me-2"></i>All Semesters</h5>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Semester</th>
+                            <th>Year</th>
+                            <th>SGPA</th>
+                            <th>CGPA</th>
+                            <th>Credits</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for sheet in all_sheets %}
+                        <tr>
+                            <td>{{ sheet.semester }}</td>
+                            <td>{{ sheet.year }}</td>
+                            <td>
+                                <span class="badge fs-6 bg-{% if sheet.sgpa >= 9 %}success{% elif sheet.sgpa >= 7 %}primary{% elif sheet.sgpa >= 5 %}warning{% else %}danger{% endif %}">{{ sheet.sgpa }}</span>
+                            </td>
+                            <td>
+                                <span class="badge fs-6 bg-{% if sheet.cgpa >= 9 %}success{% elif sheet.cgpa >= 7 %}primary{% elif sheet.cgpa >= 5 %}warning{% else %}danger{% endif %}">{{ sheet.cgpa }}</span>
+                            </td>
+                            <td>{{ sheet.total_credits }}</td>
+                            <td>
+                                {% if sheet.is_published %}
+                                    <span class="badge bg-success"><i class="fas fa-check-circle"></i> Published</span>
+                                {% else %}
+                                    <span class="badge bg-secondary"><i class="fas fa-clock"></i> Pending</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
