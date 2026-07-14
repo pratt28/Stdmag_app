@@ -1,0 +1,219 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Student Portal{% endblock %}</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <!-- Material Symbols -->
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet"/>
+
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "background": "#1b1b24",
+                        "on-surface": "#f2effc",
+                        "surface": "#1b1b24",
+                        "surface-container": "#2a2932",
+                        "surface-container-high": "#302f39",
+                        "surface-container-low": "#23222a",
+                        "surface-container-lowest": "#1b1b24",
+                        "primary": "#c3c0ff",
+                        "on-primary": "#ffffff",
+                        "primary-container": "#3525cd",
+                        "on-primary-container": "#b1afff",
+                        "secondary": "#b8c7e2",
+                        "on-secondary": "#ffffff",
+                        "secondary-container": "#3e4759",
+                        "on-secondary-container": "#d4e3ff",
+                        "tertiary": "#c5c7c9",
+                        "tertiary-container": "#46494b",
+                        "on-tertiary-container": "#b6b8ba",
+                        "error": "#ffb4ab",
+                        "on-error": "#ffffff",
+                        "error-container": "#ffdad6",
+                        "on-error-container": "#93000a",
+                        "success": "#10b981",
+                        "warning": "#f59e0b",
+                        "info": "#60a5fa",
+                        "outline": "#777587",
+                        "outline-variant": "#464555",
+                        "inverse-surface": "#f2effc",
+                        "inverse-on-surface": "#302f39",
+                        "inverse-primary": "#1e00a9",
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                },
+            },
+        }
+    </script>
+
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+        .card-shadow { box-shadow: 0px 4px 20px rgba(0, 0, 0, 0.25); }
+        .glass-header { backdrop-filter: blur(12px); background: rgba(27, 27, 36, 0.85); }
+        
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #1b1b24; }
+        ::-webkit-scrollbar-thumb { background: #464555; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #777587; }
+
+        /* Sidebar */
+        .sidebar {
+            width: 260px;
+            background: #16161e;
+            border-right: 1px solid rgba(255, 255, 255, 0.06);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .sidebar-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 12px 16px;
+            margin: 4px 12px;
+            border-radius: 12px;
+            color: #777587;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+        .sidebar-item:hover {
+            background: rgba(195, 192, 255, 0.08);
+            color: #c3c0ff;
+        }
+        .sidebar-item.active {
+            background: rgba(195, 192, 255, 0.12);
+            color: #c3c0ff;
+        }
+        
+        /* Main content */
+        .main-content { margin-left: 260px; transition: margin-left 0.3s ease; }
+        
+        @media (max-width: 1024px) {
+            .sidebar { position: fixed; left: 0; top: 64px; bottom: 0; z-index: 40; transform: translateX(-100%); }
+            .sidebar.open { transform: translateX(0); }
+            .main-content { margin-left: 0 !important; }
+        }
+        
+        {% block extra_css %}{% endblock %}
+    </style>
+</head>
+<body class="bg-background text-on-surface min-h-screen">
+
+    <!-- Navbar -->
+    <nav class="fixed top-0 left-0 right-0 z-50 glass-header border-b border-outline-variant/30 h-16 flex items-center justify-between px-6">
+        <div class="flex items-center gap-4">
+            <button id="sidebarToggle" class="lg:hidden p-2 rounded-lg hover:bg-surface-container-high transition-all text-on-surface">
+                <span class="material-symbols-outlined">menu</span>
+            </button>
+            <a href="{% url 'student_portal_dashboard' %}" class="flex items-center gap-3 text-xl font-bold text-on-surface hover:text-primary transition-all">
+                <span class="material-symbols-outlined text-2xl text-primary">school</span>
+                <span>Student Portal</span>
+            </a>
+        </div>
+
+        <div class="flex items-center gap-4">
+            <span class="hidden sm:flex items-center gap-2 px-4 py-2 bg-surface-container rounded-full text-sm font-medium text-on-surface">
+                <span class="material-symbols-outlined text-sm">person</span>
+                {{ student.name }}
+            </span>
+            <form method="post" action="{% url 'student_portal_logout' %}" class="inline m-0">
+                {% csrf_token %}
+                <button type="submit" class="flex items-center gap-2 px-4 py-2 bg-error/80 hover:bg-error text-on-error rounded-xl text-sm font-medium transition-all active:scale-95">
+                    <span class="material-symbols-outlined text-sm">logout</span>
+                    <span class="hidden sm:inline">Logout</span>
+                </button>
+            </form>
+        </div>
+    </nav>
+
+    <!-- Mobile overlay -->
+    <div id="sidebarOverlay" class="fixed inset-0 bg-black/50 z-35 hidden lg:hidden" onclick="toggleSidebar()"></div>
+
+    <!-- Sidebar -->
+    <aside id="sidebar" class="sidebar fixed left-0 top-16 bottom-0 overflow-y-auto pt-4 pb-6 z-40">
+        <div class="mb-6">
+            <div class="px-5 mb-2 text-xs font-semibold text-on-surface/40 uppercase tracking-wider">Menu</div>
+            
+            <a href="{% url 'student_portal_dashboard' %}" class="sidebar-item {% if request.resolver_match.url_name == 'student_portal_dashboard' %}active{% endif %}">
+                <span class="material-symbols-outlined">dashboard</span>
+                <span>Dashboard</span>
+            </a>
+            
+            <a href="{% url 'student_portal_grade_card' %}" class="sidebar-item {% if request.resolver_match.url_name == 'student_portal_grade_card' %}active{% endif %}">
+                <span class="material-symbols-outlined">card_membership</span>
+                <span>Grade Card</span>
+            </a>
+            
+            <a href="{% url 'student_portal_results' %}" class="sidebar-item {% if request.resolver_match.url_name == 'student_portal_results' %}active{% endif %}">
+                <span class="material-symbols-outlined">assignment</span>
+                <span>Results</span>
+            </a>
+            
+            <a href="{% url 'student_portal_attendance' %}" class="sidebar-item {% if request.resolver_match.url_name == 'student_portal_attendance' %}active{% endif %}">
+                <span class="material-symbols-outlined">event_available</span>
+                <span>Attendance</span>
+            </a>
+            
+            <a href="{% url 'student_portal_profile' %}" class="sidebar-item {% if request.resolver_match.url_name == 'student_portal_profile' %}active{% endif %}">
+                <span class="material-symbols-outlined">person</span>
+                <span>Profile</span>
+            </a>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Messages -->
+        {% if messages %}
+        <div class="pt-24 px-6 pb-0 max-w-[1440px] mx-auto w-full space-y-4">
+            {% for message in messages %}
+            <div class="card-shadow rounded-xl p-4 flex items-center gap-3 text-sm font-bold
+                {% if message.tags == 'success' %}bg-success/10 text-success border border-success/30{% endif %}
+                {% if message.tags == 'error' %}bg-error/10 text-error border border-error/30{% endif %}
+                {% if message.tags == 'warning' %}bg-warning/10 text-warning border border-warning/30{% endif %}
+                {% if message.tags == 'info' %}bg-primary/10 text-primary border border-primary/30{% endif %}">
+                <span class="material-symbols-outlined">
+                    {% if message.tags == 'success' %}check_circle{% endif %}
+                    {% if message.tags == 'error' %}error{% endif %}
+                    {% if message.tags == 'warning' %}warning{% endif %}
+                    {% if message.tags == 'info' %}info{% endif %}
+                </span>
+                {{ message }}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Content -->
+        <div class="pt-6 px-6 pb-12 max-w-[1440px] mx-auto w-full space-y-6">
+            {% block content %}{% endblock %}
+        </div>
+    </div>
+
+    <script>
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+            sidebar.classList.toggle('open');
+            overlay.classList.toggle('hidden');
+        }
+        document.getElementById('sidebarToggle').addEventListener('click', toggleSidebar);
+    </script>
+
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

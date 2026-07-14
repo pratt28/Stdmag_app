@@ -38,7 +38,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'StudentManage_app',
     'Student_Results',
-    
+    'Student_Portal',
 ]
 
 MIDDLEWARE = [

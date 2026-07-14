@@ -107,28 +107,7 @@ def teacher_login_required(view_func):
     return wrapper
 
 
-#for checking if student is logged in or not
-def student_login_required(view_func):
-    @wraps(view_func)
-    def wrapper(request, *args, **kwargs):
-        student_id = request.session.get('student_id')
-        
-        if not student_id:
-            messages.error(request, "Please login as student to access this page.")
-            return redirect('student_login')
-        
-        try:
-            student = Student.objects.get(id=student_id, is_student_active=True)
-            request.student = student
-        except Student.DoesNotExist:
-            if 'student_id' in request.session:
-                del request.session['student_id']
-            messages.error(request, "Session expired. Please login again.")
-            return redirect('student_login')
-        
-        return view_func(request, *args, **kwargs)
-    
-    return wrapper
+
 
 #===========================================================
 
@@ -183,50 +162,50 @@ def teacher_logout(request):
 
 
 # ==========STUDENT AUTHENTICATION (Independent student login)===================
-def student_login(request):
-    if request.session.get('student_id'):
-        return redirect('student_dashboard')
+# def student_login(request):
+#     if request.session.get('student_id'):
+#         return redirect('student_dashboard')
     
-    if request.method == 'POST':
-        roll_no = request.POST.get('roll_no', '').strip()
-        password = request.POST.get('password', '')
+#     if request.method == 'POST':
+#         roll_no = request.POST.get('roll_no', '').strip()
+#         password = request.POST.get('password', '')
         
-        if not roll_no or not password:
-            messages.error(request, 'Both Roll Number and Password are required.')
-            return render(request, 'StudentManage_app/student/student_login.html')
+#         if not roll_no or not password:
+#             messages.error(request, 'Both Roll Number and Password are required.')
+#             return render(request, 'StudentManage_app/student/student_login.html')
         
-        try:
-            student = Student.objects.get(roll_no=roll_no, is_student_active=True)
+#         try:
+#             student = Student.objects.get(roll_no=roll_no, is_student_active=True)
             
-            if student.check_password(password):
-                request.session['student_id'] = student.id
-                request.session.modified = True
-                request.session.set_expiry(3600)
-                student.last_login = timezone.now()
-                student.save(update_fields=['last_login'])
+#             if student.check_password(password):
+#                 request.session['student_id'] = student.id
+#                 request.session.modified = True
+#                 request.session.set_expiry(3600)
+#                 student.last_login = timezone.now()
+#                 student.save(update_fields=['last_login'])
                 
-                messages.success(request, f'Welcome, {student.name}!')
-                return redirect('student_dashboard')
-            else:
-                time.sleep(0.5)
-                messages.error(request, 'Invalid password. Please try again.')
+#                 messages.success(request, f'Welcome, {student.name}!')
+#                 return redirect('student_dashboard')
+#             else:
+#                 time.sleep(0.5)
+#                 messages.error(request, 'Invalid password. Please try again.')
                 
-        except Student.DoesNotExist:
-            time.sleep(0.5)
-            messages.error(request, 'Roll number not found.')
+#         except Student.DoesNotExist:
+#             time.sleep(0.5)
+#             messages.error(request, 'Roll number not found.')
     
-    return render(request, 'StudentManage_app/student/student_login.html')
+#     return render(request, 'StudentManage_app/student/student_login.html')
 
 
-def student_logout(request):
-    for key in ['student_id']:
-        request.session.pop(key, None)
+# def student_logout(request):
+#     for key in ['student_id']:
+#         request.session.pop(key, None)
     
-    django_logout(request)
-    request.session.flush()
+#     django_logout(request)
+#     request.session.flush()
     
-    messages.success(request, "You have been logged out successfully.")
-    return redirect('student_login')
+#     messages.success(request, "You have been logged out successfully.")
+#     return redirect('student_login')
 
 # =========================================================================================
 
@@ -356,71 +335,74 @@ def delete_student(request, id):
 
 # =====STUDENT PORTAL (for student only)=======================
 
-@student_login_required
-def student_dashboard(request):
-    student = get_student(request)
+# @student_login_required
+# def student_dashboard(request):
+#     return redirect('student_portal_dashboard')
+    # student = get_student(request)
     
-    results = StudentResult.objects.filter(student=student).select_related('subject', 'exam_type')
+    # results = StudentResult.objects.filter(student=student).select_related('subject', 'exam_type')
     
-    # Calculate stats
-    total_exams = results.count()
-    if total_exams > 0:
-        total_marks = sum(float(r.marks_obtained or 0) for r in results)
-        # total_max = sum(float(r.max_marks or 100) for r in results)
-        total_max = sum(float(r.raw_max_marks or 100) for r in results)
-        avg_percentage = round((total_marks / total_max) * 100, 1) if total_max > 0 else 0
-    else:
-        total_marks = 0
-        avg_percentage = 0
+    # # Calculate stats
+    # total_exams = results.count()
+    # if total_exams > 0:
+    #     total_marks = sum(float(r.marks_obtained or 0) for r in results)
+    #     # total_max = sum(float(r.max_marks or 100) for r in results)
+    #     total_max = sum(float(r.raw_max_marks or 100) for r in results)
+    #     avg_percentage = round((total_marks / total_max) * 100, 1) if total_max > 0 else 0
+    # else:
+    #     total_marks = 0
+    #     avg_percentage = 0
     
-    context = {
-        'student': student,
-        'results': results,
-        'total_exams': total_exams,
-        'avg_percentage': avg_percentage,
-    }
-    return render(request, 'StudentManage_app/student/student_dashboard.html', context)
+    # context = {
+    #     'student': student,
+    #     'results': results,
+    #     'total_exams': total_exams,
+    #     'avg_percentage': avg_percentage,
+    # }
+    # return render(request, 'StudentManage_app/student/student_dashboard.html', context)
 
 
-@student_login_required
-def student_results(request):
-    student = get_student(request)
+# @student_login_required
+# def student_results(request):
+#     return redirect('student_portal_results')
     
-    results = StudentResult.objects.filter(
-        student=student
-    ).select_related('subject', 'subject__department', 'exam_type').order_by('subject__subject_name', '-exam_date')
+    # student = get_student(request)
     
-    total_exams = results.count()
-    if total_exams > 0:
-        total_marks = sum(float(r.marks_obtained or 0) for r in results)
-        total_max = sum(float(r.max_marks or 100) for r in results)
-        overall_percentage = round((total_marks / total_max) * 100, 1) if total_max > 0 else 0
-    else:
-        total_marks = 0
-        overall_percentage = 0
+    # results = StudentResult.objects.filter(
+    #     student=student
+    # ).select_related('subject', 'subject__department', 'exam_type').order_by('subject__subject_name', '-exam_date')
     
-    # Grade distribution
-    grade_counts = {}
-    for r in results:
-        grade = r.grade or 'N/A'
-        grade_counts[grade] = grade_counts.get(grade, 0) + 1
+    # total_exams = results.count()
+    # if total_exams > 0:
+    #     total_marks = sum(float(r.marks_obtained or 0) for r in results)
+    #     total_max = sum(float(r.max_marks or 100) for r in results)
+    #     overall_percentage = round((total_marks / total_max) * 100, 1) if total_max > 0 else 0
+    # else:
+    #     total_marks = 0
+    #     overall_percentage = 0
     
-    # Subject-wise grouping
-    subject_results = {}
-    for r in results:
-        subj_name = r.subject.subject_name
-        if subj_name not in subject_results:
-            subject_results[subj_name] = []
-        subject_results[subj_name].append(r)
+    # # Grade distribution
+    # grade_counts = {}
+    # for r in results:
+    #     grade = r.grade or 'N/A'
+    #     grade_counts[grade] = grade_counts.get(grade, 0) + 1
     
-    context = {
-        'student': student,
-        'results': results,
-        'overall_percentage': overall_percentage,
-        'grade_counts': grade_counts,
-        'subject_results': subject_results,
-    }
-    return render(request, 'StudentManage_app/student/student_results.html', context)
+    # # Subject-wise grouping
+    # subject_results = {}
+    # for r in results:
+    #     subj_name = r.subject.subject_name
+    #     if subj_name not in subject_results:
+    #         subject_results[subj_name] = []
+    #     subject_results[subj_name].append(r)
+    
+    # context = {
+    #     'student': student,
+    #     'results': results,
+    #     'overall_percentage': overall_percentage,
+    #     'grade_counts': grade_counts,
+    #     'subject_results': subject_results,
+    # }
+    # return render(request, 'StudentManage_app/student/student_results.html', context)
 
 # ====================================================================================================================
 

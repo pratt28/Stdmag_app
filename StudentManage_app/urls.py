@@ -17,8 +17,8 @@ urlpatterns = [
     path('teacher/logout/', views.teacher_logout, name='teacher_logout'),
     
     #========== Student AUTH(Independent) ==========
-    path('student/login/', views.student_login, name='student_login'),
-    path('student/logout/', views.student_logout, name='student_logout'),
+    # path('student/login/', views.student_login, name='student_login'),
+    # path('student/logout/', views.student_logout, name='student_logout'),
  
     #========== Attendance Management ==========
     path('attendance/', views.attendance_dashboard, name='attendance_dashboard'),
@@ -53,8 +53,8 @@ urlpatterns = [
    
     
     # NEW: Student Portal
-    path('student/dashboard/', views.student_dashboard, name='student_dashboard'),
-    path('student/results/', views.student_results, name='student_results'),
+    # path('student/dashboard/', views.student_dashboard, name='student_dashboard'),
+    # path('student/results/', views.student_results, name='student_results'),
 
     
     #department CRUD views

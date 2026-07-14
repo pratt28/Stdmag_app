@@ -25,6 +25,7 @@ urlpatterns = [
     path('admin/',admin.site.urls),
     path('',include('StudentManage_app.urls')),
     path('results/', include('Student_Results.urls')),
+    path('portal/', include('Student_Portal.urls')),
     # path('accounts/', include('django.contrib.auth.urls')),  # Login/logout
     
 ]
