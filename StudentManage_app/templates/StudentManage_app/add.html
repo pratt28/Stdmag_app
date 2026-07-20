@@ -36,6 +36,7 @@
 
         <!-- Styled form.as_p output -->
         <div class="form-styled space-y-md">
+            {% csrf_token %}
             {{ form.as_p }}
         </div>
 
