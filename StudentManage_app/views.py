@@ -31,6 +31,8 @@ from django.db.models.functions import TruncMonth #(for monthly summary in dashb
 from collections import defaultdict
 from django.db.models import Count, Q, Sum, Case, When, FloatField, F, Avg, Max, Min ,StdDev
 #(Q is used for complex quires)
+from django.db.models.functions import Round
+
 from decimal import Decimal
 import json
 from functools import wraps
@@ -160,53 +162,6 @@ def teacher_logout(request):
     messages.success(request, "You have been logged out successfully.")
     return redirect('teacher_login')
 
-
-# ==========STUDENT AUTHENTICATION (Independent student login)===================
-# def student_login(request):
-#     if request.session.get('student_id'):
-#         return redirect('student_dashboard')
-    
-#     if request.method == 'POST':
-#         roll_no = request.POST.get('roll_no', '').strip()
-#         password = request.POST.get('password', '')
-        
-#         if not roll_no or not password:
-#             messages.error(request, 'Both Roll Number and Password are required.')
-#             return render(request, 'StudentManage_app/student/student_login.html')
-        
-#         try:
-#             student = Student.objects.get(roll_no=roll_no, is_student_active=True)
-            
-#             if student.check_password(password):
-#                 request.session['student_id'] = student.id
-#                 request.session.modified = True
-#                 request.session.set_expiry(3600)
-#                 student.last_login = timezone.now()
-#                 student.save(update_fields=['last_login'])
-                
-#                 messages.success(request, f'Welcome, {student.name}!')
-#                 return redirect('student_dashboard')
-#             else:
-#                 time.sleep(0.5)
-#                 messages.error(request, 'Invalid password. Please try again.')
-                
-#         except Student.DoesNotExist:
-#             time.sleep(0.5)
-#             messages.error(request, 'Roll number not found.')
-    
-#     return render(request, 'StudentManage_app/student/student_login.html')
-
-
-# def student_logout(request):
-#     for key in ['student_id']:
-#         request.session.pop(key, None)
-    
-#     django_logout(request)
-#     request.session.flush()
-    
-#     messages.success(request, "You have been logged out successfully.")
-#     return redirect('student_login')
-
 # =========================================================================================
 
 
@@ -316,12 +271,6 @@ def edit_student(request, id):
     context = {'form': form, 'student': student}
     return render(request, 'StudentManage_app/edit.html', context)
  
-# @login_required
-# def delete_student(request, id):
-#     student = get_object_or_404(Student, id=id)
-#     student.delete()
-#     return redirect('student_list')
-
 
 @login_required
 def delete_student(request, id):
@@ -331,78 +280,6 @@ def delete_student(request, id):
         return redirect('student_list')
     context={'student': student}
     return render(request, 'StudentManage_app/student_confirm_delete.html', context)
-
-
-# =====STUDENT PORTAL (for student only)=======================
-
-# @student_login_required
-# def student_dashboard(request):
-#     return redirect('student_portal_dashboard')
-    # student = get_student(request)
-    
-    # results = StudentResult.objects.filter(student=student).select_related('subject', 'exam_type')
-    
-    # # Calculate stats
-    # total_exams = results.count()
-    # if total_exams > 0:
-    #     total_marks = sum(float(r.marks_obtained or 0) for r in results)
-    #     # total_max = sum(float(r.max_marks or 100) for r in results)
-    #     total_max = sum(float(r.raw_max_marks or 100) for r in results)
-    #     avg_percentage = round((total_marks / total_max) * 100, 1) if total_max > 0 else 0
-    # else:
-    #     total_marks = 0
-    #     avg_percentage = 0
-    
-    # context = {
-    #     'student': student,
-    #     'results': results,
-    #     'total_exams': total_exams,
-    #     'avg_percentage': avg_percentage,
-    # }
-    # return render(request, 'StudentManage_app/student/student_dashboard.html', context)
-
-
-# @student_login_required
-# def student_results(request):
-#     return redirect('student_portal_results')
-    
-    # student = get_student(request)
-    
-    # results = StudentResult.objects.filter(
-    #     student=student
-    # ).select_related('subject', 'subject__department', 'exam_type').order_by('subject__subject_name', '-exam_date')
-    
-    # total_exams = results.count()
-    # if total_exams > 0:
-    #     total_marks = sum(float(r.marks_obtained or 0) for r in results)
-    #     total_max = sum(float(r.max_marks or 100) for r in results)
-    #     overall_percentage = round((total_marks / total_max) * 100, 1) if total_max > 0 else 0
-    # else:
-    #     total_marks = 0
-    #     overall_percentage = 0
-    
-    # # Grade distribution
-    # grade_counts = {}
-    # for r in results:
-    #     grade = r.grade or 'N/A'
-    #     grade_counts[grade] = grade_counts.get(grade, 0) + 1
-    
-    # # Subject-wise grouping
-    # subject_results = {}
-    # for r in results:
-    #     subj_name = r.subject.subject_name
-    #     if subj_name not in subject_results:
-    #         subject_results[subj_name] = []
-    #     subject_results[subj_name].append(r)
-    
-    # context = {
-    #     'student': student,
-    #     'results': results,
-    #     'overall_percentage': overall_percentage,
-    #     'grade_counts': grade_counts,
-    #     'subject_results': subject_results,
-    # }
-    # return render(request, 'StudentManage_app/student/student_results.html', context)
 
 # ====================================================================================================================
 
@@ -777,11 +654,11 @@ def session_list(request):
     sessions = AttendanceSession.objects.filter(
         teacher=teacher
     ).select_related('subject').annotate(
-        attendance_rate=Case(
+        attendance_rate=Round(Case(
             When(total_students__gt=0, then=F('present_count') * 100.0 / F('total_students')),
             default=0,
             output_field=FloatField()
-        )
+        ))
     ).order_by('-date', '-start_time')
     
     # Filters
@@ -860,15 +737,6 @@ def session_detail(request, session_id):
     return render(request, 'StudentManage_app/attendance/session_detail.html', context)
 
 # ============ ATTENDANCE TAKING ============
-@teacher_login_required
-def attendance_sessions(request):
-    """List all attendance sessions for the logged-in teacher"""
-    teacher = request.teacher
-    sessions = AttendanceSession.objects.filter(teacher=teacher).order_by('-date', '-start_time')
-    return render(request, 'StudentManage_app/attendance/sessions.html', {
-        'teacher': teacher,
-        'sessions': sessions,
-    })
 
 @teacher_login_required
 def take_attendance(request, session_id):
