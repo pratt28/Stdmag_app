@@ -5,6 +5,28 @@
 
 {% block content %}
 
+<!-- Toast Messages Container -->
+<div id="toast-container" class="fixed top-6 right-6 z-50 flex flex-col gap-3 pointer-events-none">
+    {% for message in messages %}
+    <div class="toast-message pointer-events-auto flex items-center gap-sm px-5 py-4 rounded-xl shadow-lg transform translate-x-full opacity-0 transition-all duration-500 ease-out max-w-md
+        {% if message.tags == 'success' %}bg-success/90 text-on-success border border-success/30
+        {% elif message.tags == 'error' %}bg-error/90 text-on-error border border-error/30
+        {% elif message.tags == 'warning' %}bg-warning/90 text-on-warning border border-warning/30
+        {% else %}bg-primary/90 text-on-primary border border-primary/30{% endif %}">
+        <span class="material-symbols-outlined text-xl flex-shrink-0">
+            {% if message.tags == 'success' %}check_circle
+            {% elif message.tags == 'error' %}error
+            {% elif message.tags == 'warning' %}warning
+            {% else %}info{% endif %}
+        </span>
+        <span class="text-body-md font-medium">{{ message }}</span>
+        <button onclick="this.parentElement.remove()" class="ml-auto p-1 hover:bg-white/20 rounded-lg transition-colors">
+            <span class="material-symbols-outlined text-lg">close</span>
+        </button>
+    </div>
+    {% endfor %}
+</div>
+
 <!-- Page Header -->
 <section class="card-shadow bg-surface-container rounded-xl p-md flex flex-col md:flex-row justify-between items-start md:items-center gap-md border border-outline-variant/30">
     <div>
@@ -19,7 +41,7 @@
 </section>
 
 <!-- Teachers Table -->
-<section class="card-shadow bg-surface-container rounded-xl border border-outline-variant/30 overflow-hidden">
+<section class="card-shadow bg-surface-container rounded-xl border border-outline-variant/30 overflow-hidden mt-6">
     <div class="overflow-x-auto">
         <table class="w-full">
             <thead>
@@ -91,4 +113,26 @@
     </div>
 </section>
 
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Animate toast messages on page load
+    document.addEventListener('DOMContentLoaded', function() {
+        const toasts = document.querySelectorAll('.toast-message');
+        
+        toasts.forEach((toast, index) => {
+            // Staggered entrance animation
+            setTimeout(() => {
+                toast.classList.remove('translate-x-full', 'opacity-0');
+            }, index * 500);
+            
+            // Auto-dismiss after 4 seconds
+            setTimeout(() => {
+                toast.classList.add('translate-x-full', 'opacity-0');
+                setTimeout(() => toast.remove(), 500);
+            }, 4000 + (index * 500));
+        });
+    });
+</script>
 {% endblock %}

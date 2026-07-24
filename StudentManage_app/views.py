@@ -10,6 +10,7 @@ from .forms import (
     AttendanceFilterForm, 
     LowAttendanceFilterForm, 
     QRCheckinForm,
+    TeacherForm,
 
 )
 
@@ -447,73 +448,26 @@ def teacher_list(request):
 
 @login_required
 def add_teacher(request):
-    departments = Department.objects.all()
-    if request.method == "POST":
-        teacher_id = request.POST.get('teacher_id', '').strip()
-        name = request.POST.get('name', '').strip()
-        email = request.POST.get('email', '').strip()
-        phone = request.POST.get('phone', '').strip()
-        department_id = request.POST.get('department')
-        qualification = request.POST.get('qualification', '').strip()
-        experience = request.POST.get('experience', 0)
-        joining_date = request.POST.get('joining_date') or None
-        password = request.POST.get('password', '')
-        is_admin = request.POST.get('is_teacher_admin') == 'on'
-        
-        errors = []
-        if not teacher_id:
-            errors.append("Teacher ID is required.")
-        if not name:
-            errors.append("Name is required.")
-        if not email:
-            errors.append("Email is required.")
-        if not phone:
-            errors.append("Phone is required.")
-        if not department_id:
-            errors.append("Department is required.")
-        if not password:
-            errors.append("Password is required.")
-        elif len(password) < 6:
-            errors.append("Password must be at least 6 characters.")
-        
-        if Teacher.objects.filter(teacher_id=teacher_id).exists():
-            errors.append("Teacher ID already exists.")
-        if Teacher.objects.filter(email=email).exists():
-            errors.append("Email already exists.")
-        
-        if errors:
-            for error in errors:
-                messages.error(request, error)
-            return render(request, 'StudentManage_app/tech/add_teacher.html', {
-                'departments': departments
-            })
-        
-        try:
-            department = Department.objects.get(id=department_id)
-            new_teacher = Teacher.objects.create(
-                teacher_id=teacher_id,
-                name=name,
-                email=email,
-                phone=phone,
-                department=department,
-                qualification=qualification,
-                experience=int(experience) if experience else 0,
-                joining_date=joining_date,
-                status=True,
-                is_teacher_admin=is_admin
+    """Create new teacher using Django form validation."""
+    if request.method == 'POST':
+        form = TeacherForm(request.POST)
+        if form.is_valid():
+            teacher = form.save()
+            messages.success(
+                request, 
+                f"Teacher '{teacher.name}' created successfully! Login ID: {teacher.teacher_id}"
             )
-            new_teacher.set_password(password)
-            new_teacher.save()
-            
-            messages.success(request, f"Teacher '{name}' created! Login ID: {teacher_id}")
             return redirect('teacher_list')
-        except Exception as e:
-            messages.error(request, f"Error: {str(e)}")
+        else:
+            # Form errors are automatically available in template
+            messages.error(request, "Please correct the errors below.")
+    else:
+        form = TeacherForm()
     
     return render(request, 'StudentManage_app/tech/add_teacher.html', {
-        'departments': departments
+        'form': form,
+        'is_edit': False,
     })
-
 
  
 @login_required
@@ -525,17 +479,30 @@ def teacher_detail(request, id):
     }
     return render(request, 'StudentManage_app/tech/teacher_detail.html', context)
 
+
 @login_required
 def edit_teacher(request, id):
+    """Edit existing teacher using Django form."""
     teacher = get_object_or_404(Teacher, id=id)
-    if request.method == "POST":
-        teacher.name = request.POST.get('name', teacher.name)
-        teacher.email = request.POST.get('email', teacher.email)
-        teacher.phone = request.POST.get('phone', teacher.phone)
-        teacher.save()
-        return redirect('teacher_list')
-    return render(request, 'StudentManage_app/tech/edit_teacher.html', {'teacher': teacher})
-
+    
+    if request.method == 'POST':
+        form = TeacherForm(request.POST, instance=teacher)
+        if form.is_valid():
+            teacher = form.save()
+            messages.success(request, f"Teacher '{teacher.name}' updated successfully!")
+            return redirect('teacher_list')
+        else:
+            messages.error(request, "Please correct the errors below.")
+    else:
+        form = TeacherForm(instance=teacher)
+    
+    return render(request, 'StudentManage_app/tech/add_teacher.html', {
+        'form': form,
+        'teacher': teacher,
+        'is_edit': True,
+    })
+    
+    
 @login_required
 def delete_teacher(request, id):
     teacher = get_object_or_404(Teacher, id=id)
@@ -1282,8 +1249,6 @@ def low_attendance_report(request):
 # ============================================================
 # FEES
 # ============================================================
-
-
 
 def fee_list(request):
     fees = Fee.objects.all()

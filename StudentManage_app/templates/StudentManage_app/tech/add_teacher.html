@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 
-{% block title %}Add Teacher - Student Management{% endblock %}
-{% block page_title %}Add New Teacher{% endblock %}
+{% block title %}{% if is_edit %}Edit{% else %}Add{% endif %} Teacher - Student Management{% endblock %}
+{% block page_title %}{% if is_edit %}Edit{% else %}Add New{% endif %} Teacher{% endblock %}
 
 {% block content %}
 
@@ -12,9 +12,15 @@
             <span class="material-symbols-outlined">arrow_back</span>
         </a>
         <div>
-            <span class="inline-block px-3 py-1 bg-primary/10 text-primary text-label-md font-label-md rounded-full mb-xs">New Record</span>
-            <h1 class="text-headline-lg font-headline-lg text-on-surface">Add New Teacher</h1>
-            <p class="text-body-md text-on-surface/60 mt-xs">Create a new teacher account with login credentials</p>
+            <span class="inline-block px-3 py-1 bg-primary/10 text-primary text-label-md font-label-md rounded-full mb-xs">
+                {% if is_edit %}Edit Record{% else %}New Record{% endif %}
+            </span>
+            <h1 class="text-headline-lg font-headline-lg text-on-surface">
+                {% if is_edit %}Edit Teacher{% else %}Add New Teacher{% endif %}
+            </h1>
+            <p class="text-body-md text-on-surface/60 mt-xs">
+                {% if is_edit %}Update teacher information{% else %}Create a new teacher account with login credentials{% endif %}
+            </p>
         </div>
     </div>
 </section>
@@ -24,6 +30,16 @@
     <form method="post" id="teacherForm" class="space-y-gutter">
         {% csrf_token %}
 
+        <!-- Non-field errors -->
+        {% if form.non_field_errors %}
+        <div class="p-md bg-error/10 border border-error/30 rounded-xl flex items-start gap-sm">
+            <span class="material-symbols-outlined text-error mt-0.5">error</span>
+            <div class="text-body-md text-error">
+                {{ form.non_field_errors }}
+            </div>
+        </div>
+        {% endif %}
+
         <!-- Basic Information -->
         <div class="space-y-md">
             <h3 class="text-label-md font-label-md text-primary uppercase tracking-widest border-b border-primary-container/30 pb-xs flex items-center gap-xs">
@@ -32,52 +48,72 @@
             </h3>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-md">
+                <!-- Teacher ID -->
                 <div class="field-group">
-                    <label for="id_teacher_id" class="block text-label-md font-label-md text-on-surface/70 uppercase tracking-wider mb-xs">
-                        Teacher ID <span class="text-error">*</span>
+                    <label for="{{ form.teacher_id.id_for_label }}" class="block text-label-md font-label-md text-on-surface/70 uppercase tracking-wider mb-xs">
+                        {{ form.teacher_id.label }} <span class="text-error">*</span>
                     </label>
                     <div class="relative">
                         <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline">badge</span>
-                        <input type="text" name="teacher_id" id="id_teacher_id" 
-                            class="w-full pl-10 pr-4 py-3 bg-surface-container-low border border-outline-variant/30 rounded-xl text-body-md text-on-surface placeholder-on-surface/40 focus:ring-2 focus:ring-primary-container focus:border-transparent transition-all"
-                            placeholder="e.g., PRF1001" required autofocus/>
+                        {{ form.teacher_id }}
                     </div>
+                    {% if form.teacher_id.errors %}
+                    <div class="text-error text-sm mt-1 flex items-center gap-xs">
+                        <span class="material-symbols-outlined text-sm">error</span>
+                        {{ form.teacher_id.errors|first }}
+                    </div>
+                    {% endif %}
                 </div>
 
+                <!-- Name -->
                 <div class="field-group">
-                    <label for="id_name" class="block text-label-md font-label-md text-on-surface/70 uppercase tracking-wider mb-xs">
-                        Full Name <span class="text-error">*</span>
+                    <label for="{{ form.name.id_for_label }}" class="block text-label-md font-label-md text-on-surface/70 uppercase tracking-wider mb-xs">
+                        {{ form.name.label }} <span class="text-error">*</span>
                     </label>
                     <div class="relative">
                         <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline">person</span>
-                        <input type="text" name="name" id="id_name" 
-                            class="w-full pl-10 pr-4 py-3 bg-surface-container-low border border-outline-variant/30 rounded-xl text-body-md text-on-surface placeholder-on-surface/40 focus:ring-2 focus:ring-primary-container focus:border-transparent transition-all"
-                            placeholder="Enter full name" required/>
+                        {{ form.name }}
                     </div>
+                    {% if form.name.errors %}
+                    <div class="text-error text-sm mt-1 flex items-center gap-xs">
+                        <span class="material-symbols-outlined text-sm">error</span>
+                        {{ form.name.errors|first }}
+                    </div>
+                    {% endif %}
                 </div>
 
+                <!-- Email -->
                 <div class="field-group">
-                    <label for="id_email" class="block text-label-md font-label-md text-on-surface/70 uppercase tracking-wider mb-xs">
-                        Email <span class="text-error">*</span>
+                    <label for="{{ form.email.id_for_label }}" class="block text-label-md font-label-md text-on-surface/70 uppercase tracking-wider mb-xs">
+                        {{ form.email.label }} <span class="text-error">*</span>
                     </label>
                     <div class="relative">
                         <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline">email</span>
-                        <input type="email" name="email" id="id_email" 
-                            class="w-full pl-10 pr-4 py-3 bg-surface-container-low border border-outline-variant/30 rounded-xl text-body-md text-on-surface placeholder-on-surface/40 focus:ring-2 focus:ring-primary-container focus:border-transparent transition-all"
-                            placeholder="teacher@school.com" required/>
+                        {{ form.email }}
                     </div>
+                    {% if form.email.errors %}
+                    <div class="text-error text-sm mt-1 flex items-center gap-xs">
+                        <span class="material-symbols-outlined text-sm">error</span>
+                        {{ form.email.errors|first }}
+                    </div>
+                    {% endif %}
                 </div>
 
+                <!-- Phone -->
                 <div class="field-group">
-                    <label for="id_phone" class="block text-label-md font-label-md text-on-surface/70 uppercase tracking-wider mb-xs">
-                        Phone <span class="text-error">*</span>
+                    <label for="{{ form.phone.id_for_label }}" class="block text-label-md font-label-md text-on-surface/70 uppercase tracking-wider mb-xs">
+                        {{ form.phone.label }} <span class="text-error">*</span>
                     </label>
                     <div class="relative">
                         <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline">phone</span>
-                        <input type="tel" name="phone" id="id_phone" 
-                            class="w-full pl-10 pr-4 py-3 bg-surface-container-low border border-outline-variant/30 rounded-xl text-body-md text-on-surface placeholder-on-surface/40 focus:ring-2 focus:ring-primary-container focus:border-transparent transition-all"
-                            placeholder="9876543210" required/>
+                        {{ form.phone }}
                     </div>
+                    {% if form.phone.errors %}
+                    <div class="text-error text-sm mt-1 flex items-center gap-xs">
+                        <span class="material-symbols-outlined text-sm">error</span>
+                        {{ form.phone.errors|first }}
+                    </div>
+                    {% endif %}
                 </div>
             </div>
         </div>
@@ -90,53 +126,68 @@
             </h3>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-md">
+                <!-- Department -->
                 <div class="field-group">
-                    <label for="id_department" class="block text-label-md font-label-md text-on-surface/70 uppercase tracking-wider mb-xs">
-                        Department <span class="text-error">*</span>
+                    <label for="{{ form.department.id_for_label }}" class="block text-label-md font-label-md text-on-surface/70 uppercase tracking-wider mb-xs">
+                        {{ form.department.label }} <span class="text-error">*</span>
                     </label>
                     <div class="relative">
-                        <select name="department" id="id_department" 
-                            class="w-full px-4 py-3 bg-surface-container-low border border-outline-variant/30 rounded-xl text-body-md text-on-surface focus:ring-2 focus:ring-primary-container focus:border-transparent transition-all appearance-none cursor-pointer"
-                            style="background-image: url('data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23777587' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E'); background-repeat: no-repeat; background-position: right 12px center; background-size: 18px; padding-right: 40px;"
-                            required>
-                            <option value="" class="bg-surface-container-low">— Select Department —</option>
-                            {% for d in departments %}
-                            <option value="{{ d.id }}" class="bg-surface-container-low">{{ d.name }}</option>
-                            {% endfor %}
-                        </select>
+                        {{ form.department }}
                     </div>
+                    {% if form.department.errors %}
+                    <div class="text-error text-sm mt-1 flex items-center gap-xs">
+                        <span class="material-symbols-outlined text-sm">error</span>
+                        {{ form.department.errors|first }}
+                    </div>
+                    {% endif %}
                 </div>
 
+                <!-- Qualification -->
                 <div class="field-group">
-                    <label for="id_qualification" class="block text-label-md font-label-md text-on-surface/70 uppercase tracking-wider mb-xs">
-                        Qualification
+                    <label for="{{ form.qualification.id_for_label }}" class="block text-label-md font-label-md text-on-surface/70 uppercase tracking-wider mb-xs">
+                        {{ form.qualification.label }}
                     </label>
                     <div class="relative">
                         <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline">workspace_premium</span>
-                        <input type="text" name="qualification" id="id_qualification" 
-                            class="w-full pl-10 pr-4 py-3 bg-surface-container-low border border-outline-variant/30 rounded-xl text-body-md text-on-surface placeholder-on-surface/40 focus:ring-2 focus:ring-primary-container focus:border-transparent transition-all"
-                            placeholder="e.g., PhD, M.Tech"/>
+                        {{ form.qualification }}
                     </div>
+                    {% if form.qualification.errors %}
+                    <div class="text-error text-sm mt-1 flex items-center gap-xs">
+                        <span class="material-symbols-outlined text-sm">error</span>
+                        {{ form.qualification.errors|first }}
+                    </div>
+                    {% endif %}
                 </div>
 
+                <!-- Experience -->
                 <div class="field-group">
-                    <label for="id_experience" class="block text-label-md font-label-md text-on-surface/70 uppercase tracking-wider mb-xs">
-                        Experience (Years)
+                    <label for="{{ form.experience.id_for_label }}" class="block text-label-md font-label-md text-on-surface/70 uppercase tracking-wider mb-xs">
+                        {{ form.experience.label }}
                     </label>
                     <div class="relative">
                         <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline">trending_up</span>
-                        <input type="number" name="experience" id="id_experience" 
-                            class="w-full pl-10 pr-4 py-3 bg-surface-container-low border border-outline-variant/30 rounded-xl text-body-md text-on-surface placeholder-on-surface/40 focus:ring-2 focus:ring-primary-container focus:border-transparent transition-all"
-                            placeholder="0" min="0" max="50"/>
+                        {{ form.experience }}
                     </div>
+                    {% if form.experience.errors %}
+                    <div class="text-error text-sm mt-1 flex items-center gap-xs">
+                        <span class="material-symbols-outlined text-sm">error</span>
+                        {{ form.experience.errors|first }}
+                    </div>
+                    {% endif %}
                 </div>
 
+                <!-- Joining Date -->
                 <div class="field-group">
-                    <label for="id_joining_date" class="block text-label-md font-label-md text-on-surface/70 uppercase tracking-wider mb-xs">
-                        Joining Date
+                    <label for="{{ form.joining_date.id_for_label }}" class="block text-label-md font-label-md text-on-surface/70 uppercase tracking-wider mb-xs">
+                        {{ form.joining_date.label }}
                     </label>
-                    <input type="date" name="joining_date" id="id_joining_date" 
-                        class="w-full px-4 py-3 bg-surface-container-low border border-outline-variant/30 rounded-xl text-body-md text-on-surface focus:ring-2 focus:ring-primary-container focus:border-transparent transition-all"/>
+                    {{ form.joining_date }}
+                    {% if form.joining_date.errors %}
+                    <div class="text-error text-sm mt-1 flex items-center gap-xs">
+                        <span class="material-symbols-outlined text-sm">error</span>
+                        {{ form.joining_date.errors|first }}
+                    </div>
+                    {% endif %}
                 </div>
             </div>
         </div>
@@ -149,59 +200,57 @@
             </h3>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-md">
+                <!-- Password -->
                 <div class="field-group">
-                    <label for="id_password" class="block text-label-md font-label-md text-on-surface/70 uppercase tracking-wider mb-xs">
-                        Password <span class="text-error">*</span>
+                    <label for="{{ form.password.id_for_label }}" class="block text-label-md font-label-md text-on-surface/70 uppercase tracking-wider mb-xs">
+                        {{ form.password.label }} 
+                        {% if not is_edit %}<span class="text-error">*</span>{% endif %}
                     </label>
                     <div class="relative">
                         <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline">lock</span>
-                        <input type="password" name="password" id="id_password" 
-                            class="w-full pl-10 pr-4 py-3 bg-surface-container-low border border-outline-variant/30 rounded-xl text-body-md text-on-surface placeholder-on-surface/40 focus:ring-2 focus:ring-primary-container focus:border-transparent transition-all"
-                            placeholder="Min 6 characters" required/>
+                        {{ form.password }}
                     </div>
+                    {% if form.password.help_text %}
+                    <p class="text-xs text-on-surface/50 mt-1">{{ form.password.help_text }}</p>
+                    {% endif %}
+                    {% if form.password.errors %}
+                    <div class="text-error text-sm mt-1 flex items-center gap-xs">
+                        <span class="material-symbols-outlined text-sm">error</span>
+                        {{ form.password.errors|first }}
+                    </div>
+                    {% endif %}
                     <!-- Password Strength Bar -->
                     <div class="mt-2 h-1 rounded-full bg-surface-container-high overflow-hidden">
                         <div id="strengthBar" class="h-full w-0 rounded-full transition-all duration-300"></div>
                     </div>
-                    <p class="mt-1 text-[12px] text-outline">Use at least 6 characters with letters and numbers</p>
                 </div>
 
+                <!-- Confirm Password -->
                 <div class="field-group">
-                    <label for="id_confirm_password" class="block text-label-md font-label-md text-on-surface/70 uppercase tracking-wider mb-xs">
-                        Confirm Password <span class="text-error">*</span>
+                    <label for="{{ form.confirm_password.id_for_label }}" class="block text-label-md font-label-md text-on-surface/70 uppercase tracking-wider mb-xs">
+                        {{ form.confirm_password.label }}
+                        {% if not is_edit %}<span class="text-error">*</span>{% endif %}
                     </label>
                     <div class="relative">
                         <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline">lock_clock</span>
-                        <input type="password" name="confirm_password" id="id_confirm_password" 
-                            class="w-full pl-10 pr-4 py-3 bg-surface-container-low border border-outline-variant/30 rounded-xl text-body-md text-on-surface placeholder-on-surface/40 focus:ring-2 focus:ring-primary-container focus:border-transparent transition-all"
-                            placeholder="Repeat password" required/>
+                        {{ form.confirm_password }}
                     </div>
+                    {% if form.confirm_password.errors %}
+                    <div class="text-error text-sm mt-1 flex items-center gap-xs">
+                        <span class="material-symbols-outlined text-sm">error</span>
+                        {{ form.confirm_password.errors|first }}
+                    </div>
+                    {% endif %}
                 </div>
             </div>
         </div>
-{% comment %} 
-        <!-- Permissions -->
-        <div class="space-y-md pt-md border-t border-outline-variant/30">
-            <h3 class="text-label-md font-label-md text-primary uppercase tracking-widest border-b border-primary-container/30 pb-xs flex items-center gap-xs">
-                <span class="material-symbols-outlined text-sm">admin_panel_settings</span>
-                Permissions
-            </h3>
 
-            <label class="flex items-start gap-sm p-md bg-surface-container-low rounded-xl border border-outline-variant/30 cursor-pointer hover:border-primary/50 transition-all group">
-                <input type="checkbox" name="is_teacher_admin" id="id_is_admin" 
-                    class="w-5 h-5 mt-0.5 accent-primary cursor-pointer"/>
-                <div>
-                    <span class="text-body-md font-bold text-on-surface group-hover:text-primary transition-colors">Teacher Admin</span>
-                    <p class="text-[12px] text-outline mt-1">Can manage other teachers and view all attendance records</p>
-                </div>
-            </label>
-        </div> {% endcomment %}
-
+        
         <!-- Action Buttons -->
         <div class="flex flex-col sm:flex-row gap-sm pt-md border-t border-outline-variant/30">
             <button type="submit" class="flex items-center justify-center gap-xs px-8 py-3 bg-primary-container text-on-primary rounded-xl font-bold shadow-md hover:opacity-90 transition-all active:scale-95">
                 <span class="material-symbols-outlined">save</span>
-                Save Teacher
+                {% if is_edit %}Update Teacher{% else %}Save Teacher{% endif %}
             </button>
             <a href="{% url 'teacher_list' %}" class="flex items-center justify-center gap-xs px-8 py-3 bg-surface-container-high text-on-surface rounded-xl font-bold border border-outline-variant/30 hover:bg-surface-container-highest transition-all active:scale-95">
                 <span class="material-symbols-outlined">close</span>
@@ -213,56 +262,135 @@
 
 {% endblock %}
 
+{% block extra_css %}
+<style>
+    /* Disable browser default invalid styling */
+.field-group input:invalid,
+.field-group select:invalid,
+.field-group textarea:invalid {
+    border-color: #464555 !important;
+    box-shadow: none !important;
+}
+
+/* Only show error styling when Django adds error class */
+.field-group.has-error input,
+.field-group.has-error select,
+.field-group.has-error textarea {
+    border-color: #ffb4ab;
+    box-shadow: 0 0 0 3px rgba(255, 180, 171, 0.15);
+}
+    /* Form input styling */
+    .field-group input[type="text"],
+    .field-group input[type="email"],
+    .field-group input[type="tel"],
+    .field-group input[type="number"],
+    .field-group input[type="date"],
+    .field-group input[type="password"],
+    .field-group select,
+    .field-group textarea {
+        width: 100%;
+        padding: 12px 16px 12px 40px;
+        background: #1e1e2d;
+        border: 1px solid #464555;
+        border-radius: 12px;
+        color: #f2effc;
+        font-size: 14px;
+        line-height: 20px;
+        transition: all 0.2s ease;
+    }
+    
+    /* Select dropdown */
+    .field-group select {
+        padding-left: 16px;
+        appearance: none;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23777587' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 12px center;
+        background-size: 18px;
+        padding-right: 40px;
+    }
+    
+    .field-group select option {
+        background: #1e1e2d;
+        color: #f2effc;
+    }
+    
+    /* Date input */
+    .field-group input[type="date"] {
+        padding-left: 16px;
+    }
+    
+    /* Number input */
+    .field-group input[type="number"] {
+        padding-left: 40px;
+    }
+    
+    /* Checkbox */
+    .field-group input[type="checkbox"],
+    input[type="checkbox"] {
+        width: 20px;
+        height: 20px;
+        accent-color: #3525cd;
+        cursor: pointer;
+    }
+    
+    /* Focus states */
+    .field-group input:focus,
+    .field-group select:focus,
+    .field-group textarea:focus {
+        outline: none;
+        border-color: #3525cd;
+        box-shadow: 0 0 0 3px rgba(53, 37, 205, 0.2);
+    }
+    
+    /* Error field highlighting */
+    .field-group:has(.text-error) input,
+    .field-group:has(.text-error) select {
+        border-color: #ffb4ab;
+        box-shadow: 0 0 0 3px rgba(255, 180, 171, 0.15);
+    }
+    
+    /* Password strength bar colors */
+    .bg-error { background-color: #ffb4ab; }
+    .bg-warning { background-color: #ffcc80; }
+    .bg-success { background-color: #81c784; }
+</style>
+{% endblock %}
+
 {% block extra_js %}
 <script>
     // Password strength indicator
     const password = document.getElementById('id_password');
     const strengthBar = document.getElementById('strengthBar');
 
-    password.addEventListener('input', function() {
-        const val = this.value;
-        let strength = 0;
+    if (password) {
+        password.addEventListener('input', function() {
+            const val = this.value;
+            let strength = 0;
 
-        if (val.length >= 6) strength++;
-        if (val.match(/[a-z]/) && val.match(/[A-Z]/)) strength++;
-        if (val.match(/[0-9]/)) strength++;
-        if (val.match(/[^a-zA-Z0-9]/)) strength++;
+            if (val.length >= 6) strength++;
+            if (val.match(/[a-z]/) && val.match(/[A-Z]/)) strength++;
+            if (val.match(/[0-9]/)) strength++;
+            if (val.match(/[^a-zA-Z0-9]/)) strength++;
 
-        strengthBar.className = 'h-full rounded-full transition-all duration-300';
-        if (val.length === 0) {
-            strengthBar.style.width = '0';
-            return;
-        }
+            strengthBar.className = 'h-full rounded-full transition-all duration-300';
+            
+            if (val.length === 0) {
+                strengthBar.style.width = '0';
+                return;
+            }
 
-        if (strength <= 1) {
-            strengthBar.style.width = '33%';
-            strengthBar.classList.add('bg-error');
-        } else if (strength === 2) {
-            strengthBar.style.width = '66%';
-            strengthBar.classList.add('bg-warning');
-        } else {
-            strengthBar.style.width = '100%';
-            strengthBar.classList.add('bg-success');
-        }
-    });
-
-    // Form validation
-    document.getElementById('teacherForm').addEventListener('submit', function(e) {
-        const pwd = document.getElementById('id_password').value;
-        const confirm = document.getElementById('id_confirm_password').value;
-
-        if (pwd !== confirm) {
-            e.preventDefault();
-            alert('Passwords do not match!');
-            document.getElementById('id_confirm_password').focus();
-            return false;
-        }
-
-        if (pwd.length < 6) {
-            e.preventDefault();
-            alert('Password must be at least 6 characters!');
-            return false;
-        }
-    });
+            if (strength <= 1) {
+                strengthBar.style.width = '33%';
+                strengthBar.classList.add('bg-error');
+            } else if (strength === 2) {
+                strengthBar.style.width = '66%';
+                strengthBar.classList.add('bg-warning');
+            } else {
+                strengthBar.style.width = '100%';
+                strengthBar.classList.add('bg-success');
+            }
+        });
+    }
 </script>
 {% endblock %}
