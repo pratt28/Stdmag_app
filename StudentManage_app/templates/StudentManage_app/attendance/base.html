@@ -565,6 +565,27 @@
         .progress-bar-fill.warning { background: #f59e0b; }
         .progress-bar-fill.danger { background: #ef4444; }
         .progress-bar-fill.primary { background: #c3c0ff; }
+        
+    {% comment %} /* Floating Action Button for Print */
+    .fab-print {
+        position: fixed;
+        bottom: 30px;
+        right: 30px;
+        width: 56px;
+        height: 56px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border: none;
+        color: white;
+        font-size: 1.25rem;
+        box-shadow: 0 4px 20px rgba(102, 126, 234, 0.4);
+        z-index: 1000;
+        transition: all 0.3s;
+    }
+    .fab-print:hover {
+        transform: scale(1.1) rotate(10deg);
+        box-shadow: 0 6px 30px rgba(102, 126, 234, 0.6);
+    } {% endcomment %}
 
         {% block extra_css %}{% endblock %}
     </style>
@@ -679,6 +700,9 @@
 
      
     </aside>
+    {% comment %} <button onclick="window.print()" class="fab-print no-print d-flex align-items-center justify-content-center" title="Print">
+    <i class="fas fa-print"></i>
+</button> {% endcomment %}
 
     <!-- Main Content -->
     <div id="mainContent" class="main-content">
@@ -708,6 +732,7 @@
         <div class="pt-24 px-md pb-xl max-w-[1440px] mx-auto w-full space-y-gutter">
             {% block content %}{% endblock %}
         </div>
+        
     </div>
 
     <script>

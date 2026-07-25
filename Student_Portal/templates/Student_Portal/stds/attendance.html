@@ -37,7 +37,44 @@
         <div class="text-xs text-on-surface/50 mt-1">Attendance %</div>
     </div>
 </div>
-
+<!-- Semester Filter Tabs -->
+{% if available_semesters %}
+<section class="mb-6">
+    <div class="flex flex-wrap items-center gap-2">
+        <span class="text-label-md font-label-md text-on-surface/60 uppercase tracking-wider mr-2">Semester:</span>
+        
+        <!-- All Semesters Button -->
+        <a href="{% url 'student_portal_attendance' %}" 
+           class="px-4 py-2 rounded-lg text-sm font-medium transition-all
+           {% if not selected_semester %}
+               bg-primary text-on-primary shadow-md
+           {% else %}
+               bg-surface-container-high text-on-surface/70 hover:bg-surface-container-highest hover:text-on-surface border border-outline-variant/30
+           {% endif %}">
+            All
+        </a>
+        
+        <!-- Individual Semester Buttons -->
+        {% for sem in available_semesters %}
+        <a href="{% url 'student_portal_attendance' %}?semester={{ sem|urlencode }}" 
+           class="px-4 py-2 rounded-lg text-sm font-medium transition-all
+           {% if selected_semester == sem %}
+               bg-primary text-on-primary shadow-md
+           {% else %}
+               bg-surface-container-high text-on-surface/70 hover:bg-surface-container-highest hover:text-on-surface border border-outline-variant/30
+           {% endif %}">
+            {{ sem }}
+        </a>
+        {% endfor %}
+    </div>
+    
+    {% if selected_semester %}
+    <p class="mt-3 text-body-md text-on-surface/60">
+        Showing attendance for <span class="text-primary font-medium">{{ selected_semester }}</span>
+    </p>
+    {% endif %}
+</section>
+{% endif %}
 <!-- Subject-wise Breakdown -->
 {% if subject_stats %}
 <div class="card-shadow bg-surface-container rounded-xl border border-outline-variant/30 overflow-hidden">
