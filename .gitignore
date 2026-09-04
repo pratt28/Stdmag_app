@@ -3,3 +3,29 @@
 __pycache__/
 *.pyc
 sma/
+# Virtual environment
+venv/
+.venv/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Django
+*.log
+
+# Environment variables (keep this — never share secrets)
+.env
+
+# Static/media
+/staticfiles/
+/media/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
