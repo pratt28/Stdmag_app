@@ -6,7 +6,7 @@
 {% block content %}
 
 <!-- Page Header -->
-<section class="card-shadow bg-surface-container rounded-xl p-md flex flex-col md:flex-row justify-between items-start md:items-center gap-md border border-outline-variant/30">
+{% comment %} <section class="card-shadow bg-surface-container rounded-xl p-md flex flex-col md:flex-row justify-between items-start md:items-center gap-md border border-outline-variant/30">
     <div>
         <span class="inline-block px-3 py-1 bg-primary/10 text-primary text-label-md font-label-md rounded-full mb-xs">Academics</span>
         <h1 class="text-headline-lg font-headline-lg text-on-surface">Subjects by Department</h1>
@@ -21,8 +21,31 @@
         <span class="material-symbols-outlined">search</span> 
         Find Subject
     </a>
+</section> {% endcomment %}
+<section class="card-shadow bg-surface-container rounded-xl p-md flex flex-col md:flex-row justify-between items-start md:items-center gap-md border border-outline-variant/30">
+    <!-- Left side: Arrow + Title group -->
+    <div class="flex items-start gap-sm">
+        <a href="{% url 'dashboard' %}" class="p-2 text-on-surface/60 hover:text-primary transition-all rounded-lg hover:bg-surface-container-high flex-shrink-0 mt-1">
+            <span class="material-symbols-outlined">arrow_back</span>
+        </a>
+        <div>
+            <span class="inline-block px-3 py-1 bg-primary/10 text-primary text-label-md font-label-md rounded-full mb-xs">Academic Structure</span>
+            <h1 class="text-headline-lg font-headline-lg text-on-surface">Subjects by Department</h1>
+            <p class="text-body-md text-on-surface/60 mt-xs">Select a department to view its subjects by year and semester.</p>
+        </div>
+    </div>
+    
+    <!-- Right side: Button -->
+    <a href="{% url 'subject_create' %}" class="flex items-center gap-xs px-6 py-3 bg-primary-container text-on-primary rounded-xl font-bold shadow-md hover:opacity-90 transition-all active:scale-95 flex-shrink-0">
+        <span class="material-symbols-outlined">add</span>
+        Add Subject
+    </a>
+    <a href="{% url 'subject_select' %}" class="flex items-center gap-2 px-6 py-3 bg-primary-container text-on-primary rounded-xl font-bold shadow-md hover:opacity-90 transition-all active:scale-95">
+        <span class="material-symbols-outlined">search</span> 
+        Find Subject
+    </a>
 </section>
-</section>
+
 
 <!-- Department Cards Grid -->
 <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter">

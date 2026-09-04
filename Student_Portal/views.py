@@ -155,7 +155,6 @@ def student_portal_profile(request):
 
 
 # ============== ATTENDANCE ==============
-
 @portal_login_required
 def student_portal_attendance(request):
     student = request.portal_student
@@ -183,7 +182,7 @@ def student_portal_attendance(request):
     
     attendances = attendances_qs.order_by('-session__date', '-session__start_time')
     
-    # Stats — now calculated ONLY for selected semester
+    # Stats — calculated ONLY for selected semester (or all if none selected)
     total = attendances.count()
     present = attendances.filter(status='Present').count()
     absent = attendances.filter(status='Absent').count()
@@ -192,6 +191,7 @@ def student_portal_attendance(request):
     percentage = round((present / total * 100), 1) if total > 0 else 0
     
     # Subject-wise stats — ONLY for selected semester
+    # FIX: Build from the ALREADY-FILTERED attendances queryset
     subject_stats = {}
     for att in attendances:
         subj = att.session.subject if att.session else None
@@ -225,7 +225,6 @@ def student_portal_attendance(request):
         'selected_semester': selected_semester,
     }
     return render(request, 'Student_Portal/stds/attendance.html', context)
-
 # ============== RESULTS ==============
 @portal_login_required
 def student_portal_results(request):
@@ -267,6 +266,7 @@ def student_portal_grade_card(request):
     semester = request.GET.get('semester', '')
     year = request.GET.get('year', '')
     
+    # ✅ FIX: Define sheets OUTSIDE the if block so it's always available
     sheets = SemesterGradeSheet.objects.filter(student=student).order_by('-year', '-semester')
     
     selected_sheet = None
@@ -283,7 +283,7 @@ def student_portal_grade_card(request):
     
     context = {
         'student': student,
-        'sheets': sheets,
+        'sheets': sheets,  # ✅ Now always defined
         'selected_sheet': selected_sheet,
         'selected_semester': semester,
         'selected_year': year,
@@ -291,14 +291,14 @@ def student_portal_grade_card(request):
         'semester_choices': Subject.SEMESTER_CHOICES,
         'year_choices': Subject.YEAR_CHOICES,
         'grade_legend': [
-        ('O',  '90-100', '10'),
-        ('A+', '80-89',  '9'),
-        ('A',  '70-79',  '8'),
-        ('B+', '60-69',  '7'),
-        ('B',  '55-59',  '6'),
-        ('C',  '50-54',  '5'),
-        ('P',  '40-49',  '4'),
-        ('F',  '<40',    '0'),
-    ],
+            ('O',  '90-100', '10'),
+            ('A+', '80-89',  '9'),
+            ('A',  '70-79',  '8'),
+            ('B+', '60-69',  '7'),
+            ('B',  '55-59',  '6'),
+            ('C',  '50-54',  '5'),
+            ('P',  '40-49',  '4'),
+            ('F',  '<40',    '0'),
+        ],
     }
     return render(request, 'Student_Portal/stds/grade_card.html', context)

@@ -144,7 +144,7 @@
     <div id="sidebarOverlay" class="fixed inset-0 bg-black/50 z-35 hidden lg:hidden" onclick="toggleSidebar()"></div>
 
     <!-- Sidebar -->
-    <aside id="sidebar" class="sidebar fixed left-0 top-16 bottom-0 overflow-y-auto pt-4 pb-6 z-40">
+    <aside id="sidebar" class="sidebar fixed left-0 top-16 bottom-0 overflow-y-auto pt-6 pb-6 z-40">
         <div class="mb-6">
             <div class="px-5 mb-2 text-xs font-semibold text-on-surface/40 uppercase tracking-wider">Menu</div>
             
@@ -176,10 +176,10 @@
     </aside>
 
     <!-- Main Content -->
-    <div class="main-content">
+    <div class="main-content pt-20">
         <!-- Messages -->
         {% if messages %}
-        <div class="pt-24 px-6 pb-0 max-w-[1440px] mx-auto w-full space-y-4">
+        <div class="px-6 pb-0 max-w-[1440px] mx-auto w-full space-y-4">
             {% for message in messages %}
             <div class="card-shadow rounded-xl p-4 flex items-center gap-3 text-sm font-bold
                 {% if message.tags == 'success' %}bg-success/10 text-success border border-success/30{% endif %}

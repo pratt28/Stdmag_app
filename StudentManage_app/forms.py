@@ -9,39 +9,6 @@ from django.core.exceptions import ValidationError
 from django.core.validators import RegexValidator
 
 
-
-# class StudentForm(forms.ModelForm):
-#     class Meta:
-#         model = Student
-#         fields = ['name', 'roll_no', 'email', 'phone', 'department', 
-#                   'year', 'gender', 'dob', 'address', 'photo', 'is_student_active']
-#         widgets = {
-#             # in html this looks like <input type="text" class="form-control">
-#             'name': forms.TextInput(attrs={'class': 'form-control'}),
-#             'roll_no': forms.TextInput(attrs={'class': 'form-control'}),
-#             'email': forms.EmailInput(attrs={'class': 'form-control'}),
-#             'phone': forms.TextInput(attrs={'class': 'form-control'}),
-#             'department': forms.Select(attrs={'class': 'form-control'}),
-#             'year': forms.Select(attrs={'class': 'form-control'}),
-#             'gender': forms.Select(attrs={'class': 'form-control'}),
-#             'dob': forms.DateInput(attrs={'type': 'date','class': 'form-control'}),
-#             'address': forms.Textarea(attrs={'class': 'form-control'}),
-#             'is_student_active': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
-#         }
-        
-#         #for setting default password for new students
-#     def save(self, commit=True):
-#         student = super().save(commit=False)
-        
-#         # Set default password if not already set
-#         if not student.password_hash or student.password_hash == '':
-#             student.set_password('student123')
-        
-#         if commit:
-#             student.save()
-#         return student
-
-
 class StudentForm(forms.ModelForm):
     phone_validator = RegexValidator(
         regex=r'^[0-9+\-\s]{10,15}$',
@@ -182,7 +149,7 @@ class StudentForm(forms.ModelForm):
             student.save()
         return student 
     
-      
+#-------------------------------------------------------------------------------------------------------------------------------   
 class DepartmentForm(forms.ModelForm):
     class Meta:
         model = Department
@@ -197,8 +164,7 @@ class DepartmentForm(forms.ModelForm):
             self.fields['hod'].required = False
             self.fields['hod'].empty_label = "— Select HOD —"
 
-    
-        
+#-------------------------------------------------------------------------------------------------------------------------------        
 class SubjectForm(forms.ModelForm):
     class Meta:
         model = Subject
@@ -210,7 +176,8 @@ class SubjectForm(forms.ModelForm):
             'year': forms.Select(attrs={'class': 'form-control'}),
             'semester': forms.Select(attrs={'class': 'form-control'}),
         }
-        
+
+       
 class SubjectSelectForm(forms.Form):
     """Form to select an existing subject from database"""
     subject = forms.ModelChoiceField(
@@ -218,6 +185,7 @@ class SubjectSelectForm(forms.Form):
         widget=forms.Select(attrs={'class': 'form-control'}),
         empty_label="---no subject selected---"
     )        
+#------------------------------------------------------------------------------------------------------------------------------- 
 
 class AttendanceSessionForm(forms.ModelForm):
     """Form for creating attendance sessions"""
@@ -327,104 +295,41 @@ class LowAttendanceFilterForm(forms.Form):
 
 
 
-import re
-from django import forms
-from django.core.exceptions import ValidationError
-from django.core.validators import RegexValidator
-from .models import Teacher, Department
 
-
+#------------------------------------------------------------------------------------------------------------------------------- 
 class TeacherForm(forms.ModelForm):
-    """Proper Django form for creating/editing teachers with full validation."""
-    
-    # Custom validators
-    phone_validator = RegexValidator(
-        regex=r'^[0-9+\-\s]{10,15}$',
-        message='Phone number must be 10-15 digits. Only numbers, +, -, and spaces allowed.',
+    phone_validator = RegexValidator(regex=r'^[0-9+\-\s]{10,15}$',
+        message='Phone number must be 10-15 digits.',
         code='invalid_phone'
     )
-    
-    # Override fields with validation and widgets
-    teacher_id = forms.CharField(
-        max_length=20,
-        widget=forms.TextInput(attrs={
+    teacher_id = forms.CharField(max_length=20,widget=forms.TextInput(attrs={
             'class': 'form-control',
             'placeholder': 'e.g., PRF1001',
-            'autocomplete': 'off'
-        }),
-        label='Teacher ID'
-    )
+            'autocomplete': 'off'}),label='Teacher ID')
     
-    name = forms.CharField(
-        max_length=100,
-        widget=forms.TextInput(attrs={
+    name = forms.CharField(max_length=100,widget=forms.TextInput(attrs={
             'class': 'form-control',
-            'placeholder': 'Enter full name'
-        }),
-        label='Full Name'
-    )
+            'placeholder': 'Enter full name'}),label='Full Name')
     
-    email = forms.EmailField(
-        widget=forms.EmailInput(attrs={
-            'class': 'form-control',
-            'placeholder': 'teacher@school.com'
-        }),
-        label='Email'
-    )
+    email = forms.EmailField(widget=forms.EmailInput(attrs={'class': 'form-control','placeholder': 'teacher@school.com'}),label='Email')
     
-    phone = forms.CharField(
-        max_length=15,
-        validators=[phone_validator],
-        widget=forms.TextInput(attrs={
-            'class': 'form-control',
-            'placeholder': '9876543210',
-            'pattern': '[0-9+\\-\\s]{10,15}',
-            'title': '10-15 digits only'
-        }),
-        label='Phone'
-    )
+    phone = forms.CharField(max_length=15,validators=[phone_validator],
+        widget=forms.TextInput(attrs={'class': 'form-control','placeholder': '9876543210','pattern': '[0-9+\\-\\s]{10,15}',
+            'title': '10-15 digits only'}),label='Phone')
     
-    department = forms.ModelChoiceField(
-        queryset=Department.objects.filter(),
-        widget=forms.Select(attrs={
-            'class': 'form-control'
-        }),
+    department = forms.ModelChoiceField(queryset=Department.objects.filter(),widget=forms.Select(attrs={'class': 'form-control'}),
         empty_label='— Select Department —',
-        label='Department'
-    )
+        label='Department' )
     
-    qualification = forms.CharField(
-        max_length=100,
-        required=False,
-        widget=forms.TextInput(attrs={
-            'class': 'form-control',
-            'placeholder': 'e.g., PhD, M.Tech'
-        }),
-        label='Qualification'
-    )
+    qualification = forms.CharField(max_length=100,required=False,
+        widget=forms.TextInput(attrs={'class': 'form-control','placeholder': 'e.g., PhD, M.Tech'}),label='Qualification')
     
-    experience = forms.IntegerField(
-        min_value=0,
-        max_value=50,
-        required=False,
-        initial=0,
-        widget=forms.NumberInput(attrs={
-            'class': 'form-control',
-            'placeholder': '0',
-            'min': '0',
-            'max': '50'
-        }),
-        label='Experience (Years)'
-    )
+    experience = forms.IntegerField(min_value=0,max_value=50,required=False,initial=0,
+        widget=forms.NumberInput(attrs={'class': 'form-control','placeholder': '0','min': '0','max': '50'}),
+        label='Experience (Years)')
     
-    joining_date = forms.DateField(
-        required=False,
-        widget=forms.DateInput(attrs={
-            'type': 'date',
-            'class': 'form-control'
-        }),
-        label='Joining Date'
-    )
+    joining_date = forms.DateField( required=False,widget=forms.DateInput(attrs={'type': 'date','class': 'form-control'}),
+                                   label='Joining Date')
     
     # Password fields (NOT in model — handled in save)
     password = forms.CharField(
@@ -444,20 +349,20 @@ class TeacherForm(forms.ModelForm):
         label='Confirm Password'
     )
     
-    is_teacher_admin = forms.BooleanField(
-        required=False,
-        widget=forms.CheckboxInput(attrs={
-            'class': 'form-check-input'
-        }),
-        label='Teacher Admin',
-        help_text='Can manage other teachers and view all attendance records'
-    )
+    # is_teacher_admin = forms.BooleanField(
+    #     required=False,
+    #     widget=forms.CheckboxInput(attrs={
+    #         'class': 'form-check-input'
+    #     }),
+    #     label='Teacher Admin',
+    #     help_text='Can manage other teachers and view all attendance records'
+    # )
     
     class Meta:
         model = Teacher
         # Only fields that exist in the model
         fields = ['teacher_id', 'name', 'email', 'phone', 'department', 
-                  'qualification', 'experience', 'joining_date', 'is_teacher_admin']
+                  'qualification', 'experience', 'joining_date']
     
     def __init__(self, *args, **kwargs):
         self.user = kwargs.pop('user', None)  # Optional: track who created

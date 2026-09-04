@@ -46,6 +46,13 @@ import qrcode.image.svg #generate QR codes in SVG (Scalable Vector Graphics) for
 from io import BytesIO
 from django.views.decorators.cache import never_cache #(used to prevent caching in sesitive pages so that user gets the fresh page after logout)
 from django.views.decorators.http import require_POST #(for security while deleting and updating records,ensure requests via post method only)
+
+from django.core.cache import cache
+from django.db.models import Prefetch
+from django.db.models import Count as DBCount
+
+from .utils import AttendanceAlertService# for sending email alerts to students with low attendance
+
 # from .grading_utils import (
 #     assign_grades_for_exam, calculate_sgpa, calculate_cgpa,
 #     update_semester_grade_sheet, get_grade_distribution,
@@ -168,47 +175,146 @@ def teacher_logout(request):
 
 # =============ADMIN DASHBOARD (using inbuilt Django Auth)======================
  
+# @login_required
+# def dashboard(request):
+#     students = Student.objects.select_related('department').all()
+#     total_students = students.count()
+#     recent_students = students.order_by('-created_at')[:5]
+#     departments = Department.objects.annotate(
+#         student_count=Count('students', distinct=True),
+#         subject_count=Count('subjects', distinct=True),
+#     ).order_by('-student_count', 'name')[:5]
+#     year_summary = students.values('year').annotate(count=Count('id')).order_by('year')
+#     department_summary = Department.objects.annotate(
+#         student_count=Count('students')
+#     ).order_by('name')
+#     monthly_summary = students.annotate(
+#         month=TruncMonth('created_at')
+#     ).values('month').annotate(count=Count('id')).order_by('month')
+
+#     monthly_labels = [item['month'].strftime('%b') for item in monthly_summary if item['month']]
+#     monthly_data = [item['count'] for item in monthly_summary if item['month']]
+#     department_labels = [department.name for department in department_summary]
+#     department_student_data = [department.student_count for department in department_summary]
+
+#     context = {
+#         'total_students': total_students,
+#         'total_departments': Department.objects.count(),
+#         'total_teachers': Teacher.objects.count(),
+#         'total_fees': Fee.objects.count(),
+#         'total_attendance': Attendance.objects.count(),
+#         'total_results': StudentResult.objects.count(),
+#         'total_subjects': Subject.objects.values('subject_name', 'subject_code').distinct().count(),
+#         'total_users': User.objects.count(),
+#         'total_classes': Student.objects.values('department').distinct().count(),
+#         'departments': departments,
+#         'year_summary': year_summary,
+#         'monthly_labels': json.dumps(monthly_labels or ['No Data']),
+#         'monthly_data': json.dumps(monthly_data or [0]),
+#         'department_labels': json.dumps(department_labels or ['No Data']),
+#         'department_student_data': json.dumps(department_student_data or [0]),
+#         'recent_students': recent_students
+#     }
+#     return render(request, 'dashboard.html', context)
+
+
+
+from django.core.cache import cache
+from django.db.models import Count as DBCount
+from django.db.models.functions import TruncMonth
+import json
+
 @login_required
 def dashboard(request):
-    students = Student.objects.select_related('department').all()
-    total_students = students.count()
-    recent_students = students.order_by('-created_at')[:5]
-    departments = Department.objects.annotate(
-        student_count=Count('students', distinct=True),
-        subject_count=Count('subjects', distinct=True),
-    ).order_by('-student_count', 'name')[:5]
-    year_summary = students.values('year').annotate(count=Count('id')).order_by('year')
-    department_summary = Department.objects.annotate(
-        student_count=Count('students')
-    ).order_by('name')
-    monthly_summary = students.annotate(
-        month=TruncMonth('created_at')
-    ).values('month').annotate(count=Count('id')).order_by('month')
-
-    monthly_labels = [item['month'].strftime('%b') for item in monthly_summary if item['month']]
-    monthly_data = [item['count'] for item in monthly_summary if item['month']]
-    department_labels = [department.name for department in department_summary]
-    department_student_data = [department.student_count for department in department_summary]
-
-    context = {
-        'total_students': total_students,
-        'total_departments': Department.objects.count(),
-        'total_teachers': Teacher.objects.count(),
-        'total_fees': Fee.objects.count(),
-        'total_attendance': Attendance.objects.count(),
-        'total_results': StudentResult.objects.count(),
-        'total_subjects': Subject.objects.count(),
-        'total_users': User.objects.count(),
-        'total_classes': Student.objects.values('department').distinct().count(),
-        'departments': departments,
-        'year_summary': year_summary,
-        'monthly_labels': json.dumps(monthly_labels or ['No Data']),
-        'monthly_data': json.dumps(monthly_data or [0]),
-        'department_labels': json.dumps(department_labels or ['No Data']),
-        'department_student_data': json.dumps(department_student_data or [0]),
-        'recent_students': recent_students
-    }
-    return render(request, 'dashboard.html', context)
+    CACHE_TIMEOUT = 300  # 5 minutes
+    
+    stats = cache.get('dashboard_stats')
+    if not stats:
+        
+        student_stats = Student.objects.aggregate(
+            total=DBCount('id'),
+            total_classes=DBCount('department', distinct=True)
+        )
+        
+        dept_stats = Department.objects.aggregate(
+            total=DBCount('id'),
+        )
+        
+        # Recent students (optimized)
+        recent_students = list(
+            Student.objects.select_related('department')
+            .only('id', 'name', 'roll_no', 'created_at', 'department__name')
+            .order_by('-created_at')[:5]
+        )
+        
+        # ============================================
+        # FIXED: Use 'students' (your actual related_name)
+        # ============================================
+        all_departments = list(
+            Department.objects.annotate(
+                student_count=DBCount('students', distinct=True),      # ✅ 'students' is correct
+                subject_count=DBCount('subjects', distinct=True),
+            ).order_by('-student_count', 'name')
+        )
+        
+        # Top 5 for the list display
+        top_departments = all_departments[:5]
+        
+        # For chart: only departments WITH students (cleaner chart)
+        chart_departments = [d for d in all_departments if d.student_count > 0]
+        
+        # Fallback: if none have students, show all so chart isn't empty
+        if not chart_departments:
+            chart_departments = all_departments
+        
+        # Assign colors to top departments for the custom legend
+        color_palette = [
+            '#06b6d4', '#8b5cf6', '#ec4899', '#f43f5e',
+            '#f97316', '#eab308', '#22c55e', '#6366f1',
+            '#14b8a6', '#a855f7'
+        ]
+        for i, dept in enumerate(top_departments):
+            dept.color = color_palette[i % len(color_palette)]
+        
+        # Year summary
+        year_summary = list(
+            Student.objects.values('year')
+            .annotate(count=DBCount('id'))
+            .order_by('year')
+        )
+        
+        # Monthly summary
+        monthly_summary = list(
+            Student.objects.annotate(
+                month=TruncMonth('created_at')
+            ).values('month').annotate(count=DBCount('id')).order_by('month')
+        )
+        
+        monthly_labels = [item['month'].strftime('%b') for item in monthly_summary if item['month']]
+        monthly_data = [item['count'] for item in monthly_summary if item['month']]
+        
+        stats = {
+            'total_students': student_stats['total'],
+            'total_departments': dept_stats['total'],
+            'total_teachers': Teacher.objects.count(),
+            'total_fees': Fee.objects.count(),
+            'total_attendance': Attendance.objects.count(),
+            'total_results': StudentResult.objects.count(),
+            'total_subjects': Subject.objects.count(),  # Simplified
+            'total_users': User.objects.count(),
+            'total_classes': student_stats['total_classes'],
+            'departments': top_departments,
+            'year_summary': year_summary,
+            'monthly_labels': json.dumps(monthly_labels or ['No Data']),
+            'monthly_data': json.dumps(monthly_data or [0]),
+            'department_labels': json.dumps([d.name for d in chart_departments] or ['No Data']),
+            'department_student_data': json.dumps([d.student_count for d in chart_departments] or [0]),
+            'recent_students': recent_students,
+        }
+        
+        cache.set('dashboard_stats', stats, CACHE_TIMEOUT)
+    
+    return render(request, 'dashboard.html', stats)
 
 # =========================================================================================
 
@@ -224,7 +330,7 @@ def student_list(request):
         students = students.filter(Q(name__icontains=query) | Q(roll_no__icontains=query) | Q(department__name__icontains=query))
     if year:
         students = students.filter(year=year)
-    paginator = Paginator(students, 6)
+    paginator = Paginator(students, 11)
     page_number = request.GET.get('page')
     page_obj = paginator.get_page(page_number)
     context = {
@@ -239,8 +345,14 @@ def student_list(request):
 def add_student(request):
     if request.method == 'POST':
         form = StudentForm(request.POST, request.FILES)
+        
         if form.is_valid():
-            form.save()
+            student=form.save()
+            cache.delete('dashboard_stats')
+            messages.success(
+                request, 
+                f"Student '{student.name}' Added successfully! Roll_no: {student.roll_no}"
+            )
             return redirect('student_list')
     else:
         form = StudentForm()
@@ -265,9 +377,20 @@ def edit_student(request, id):
             # Preserve existing password if not set in form
             if not updated_student.password_hash or updated_student.password_hash == '':
                 updated_student.password_hash = student.password_hash
+            
             updated_student.save()
+            cache.delete('dashboard_stats')
+            messages.success(
+                request, 
+                f"Student '{student.name}' Updated successfully! Roll_no: {student.roll_no}"
+            )
+            
             return redirect('student_list')
     else:
+        messages.info(
+                request, 
+                f"Student '{student.name}' Roll_no: {student.roll_no}"
+            )
         form = StudentForm(instance=student)
     context = {'form': form, 'student': student}
     return render(request, 'StudentManage_app/edit.html', context)
@@ -278,6 +401,7 @@ def delete_student(request, id):
     student = get_object_or_404(Student, id=id)
     if request.method == 'POST':
         student.delete()
+        cache.delete('dashboard_stats')
         return redirect('student_list')
     context={'student': student}
     return render(request, 'StudentManage_app/student_confirm_delete.html', context)
@@ -301,8 +425,14 @@ def department_list(request):
 def add_department(request):
     if request.method == 'POST':
         form = DepartmentForm(request.POST)
+        
         if form.is_valid():
-            form.save()
+            department=form.save()
+            cache.delete('dashboard_stats')
+            messages.success(
+                request, 
+                f"Department '{department.name}' Created successfully! "
+            )
             return redirect('department_list')
     else:
         form = DepartmentForm()
@@ -322,8 +452,14 @@ def edit_department(request, id):
     department = get_object_or_404(Department, id=id)
     if request.method == 'POST':
         form = DepartmentForm(request.POST, instance=department)
+        
         if form.is_valid():
             form.save()
+            cache.delete('dashboard_stats')
+            messages.success(
+                request, 
+                f"Department '{department.name}' Updated successfully! "
+            )
             return redirect('department_list')
     else:
         form = DepartmentForm(instance=department)
@@ -336,6 +472,7 @@ def delete_department(request, id):
     department = get_object_or_404(Department, id=id)
     if request.method == 'POST':
         department.delete()
+        cache.delete('dashboard_stats')
         return redirect('department_list')
     context={'department': department}
     return render(request, 'StudentManage_app/Dept/department_confirm_delete.html', context)
@@ -350,8 +487,14 @@ def delete_department(request, id):
 def subject_create(request):
     if request.method == 'POST':
         form = SubjectForm(request.POST)
+        
         if form.is_valid():
-            form.save()
+            subject=form.save()
+            cache.delete('dashboard_stats')
+            messages.success(
+                request, 
+                f"Subject '{subject.subject_name}' Created successfully! "
+            )
             return redirect('subject_list')
     else:
         form = SubjectForm()
@@ -419,8 +562,14 @@ def subject_update(request, id):
     subject = get_object_or_404(Subject, id=id)
     if request.method == 'POST':
         form = SubjectForm(request.POST, instance=subject)
+        
         if form.is_valid():
-            form.save()
+            subject=form.save()
+            messages.success(
+                request, 
+                f"Subject '{subject.subject_name}' Updated successfully! "
+            )
+            cache.delete('dashboard_stats')
             return redirect('subject_list')
     else:
         form = SubjectForm(instance=subject)
@@ -432,6 +581,7 @@ def subject_delete(request, id):
     subject = get_object_or_404(Subject, id=id)
     if request.method == 'POST':
         subject.delete()
+        cache.delete('dashboard_stats')
         return redirect('subject_list')
     return render(request, 'StudentManage_app/sub/subject_confirm_delete.html', {'subject': subject})
 
@@ -453,6 +603,7 @@ def add_teacher(request):
         form = TeacherForm(request.POST)
         if form.is_valid():
             teacher = form.save()
+            cache.delete('dashboard_stats')
             messages.success(
                 request, 
                 f"Teacher '{teacher.name}' created successfully! Login ID: {teacher.teacher_id}"
@@ -489,6 +640,7 @@ def edit_teacher(request, id):
         form = TeacherForm(request.POST, instance=teacher)
         if form.is_valid():
             teacher = form.save()
+            cache.delete('dashboard_stats')
             messages.success(request, f"Teacher '{teacher.name}' updated successfully!")
             return redirect('teacher_list')
         else:
@@ -508,6 +660,7 @@ def delete_teacher(request, id):
     teacher = get_object_or_404(Teacher, id=id)
     if request.method == 'POST':
         teacher.delete()
+        cache.delete('dashboard_stats')
         return redirect('teacher_list')
     return render(request, 'StudentManage_app/tech/teacher_confirm_delete.html', {'teacher': teacher})
 
@@ -519,8 +672,8 @@ def delete_teacher(request, id):
 @teacher_login_required
 def attendance_dashboard(request):
     teacher = get_teacher(request)
-    today = timezone.now().date()
-    
+    # today = timezone.now().date() this gives time (-5.30hrs)
+    today = timezone.localdate() #gives the correct local time
     # Teacher's stats
     my_sessions_today = AttendanceSession.objects.filter(teacher=teacher, date=today).count()
     my_total_sessions = AttendanceSession.objects.filter(teacher=teacher).count()
@@ -589,6 +742,7 @@ def session_create(request):
             session.save()
             
             messages.success(request, "Attendance session created successfully!")
+            cache.delete('dashboard_stats')
             return redirect('take_attendance', session_id=session.id)
     else:
         form = AttendanceSessionForm()
@@ -645,7 +799,7 @@ def session_list(request):
     
     # Stats
     total_sessions = sessions.count()
-    today_sessions = sessions.filter(date=timezone.now().date()).count()
+    today_sessions = sessions.filter(date=timezone.localdate()).count()
     completed_sessions = sessions.filter(is_completed=True).count()
     
     subjects = Subject.objects.all()
@@ -924,7 +1078,6 @@ def qr_display(request, session_id):
     return render(request, 'StudentManage_app/attendance/qr_display.html', context)
 
 
-
 def qr_checkin(request, qr_uuid):
     """Student QR check-in page - NO LOGIN REQUIRED"""
     session = get_object_or_404(AttendanceSession, qr_uuid=qr_uuid)
@@ -947,6 +1100,27 @@ def qr_checkin(request, qr_uuid):
             try:
                 student = Student.objects.get(roll_no=roll_no)
                 
+                # ✅ FIX: Validate via session.subject (department & year)
+                if student.department != session.subject.department:
+                    messages.error(request, 
+                        f'You are not eligible for this session. '
+                        f'This session is for {session.subject.department.name} department only.')
+                    return render(request, 'StudentManage_app/attendance/qr_checkin.html', {
+                        'session': session,
+                        'form': form,
+                        'expires_in': max(0, expires_in),
+                    })
+                
+                if student.year != session.subject.year:
+                    messages.error(request, 
+                        f'You are not eligible for this session. '
+                        f'This session is for {session.subject.year} year only.')
+                    return render(request, 'StudentManage_app/attendance/qr_checkin.html', {
+                        'session': session,
+                        'form': form,
+                        'expires_in': max(0, expires_in),
+                    })
+                
                 # Verify name matches (optional security)
                 if student.name.lower().strip() != student_name.lower().strip():
                     messages.error(request, 'Name does not match our records.')
@@ -954,19 +1128,17 @@ def qr_checkin(request, qr_uuid):
                     # Check if already marked
                     existing = Attendance.objects.filter(session=session, student=student).first()
                     if existing:
-                        # Already marked — redirect to success anyway
                         return redirect(reverse('qr_success', kwargs={
                             'attendance_id': existing.id
                         }))
                     else:
                         # Mark attendance
-                        attendance=Attendance.objects.create(
+                        attendance = Attendance.objects.create(
                             session=session,
                             student=student,
                             status='Present',
                             checkin_method='qr_scan'
                         )
-                        # ✅ Redirect to success page
                         return redirect(reverse('qr_success', kwargs={
                             'attendance_id': attendance.id
                         }))
@@ -981,7 +1153,6 @@ def qr_checkin(request, qr_uuid):
         'form': form,
         'expires_in': max(0, expires_in),
     })
-
 
 def qr_success(request, attendance_id):
     """Success page after QR check-in"""
@@ -1246,6 +1417,100 @@ def low_attendance_report(request):
         'avg_attendance': round(avg_attendance, 1),
     }
     return render(request, 'StudentManage_app/attendance/low_attendance.html', context)
+
+
+
+# @teacher_login_required
+# @require_POST
+# def send_attendance_alert(request, student_id):
+#     """Send alert when teacher clicks the bell icon."""
+    
+#     student = get_object_or_404(Student, id=student_id)
+#     teacher = get_teacher(request)
+    
+#     # Get attendance stats
+#     attendances = student.attendances.filter(session__teacher=teacher)
+#     total = attendances.count()
+#     present = attendances.filter(status='Present').count()
+#     absent = attendances.filter(status='Absent').count()
+#     late = attendances.filter(status='Late').count()
+#     percentage = round((present / total * 100), 1) if total else 0
+    
+#     stats = {
+#         'total': total,
+#         'present': present,
+#         'absent': absent,
+#         'late': late,
+#         'percentage': percentage,
+#     }
+    
+#     # Send email
+#     service = AttendanceAlertService()
+#     result = service.send_alert(student, stats)
+    
+#     # Show message on page
+#     if result['success']:
+#         messages.success(request, f"Alert sent to {student.name}")
+#     else:
+#         messages.error(request, f"Failed: {result['message']}")
+    
+#     return JsonResponse(result)
+
+
+@teacher_login_required
+@require_POST
+def send_attendance_alert(request, student_id):
+    """Send alert when teacher clicks the bell icon."""
+    
+    student = get_object_or_404(Student, id=student_id)
+    teacher = get_teacher(request)
+    
+    # Get attendance stats
+    attendances = student.attendances.filter(session__teacher=teacher)
+    total = attendances.count()
+    present = attendances.filter(status='Present').count()
+    absent = attendances.filter(status='Absent').count()
+    late = attendances.filter(status='Late').count()
+    percentage = round((present / total * 100), 1) if total else 0
+    
+    # Get the subject with LOWEST attendance (the problematic one)
+    from django.db.models import Count, Q
+    subject_stats = []
+    for subject in Subject.objects.filter(sessions__teacher=teacher).distinct():
+        sub_attendances = attendances.filter(session__subject=subject)
+        sub_total = sub_attendances.count()
+        if sub_total > 0:
+            sub_present = sub_attendances.filter(status='Present').count()
+            sub_percentage = round((sub_present / sub_total * 100), 1)
+            subject_stats.append({
+                'subject': subject,
+                'percentage': sub_percentage
+            })
+    
+    # Find the subject with lowest attendance
+    low_subject = None
+    if subject_stats:
+        low_subject = min(subject_stats, key=lambda x: x['percentage'])['subject']
+    
+    stats = {
+        'total': total,
+        'present': present,
+        'absent': absent,
+        'late': late,
+        'percentage': percentage,
+    }
+    
+    # Send email WITH subject data
+    service = AttendanceAlertService()
+    result = service.send_alert(student, stats, low_subject)  # <-- PASS SUBJECT HERE
+    
+    # Show message on page
+    if result['success']:
+        messages.success(request, f"Alert sent to {student.name}")
+    else:
+        messages.error(request, f"Failed: {result['message']}")
+    
+    return JsonResponse(result)
 # ============================================================
 # FEES
 # ============================================================

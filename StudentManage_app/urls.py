@@ -42,7 +42,9 @@ urlpatterns = [
     path('attendance/student/<int:student_id>/', views.student_attendance_detail, name='student_attendance_detail'),
     path('attendance/low-attendance/', views.low_attendance_report, name='low_attendance_report'),
 
-
+    #alert management
+    path('attendance/send-alert/<int:student_id>/', views.send_attendance_alert, name='send_attendance_alert'),
+    
     #student CRUD views
     path('students/',views.student_list,name='student_list'),
     path('students/add/',views.add_student,name='add_student'),
@@ -79,7 +81,6 @@ urlpatterns = [
     path('teachers/<int:id>/', views.teacher_detail, name='teacher_detail'),
     path('teachers/edit/<int:id>/', views.edit_teacher, name='edit_teacher'),
     path('teachers/delete/<int:id>/', views.delete_teacher, name='delete_teacher'),
-    
     
     
     path('fees/',views.fee_list,name='fee_list'),

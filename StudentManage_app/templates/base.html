@@ -130,15 +130,59 @@
         ::-webkit-scrollbar-track { background: #1b1b24; }
         ::-webkit-scrollbar-thumb { background: #464555; border-radius: 3px; }
         ::-webkit-scrollbar-thumb:hover { background: #777587; }
+        
 
+        #toast-container {
+    position: fixed !important;
+    top: 20px !important;
+    right: 20px !important;
+    z-index: 99999 !important;
+    pointer-events: none;
+}
+
+#toast-container .toast {
+    pointer-events: auto;
+    padding: 14px 24px;
+    border-radius: 14px;
+    font-size: 14px;
+    font-weight: 600;
+    animation: toastSlide 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+@keyframes toastSlide {
+    from { opacity: 0; transform: translateX(60px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+
+.toast-success { background: #34d399; color: #064e3b; }
+.toast-error { background: #f87171; color: #7f1d1d; }
+.toast-warning { background: #fbbf24; color: #78350f; }
     </style>
-    
+ 
     {% block extra_css %}{% endblock %}
     {{ form.media.css }}
 </head>
-
+{% if messages %}
+<div class="fixed top-4 right-4 z-[9999] space-y-2 pointer-events-none">
+    {% for message in messages %}
+    <div class="toast-message translate-x-full opacity-0 transition-all duration-500 pointer-events-auto 
+                flex items-center gap-3 px-5 py-3.5 rounded-xl shadow-2xl 
+                {% if message.tags == 'success' %}bg-success text-white{% elif message.tags == 'error' %}bg-error text-white{% else %}bg-primary text-white{% endif %}">
+        <span class="material-symbols-outlined text-xl">
+            {% if message.tags == 'success' %}check_circle{% elif message.tags == 'error' %}error{% else %}info{% endif %}
+        </span>
+        <span class="text-sm font-medium">{{ message }}</span>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
 <body class="bg-background text-on-surface">
-
+    <div id="toast-container" style="position: fixed; top: 20px; right: 20px; z-index: 99999; pointer-events: none; display: flex; flex-direction: column; gap: 10px;"></div>
     <!-- SideNavBar -->
     <aside class="fixed left-0 top-0 h-screen w-sidebar-width bg-sidebar-dark flex flex-col py-md z-50 border-r border-outline-variant/30 additional-class">
         <div class="px-md mb-lg" >
@@ -299,4 +343,24 @@
     
     {% block extra_js %}{% endblock %}
 </body>
+
+<script>
+    // Animate toast messages on page load
+    document.addEventListener('DOMContentLoaded', function() {
+        const toasts = document.querySelectorAll('.toast-message');
+        
+        toasts.forEach((toast, index) => {
+            // Staggered entrance animation
+            setTimeout(() => {
+                toast.classList.remove('translate-x-full', 'opacity-0');
+            }, index * 500);
+            
+            // Auto-dismiss after 4 seconds
+            setTimeout(() => {
+                toast.classList.add('translate-x-full', 'opacity-0');
+                setTimeout(() => toast.remove(), 500);
+            }, 4000 + (index * 500));
+        });
+    });
+</script>
 </html>

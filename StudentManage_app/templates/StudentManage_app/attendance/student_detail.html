@@ -4,46 +4,48 @@
 
 {% block content %}
 
-<section class="card-shadow bg-surface-container rounded-xl p-md flex flex-col md:flex-row justify-between items-start md:items-center gap-md border border-outline-variant/30 mb-gutter">
-    <div class="flex items-center gap-md">
+<!-- Student Header Card -->
+<section class="card-shadow bg-surface-container rounded-xl p-md border border-outline-variant/30 mb-gutter">
+    <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-md">
         
-
-        <!-- Student Photo / Avatar -->
-        <div class="relative">
-            {% if student.photo %}
-            <img src="{{ student.photo.url }}" alt="{{ student.name }}" class="w-14 h-14 rounded-2xl object-cover border-2 border-primary/30 shadow-lg shadow-primary/10">
-            {% else %}
-            <div class="w-14 h-14 rounded-2xl bg-primary/10 border-2 border-primary/30 flex items-center justify-center shadow-lg shadow-primary/10">
-                <span class="text-2xl font-bold text-primary">{{ student.name|first|upper }}</span>
+        <!-- Left: Avatar + Info -->
+        <div class="flex items-center gap-md">
+            <!-- Avatar -->
+            <div class="relative flex-shrink-0">
+                {% if student.photo %}
+                <img src="{{ student.photo.url }}" alt="{{ student.name }}" class="w-14 h-14 rounded-2xl object-cover border-2 border-primary/30 shadow-lg shadow-primary/10">
+                {% else %}
+                <div class="w-14 h-14 rounded-2xl bg-primary/10 border-2 border-primary/30 flex items-center justify-center shadow-lg shadow-primary/10">
+                    <span class="text-2xl font-bold text-primary">{{ student.name|first|upper }}</span>
+                </div>
+                {% endif %}
+                <div class="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-success border-2 border-surface-container"></div>
             </div>
-            {% endif %}
-            <!-- Status indicator dot -->
-            <div class="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-success border-2 border-surface-container"></div>
+
+            <!-- Name + Meta -->
+            <div>
+                <div class="flex items-center gap-sm mb-xs flex-wrap">
+                    <h1 class="text-headline-lg font-headline-lg text-on-surface">{{ student.name }}</h1>
+                    <span class="px-2.5 py-0.5 rounded-full text-label-sm font-label-md bg-primary/10 text-primary border border-primary/20">{{ student.year|default:"—" }} Year</span>
+                </div>
+                <div class="flex items-center gap-sm text-body-md text-on-surface/60 flex-wrap">
+                    <span class="flex items-center gap-xs"><span class="material-symbols-outlined text-sm text-on-surface-variant">badge</span> {{ student.roll_no }}</span>
+                    <span class="w-1 h-1 rounded-full bg-outline-variant flex-shrink-0"></span>
+                    <span class="flex items-center gap-xs"><span class="material-symbols-outlined text-sm text-on-surface-variant">domain</span> {{ student.department.name|default:"—" }}</span>
+                    <span class="w-1 h-1 rounded-full bg-outline-variant flex-shrink-0"></span>
+                    <span class="flex items-center gap-xs"><span class="material-symbols-outlined text-sm text-on-surface-variant">mail</span> {{ student.email|default:"—" }}</span>
+                </div>
+            </div>
         </div>
 
-        <div>
-            <div class="flex items-center gap-sm mb-xs">
-                <h1 class="text-headline-lg font-headline-lg text-on-surface">{{ student.name }}</h1>
-                <span class="px-2.5 py-0.5 rounded-full text-label-sm font-label-md bg-primary/10 text-primary border border-primary/20">{{ student.year|default:"—" }} Year</span>
-            </div>
-            <div class="flex items-center gap-sm text-body-md text-on-surface/60 flex-wrap">
-                <span class="flex items-center gap-xs"><span class="material-symbols-outlined text-sm text-on-surface-variant">badge</span> {{ student.roll_no }}</span>
-                <span class="w-1 h-1 rounded-full bg-outline-variant"></span>
-                <span class="flex items-center gap-xs"><span class="material-symbols-outlined text-sm text-on-surface-variant">domain</span> {{ student.department.name|default:"—" }}</span>
-                <span class="w-1 h-1 rounded-full bg-outline-variant"></span>
-                <span class="flex items-center gap-xs"><span class="material-symbols-outlined text-sm text-on-surface-variant">mail</span> {{ student.email|default:"—" }}</span>
-            </div>
-        </div>
-    </div>
-
-    <!-- Quick Stats Badge -->
-    <div class="flex items-center gap-sm">
-        <div class="px-4 py-2 rounded-xl bg-surface-container-high border border-outline-variant/30 text-center">
+        <!-- Right: Attendance Badge -->
+        <div class="px-4 py-2 rounded-xl bg-surface-container-high border border-outline-variant/30 text-center flex-shrink-0">
             <div class="text-headline-sm font-headline-lg text-on-surface">{{ stats.percentage }}%</div>
             <div class="text-label-sm font-label-md text-on-surface/50">Attendance</div>
         </div>
     </div>
 </section>
+
 <!-- Overall Stats -->
 <section class="grid grid-cols-2 md:grid-cols-5 gap-gutter mb-gutter">
     <div class="card-shadow bg-surface-container rounded-xl p-md border border-outline-variant/30 flex flex-col items-center text-center">
@@ -83,7 +85,7 @@
     </div>
 </section>
 
-<!-- Semester 1 (e.g., 3rd Semester for 2nd Year) -->
+<!-- Semester 1 -->
 <section class="card-shadow bg-surface-container rounded-xl border border-outline-variant/30 overflow-hidden mb-gutter">
     <div class="flex items-center gap-sm p-md border-b border-outline-variant/30">
         <span class="material-symbols-outlined text-primary">menu_book</span>
@@ -136,7 +138,7 @@
     </div>
 </section>
 
-<!-- Semester 2 (e.g., 4th Semester for 2nd Year) -->
+<!-- Semester 2 -->
 <section class="card-shadow bg-surface-container rounded-xl border border-outline-variant/30 overflow-hidden mb-gutter">
     <div class="flex items-center gap-sm p-md border-b border-outline-variant/30">
         <span class="material-symbols-outlined text-purple-400">menu_book</span>

@@ -5,6 +5,7 @@
 {% block content %}
 
 <!-- Page Header -->
+<!-- Page Header -->
 <section class="card-shadow bg-surface-container rounded-xl p-md flex flex-col md:flex-row justify-between items-start md:items-center gap-md border border-outline-variant/30">
     <div class="flex items-start gap-sm">
         <div class="p-2.5 bg-primary/10 rounded-lg mt-1">
@@ -25,10 +26,14 @@
             <span class="material-symbols-outlined text-sm">list</span>
             Exam Types
         </a>
+        
+        <!-- 🔒 ADMIN ONLY: Hide Calculate SGPA button -->
+        {% if teacher.is_teacher_admin %}
         <a href="{% url 'calculate_semester_grades' %}" class="flex items-center gap-xs px-4 py-2.5 bg-primary-container text-on-primary rounded-xl font-bold shadow-md hover:opacity-90 transition-all active:scale-95">
             <span class="material-symbols-outlined text-sm">functions</span>
             Calculate SGPA
         </a>
+        {% endif %}
     </div>
 </section>
 
@@ -106,12 +111,19 @@
                             <span class="text-body-md font-bold text-on-surface">{{ r.student.name }}</span>
                         </div>
                     </td>
-                    <td class="px-md py-3 text-body-md text-on-surface-variant">{{ r.subject.subject_name }}</td>
+                    
+                    <!-- FIXED: Subject - bright off-white, clearly visible -->
+                    <td class="px-md py-3 text-body-md" style="color: #e2e8f0; font-weight: 500;">
+                        {{ r.subject.subject_name }}
+                    </td>
+                    
+                    <!-- FIXED: Exam badge - brighter purple tint, visible text -->
                     <td class="px-md py-3">
-                        <span class="inline-flex items-center gap-xs px-3 py-1 bg-surface-container-high text-on-surface-variant rounded-full text-label-md font-label-md border border-outline-variant/30">
+                        <span style="display: inline-flex; align-items: center; gap: 4px; padding: 6px 14px; background: rgba(99,102,241,0.15); color: #a5b4fc; border-radius: 20px; font-size: 12px; font-weight: 600; border: 1px solid rgba(99,102,241,0.3);">
                             {{ r.exam_type.name }}
                         </span>
                     </td>
+                    
                     <td class="px-md py-3 text-center">
                         <span class="text-body-md font-bold text-success">{{ r.marks_obtained }}</span>
                         <span class="text-body-md text-on-surface/40">/{{ r.raw_max_marks }}</span>

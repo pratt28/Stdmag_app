@@ -94,6 +94,7 @@ class Student(models.Model):
     password_hash = models.CharField(max_length=128, blank=True, null=True)
     is_student_active = models.BooleanField(default=True)
     last_login = models.DateTimeField(null=True, blank=True)
+    
     def set_password(self, raw_password):
         import hashlib
         self.password_hash = hashlib.sha256(raw_password.encode()).hexdigest()
@@ -284,3 +285,18 @@ class TeacherSubject(models.Model):
     
     def __str__(self):
         return f"{self.teacher.name} - {self.subject.subject_name}"
+    
+    
+
+
+
+class AlertLog(models.Model):
+    student = models.ForeignKey(Student, on_delete=models.CASCADE, related_name='alert_logs')
+    status = models.CharField(max_length=10, choices=[('sent','Sent'),('failed','Failed')], default='pending')
+    subject = models.CharField(max_length=200)
+    message = models.TextField()
+    error_message = models.TextField(blank=True)
+    sent_at = models.DateTimeField(auto_now_add=True)
+    
+    class Meta:
+        ordering = ['-sent_at']

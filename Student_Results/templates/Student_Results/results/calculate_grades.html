@@ -48,22 +48,34 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-md">
                     <!-- Semester -->
                     <div class="space-y-xs">
-                        <label class="block text-label-md font-label-md text-on-surface/80">
+                        <label for="id_semester" class="block text-label-md font-label-md text-on-surface/80">
                             Semester <span class="text-error">*</span>
                         </label>
                         <div class="relative">
-                            {{ form.semester }}
+                            <!-- FIXED: Manual select with dark styling -->
+                            <select name="semester" id="id_semester" required
+                                class="w-full px-4 py-3 rounded-xl bg-surface-container-high border border-outline-variant/30 text-on-surface text-body-md font-body-md focus:outline-none focus:ring-2 focus:ring-primary/50 appearance-none cursor-pointer">
+                                {% for value, label in form.fields.semester.choices %}
+                                    <option value="{{ value }}" {% if form.semester.value == value %}selected{% endif %}>{{ label }}</option>
+                                {% endfor %}
+                            </select>
                             <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-on-surface/40 pointer-events-none text-lg">expand_more</span>
                         </div>
                     </div>
 
                     <!-- Year -->
                     <div class="space-y-xs">
-                        <label class="block text-label-md font-label-md text-on-surface/80">
+                        <label for="id_year" class="block text-label-md font-label-md text-on-surface/80">
                             Year <span class="text-error">*</span>
                         </label>
                         <div class="relative">
-                            {{ form.year }}
+                            <!-- FIXED: Manual select with dark styling -->
+                            <select name="year" id="id_year" required
+                                class="w-full px-4 py-3 rounded-xl bg-surface-container-high border border-outline-variant/30 text-on-surface text-body-md font-body-md focus:outline-none focus:ring-2 focus:ring-primary/50 appearance-none cursor-pointer">
+                                {% for value, label in form.fields.year.choices %}
+                                    <option value="{{ value }}" {% if form.year.value == value %}selected{% endif %}>{{ label }}</option>
+                                {% endfor %}
+                            </select>
                             <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-on-surface/40 pointer-events-none text-lg">expand_more</span>
                         </div>
                     </div>
@@ -72,12 +84,22 @@
                 {% if teacher.is_teacher_admin %}
                 <!-- Department (Admin only) -->
                 <div class="space-y-xs">
-                    <label class="block text-label-md font-label-md text-on-surface/80">Department</label>
+                    <label for="id_department" class="block text-label-md font-label-md text-on-surface/80">Department</label>
                     <div class="relative">
-                        {{ form.department }}
+                        <!-- FIXED: Manual select with dark styling -->
+                        <select name="department" id="id_department"
+                            class="w-full px-4 py-3 rounded-xl bg-surface-container-high border border-outline-variant/30 text-on-surface text-body-md font-body-md focus:outline-none focus:ring-2 focus:ring-primary/50 appearance-none cursor-pointer">
+                            <option value="">All Departments</option>
+                            {% for value, label in form.fields.department.choices %}
+                                {% if value %}
+                                    <option value="{{ value }}" {% if form.department.value == value %}selected{% endif %}>{{ label }}</option>
+                                {% endif %}
+                            {% endfor %}
+                        </select>
                         <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-on-surface/40 pointer-events-none text-lg">corporate_fare</span>
                     </div>
-                    <p class="text-body-sm text-on-surface/50">Leave blank to calculate for all departments.</p>
+                    <!-- FIXED: Brighter helper text -->
+                    <p class="text-body-sm" style="color: #94a3b8;">Leave blank to calculate for all departments.</p>
                 </div>
                 {% endif %}
 

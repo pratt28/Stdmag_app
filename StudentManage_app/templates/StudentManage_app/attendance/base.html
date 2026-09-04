@@ -668,35 +668,40 @@
         </div>
 
         <!-- Results Section -->
-        <div class="mb-6">
-            <div class="px-5 mb-2 text-label-md font-label-md text-on-surface/40 uppercase tracking-wider sidebar-label">Results</div>
-            
-            <a href="{% url 'result_dashboard' %}" class="sidebar-item {% if request.resolver_match.url_name == 'result_dashboard' %}active{% endif %}">
-                <span class="icon material-symbols-outlined">trending_up</span>
-                <span class="text">Results Dashboard</span>
-            </a>
-            
-            <a href="{% url 'upload_marks' %}" class="sidebar-item {% if request.resolver_match.url_name == 'upload_marks' %}active{% endif %}">
-                <span class="icon material-symbols-outlined">upload_file</span>
-                <span class="text">Upload Marks</span>
-            </a>
-            
-            <a href="{% url 'calculate_semester_grades' %}" class="sidebar-item {% if request.resolver_match.url_name == 'calculate_semester_grades' %}active{% endif %}">
-                <span class="icon material-symbols-outlined">functions</span>
-                <span class="text">Calculate SGPA</span>
-            </a>
+<div class="mb-6">
+    <div class="px-5 mb-2 text-label-md font-label-md text-on-surface/40 uppercase tracking-wider sidebar-label">Results</div>
+    
+    <a href="{% url 'result_dashboard' %}" class="sidebar-item {% if request.resolver_match.url_name == 'result_dashboard' %}active{% endif %}">
+        <span class="icon material-symbols-outlined">trending_up</span>
+        <span class="text">Results Dashboard</span>
+    </a>
+    
+    <a href="{% url 'upload_marks' %}" class="sidebar-item {% if request.resolver_match.url_name == 'upload_marks' %}active{% endif %}">
+        <span class="icon material-symbols-outlined">upload_file</span>
+        <span class="text">Upload Marks</span>
+    </a>
+    
+    <!-- 🔒 ADMIN ONLY: Calculate SGPA -->
+    {% if teacher.is_teacher_admin %}
+    <a href="{% url 'calculate_semester_grades' %}" class="sidebar-item {% if request.resolver_match.url_name == 'calculate_semester_grades' %}active{% endif %}">
+        <span class="icon material-symbols-outlined">functions</span>
+        <span class="text">Calculate SGPA</span>
+    </a>
+    {% endif %}
 
-             
-            <a href="{% url 'exam_type_list' %}" class="sidebar-item {% if request.resolver_match.url_name == 'exam_type_list' %}active{% endif %}">
-                <span class="icon material-symbols-outlined">format_list_bulleted</span>
-                <span class="text">Exam Types</span>
-            </a>
-            
-            <a href="{% url 'semester_grade_list' %}" class="sidebar-item {% if request.resolver_match.url_name == 'semester_grade_listt' %}active{% endif %}">
-                <span class="icon material-symbols-outlined">description</span>
-                <span class="text">Semester Grade Sheets</span>
-            </a>
-        </div>
+    <a href="{% url 'exam_type_list' %}" class="sidebar-item {% if request.resolver_match.url_name == 'exam_type_list' %}active{% endif %}">
+        <span class="icon material-symbols-outlined">format_list_bulleted</span>
+        <span class="text">Exam Types</span>
+    </a>
+    
+    <!-- 🔒 ADMIN ONLY: Semester Grade Sheets -->
+    {% if teacher.is_teacher_admin %}
+    <a href="{% url 'semester_grade_list' %}" class="sidebar-item {% if request.resolver_match.url_name == 'semester_grade_list' %}active{% endif %}">
+        <span class="icon material-symbols-outlined">description</span>
+        <span class="text">Semester Grade Sheets</span>
+    </a>
+    {% endif %}
+</div>
 
      
     </aside>

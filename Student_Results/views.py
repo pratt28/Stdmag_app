@@ -25,6 +25,18 @@ from .grading_utils import (
 )
 
 
+
+def teacher_admin_required(view_func):
+    """Decorator to check if teacher is an admin"""
+    @wraps(view_func)
+    def wrapper(request, *args, **kwargs):
+        teacher = get_teacher(request)
+        if not teacher or not teacher.is_teacher_admin:
+            messages.error(request, "Admin access required.")
+            return redirect('result_dashboard')
+        return view_func(request, *args, **kwargs)
+    return wrapper
+
 def get_teacher(request):
     teacher_id = request.session.get('teacher_id')
     if teacher_id:
@@ -344,6 +356,7 @@ def subject_result_detail(request, subject_id):
 # ==================== CALCULATE & PUBLISH ====================
 
 @teacher_login_required
+@teacher_admin_required
 def calculate_semester_grades(request):
     teacher = get_teacher(request)
     if not teacher:
@@ -381,6 +394,7 @@ def calculate_semester_grades(request):
 
 
 @teacher_login_required
+@teacher_admin_required
 def semester_grade_list(request):
     teacher = get_teacher(request)
     if not teacher:

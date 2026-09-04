@@ -1,511 +1,992 @@
-<!-- NEW PART2 -->
 {% load static %}
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Admin Login</title>
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        
-        body {
-            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-            background: #0f0f1a;
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            position: relative;
-            overflow: hidden;
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family:
+          "Segoe UI",
+          system-ui,
+          -apple-system,
+          sans-serif;
+        background: #0f0f1a;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        overflow: auto;
+      }
+
+      .bg-particles {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+        pointer-events: none;
+      }
+
+      .particle {
+        position: absolute;
+        width: 4px;
+        height: 4px;
+        background: rgba(99, 102, 241, 0.3);
+        border-radius: 50%;
+        animation: float 15s infinite ease-in-out;
+      }
+
+      .particle:nth-child(1) {
+        left: 10%;
+        top: 20%;
+        animation-delay: 0s;
+        animation-duration: 12s;
+      }
+      .particle:nth-child(2) {
+        left: 20%;
+        top: 80%;
+        animation-delay: 2s;
+        animation-duration: 18s;
+        width: 6px;
+        height: 6px;
+      }
+      .particle:nth-child(3) {
+        left: 70%;
+        top: 10%;
+        animation-delay: 4s;
+        animation-duration: 14s;
+      }
+      .particle:nth-child(4) {
+        left: 80%;
+        top: 60%;
+        animation-delay: 1s;
+        animation-duration: 16s;
+        width: 3px;
+        height: 3px;
+      }
+      .particle:nth-child(5) {
+        left: 40%;
+        top: 40%;
+        animation-delay: 6s;
+        animation-duration: 20s;
+        width: 5px;
+        height: 5px;
+      }
+      .particle:nth-child(6) {
+        left: 90%;
+        top: 30%;
+        animation-delay: 3s;
+        animation-duration: 13s;
+      }
+      .particle:nth-child(7) {
+        left: 15%;
+        top: 50%;
+        animation-delay: 5s;
+        animation-duration: 17s;
+        width: 4px;
+        height: 4px;
+      }
+      .particle:nth-child(8) {
+        left: 60%;
+        top: 85%;
+        animation-delay: 7s;
+        animation-duration: 15s;
+      }
+
+      @keyframes float {
+        0%,
+        100% {
+          transform: translateY(0) translateX(0);
+          opacity: 0.3;
         }
-        
-        /* Animated background particles */
-        .bg-particles {
-            position: absolute;
-            inset: 0;
-            overflow: hidden;
-            pointer-events: none;
+        25% {
+          transform: translateY(-30px) translateX(10px);
+          opacity: 0.6;
         }
-        
-        .particle {
-            position: absolute;
-            width: 4px;
-            height: 4px;
-            background: rgba(99,102,241,0.3);
-            border-radius: 50%;
-            animation: float 15s infinite ease-in-out;
+        50% {
+          transform: translateY(-60px) translateX(-10px);
+          opacity: 0.4;
         }
-        
-        .particle:nth-child(1) { left: 10%; top: 20%; animation-delay: 0s; animation-duration: 12s; }
-        .particle:nth-child(2) { left: 20%; top: 80%; animation-delay: 2s; animation-duration: 18s; width: 6px; height: 6px; }
-        .particle:nth-child(3) { left: 70%; top: 10%; animation-delay: 4s; animation-duration: 14s; }
-        .particle:nth-child(4) { left: 80%; top: 60%; animation-delay: 1s; animation-duration: 16s; width: 3px; height: 3px; }
-        .particle:nth-child(5) { left: 40%; top: 40%; animation-delay: 6s; animation-duration: 20s; width: 5px; height: 5px; }
-        .particle:nth-child(6) { left: 90%; top: 30%; animation-delay: 3s; animation-duration: 13s; }
-        .particle:nth-child(7) { left: 15%; top: 50%; animation-delay: 5s; animation-duration: 17s; width: 4px; height: 4px; }
-        .particle:nth-child(8) { left: 60%; top: 85%; animation-delay: 7s; animation-duration: 15s; }
-        
-        @keyframes float {
-            0%, 100% { transform: translateY(0) translateX(0); opacity: 0.3; }
-            25% { transform: translateY(-30px) translateX(10px); opacity: 0.6; }
-            50% { transform: translateY(-60px) translateX(-10px); opacity: 0.4; }
-            75% { transform: translateY(-30px) translateX(15px); opacity: 0.7; }
+        75% {
+          transform: translateY(-30px) translateX(15px);
+          opacity: 0.7;
         }
-        
-        /* Glow orbs */
-        .glow-orb {
-            position: absolute;
-            border-radius: 50%;
-            filter: blur(80px);
-            opacity: 0.15;
-            pointer-events: none;
-            animation: pulse-glow 8s infinite ease-in-out;
+      }
+
+      .glow-orb {
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(80px);
+        opacity: 0.15;
+        pointer-events: none;
+        animation: pulse-glow 8s infinite ease-in-out;
+      }
+
+      .glow-orb-1 {
+        width: 300px;
+        height: 300px;
+        background: #4f46e5;
+        top: -100px;
+        left: -100px;
+      }
+      .glow-orb-2 {
+        width: 250px;
+        height: 250px;
+        background: #7c3aed;
+        bottom: -80px;
+        right: -80px;
+        animation-delay: 4s;
+      }
+
+      @keyframes pulse-glow {
+        0%,
+        100% {
+          transform: scale(1);
+          opacity: 0.12;
         }
-        
-        .glow-orb-1 {
-            width: 300px; height: 300px;
-            background: #4f46e5;
-            top: -100px; left: -100px;
+        50% {
+          transform: scale(1.2);
+          opacity: 0.2;
         }
-        
-        .glow-orb-2 {
-            width: 250px; height: 250px;
-            background: #7c3aed;
-            bottom: -80px; right: -80px;
-            animation-delay: 4s;
+      }
+
+      .login-card {
+        background: rgba(26, 26, 46, 0.85);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border: 1px solid rgba(45, 45, 68, 0.6);
+        border-radius: 20px;
+        padding: 48px 40px;
+        width: 100%;
+        max-width: 420px;
+        margin: 24px;
+        box-shadow:
+          0 0 0 1px rgba(99, 102, 241, 0.05),
+          0 20px 60px rgba(0, 0, 0, 0.5);
+        position: relative;
+        z-index: 1;
+        animation: card-enter 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        opacity: 0;
+        transform: translateY(40px) scale(0.96);
+      }
+
+      @keyframes card-enter {
+        to {
+          opacity: 1;
+          transform: translateY(0) scale(1);
         }
-        
-        @keyframes pulse-glow {
-            0%, 100% { transform: scale(1); opacity: 0.12; }
-            50% { transform: scale(1.2); opacity: 0.2; }
+      }
+
+
+
+      .login-header {
+        text-align: center;
+        margin-bottom: 32px;
+        animation: fade-up 0.6s ease-out 0.3s both;
+      }
+
+      @keyframes fade-up {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
         }
-        
-        .login-card {
-            background: rgba(26,26,46,0.85);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            border: 1px solid rgba(45,45,68,0.6);
-            border-radius: 20px;
-            padding: 48px 40px;
-            width: 100%;
-            max-width: 420px;
-            margin: 24px;
-            box-shadow: 0 0 0 1px rgba(99,102,241,0.05), 0 20px 60px rgba(0,0,0,0.5);
-            position: relative;
-            z-index: 1;
-            animation: card-enter 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-            opacity: 0;
-            transform: translateY(40px) scale(0.96);
+        to {
+          opacity: 1;
+          transform: translateY(0);
         }
-        
-        @keyframes card-enter {
-            to { opacity: 1; transform: translateY(0) scale(1); }
+      }
+
+      .logo-ring {
+        width: 72px;
+        height: 72px;
+        margin: 0 auto 24px;
+        position: relative;
+      }
+
+      .logo-ring::before {
+        content: "";
+        position: absolute;
+        inset: -4px;
+        border-radius: 50%;
+        background: conic-gradient(from 0deg, #4f46e5, #7c3aed, #4f46e5);
+        animation: spin-ring 3s linear infinite;
+        opacity: 0.6;
+      }
+
+      @keyframes spin-ring {
+        to {
+          transform: rotate(360deg);
         }
-        
-        /* NEW: Student Portal Button at Top */
-        .portal-switch {
-            text-align: center;
-            margin-bottom: 24px;
-            animation: fade-up 0.6s ease-out 0.25s both;
+      }
+
+      .logo-inner {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        background: #1a1a2e;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 2px solid #2d2d44;
+        z-index: 1;
+      }
+
+      .logo-inner svg {
+        width: 32px;
+        height: 32px;
+        color: #818cf8;
+      }
+
+      .admin-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: rgba(99, 102, 241, 0.1);
+        color: #818cf8;
+        padding: 6px 16px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+        margin-bottom: 16px;
+        border: 1px solid rgba(99, 102, 241, 0.15);
+        animation: fade-up 0.6s ease-out 0.4s both;
+      }
+
+      .login-header h1 {
+        color: #f1f5f9;
+        font-size: 28px;
+        font-weight: 700;
+        margin-bottom: 8px;
+        animation: fade-up 0.6s ease-out 0.5s both;
+      }
+      .login-header p {
+        color: #94a3b8;
+        font-size: 14px;
+        animation: fade-up 0.6s ease-out 0.6s both;
+      }
+
+      .form-group {
+        margin-bottom: 20px;
+        animation: fade-up 0.6s ease-out 0.7s both;
+      }
+
+      .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        color: #cbd5e1;
+        font-size: 13px;
+        font-weight: 500;
+      }
+
+      .input-wrapper {
+        position: relative;
+      }
+
+      .input-wrapper svg {
+        position: absolute;
+        left: 14px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 18px;
+        height: 18px;
+        color: #475569;
+        transition: color 0.3s;
+        pointer-events: none;
+      }
+
+      .form-group input {
+        width: 100%;
+        padding: 12px 16px 12px 44px;
+        background: rgba(15, 15, 26, 0.8);
+        border: 1.5px solid #2d2d44;
+        border-radius: 12px;
+        color: #f1f5f9;
+        font-size: 15px;
+        transition: all 0.3s ease;
+        outline: none;
+      }
+
+      .form-group input::placeholder {
+        color: #475569;
+      }
+
+      .form-group input:focus {
+        border-color: #6366f1;
+        box-shadow:
+          0 0 0 4px rgba(99, 102, 241, 0.1),
+          0 0 20px rgba(99, 102, 241, 0.05);
+        background: rgba(15, 15, 26, 1);
+      }
+
+      .form-group input:focus + svg,
+      .input-wrapper:focus-within svg {
+        color: #818cf8;
+      }
+
+      /* ====== BUTTON ====== */
+      .btn-login {
+        width: 100%;
+        height: 50px;
+        padding: 14px;
+        background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);
+        color: white;
+        border: none;
+        border-radius: 12px;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        margin-top: 8px;
+        position: relative;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+      }
+
+      .btn-login:hover {
+        background: linear-gradient(135deg, #4338ca 0%, #4f46e5 100%);
+        transform: translateY(-2px);
+        box-shadow: 0 10px 30px rgba(79, 70, 229, 0.4);
+      }
+
+      .btn-login:active {
+        transform: translateY(0);
+      }
+
+      /* LOADING STATE */
+      .btn-login.authenticating {
+        width: 50px;
+        height: 50px;
+        padding: 0;
+        border-radius: 50%;
+        margin: 8px auto 0;
+        background: #1a1a2e;
+        border: 2.5px solid rgba(99, 102, 241, 0.25);
+        box-shadow:
+          0 0 30px rgba(99, 102, 241, 0.25),
+          inset 0 0 15px rgba(99, 102, 241, 0.05);
+        pointer-events: none;
+        display: block;
+        animation: btn-shrink 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55)
+          forwards;
+        position: relative;
+      }
+
+      @keyframes btn-shrink {
+        0% {
+          width: 100%;
+          border-radius: 12px;
         }
-        
-        .portal-switch .student-btn {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            background: rgba(34,197,94,0.1);
-            color: #86efac;
-            padding: 10px 20px;
-            border-radius: 10px;
-            text-decoration: none;
-            font-size: 13px;
-            font-weight: 600;
-            border: 1px solid rgba(34,197,94,0.2);
-            transition: all 0.3s ease;
+        60% {
+          width: 60px;
+          border-radius: 20px;
         }
-        
-        .portal-switch .student-btn:hover {
-            background: rgba(34,197,94,0.18);
-            transform: translateY(-1px);
-            box-shadow: 0 4px 15px rgba(34,197,94,0.15);
+        100% {
+          width: 50px;
+          border-radius: 50%;
         }
-        
-        .portal-switch .student-btn svg {
-            width: 16px;
-            height: 16px;
+      }
+
+      .btn-text {
+        display: inline-block;
+        transition: all 0.25s ease;
+      }
+      .btn-login.authenticating .btn-text {
+        opacity: 0;
+        transform: scale(0.6);
+      }
+
+      .btn-loader {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        transform: scale(0.3);
+        transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) 0.15s;
+        pointer-events: none;
+      }
+
+      .btn-login.authenticating .btn-loader {
+        opacity: 1;
+        transform: scale(1);
+      }
+
+      .spinner-svg {
+        width: 28px;
+        height: 28px;
+        animation: svg-spin 1s linear infinite;
+      }
+      .spinner-track {
+        stroke: rgba(99, 102, 241, 0.15);
+      }
+      .spinner-head {
+        stroke: #818cf8;
+        stroke-linecap: round;
+        stroke-dasharray: 80, 200;
+        stroke-dashoffset: 0;
+        animation: dash 1.5s ease-in-out infinite;
+        filter: drop-shadow(0 0 4px rgba(129, 140, 248, 0.6));
+      }
+
+      @keyframes svg-spin {
+        to {
+          transform: rotate(360deg);
         }
-        
-        .login-header {
-            text-align: center;
-            margin-bottom: 32px;
-            animation: fade-up 0.6s ease-out 0.3s both;
+      }
+      @keyframes dash {
+        0% {
+          stroke-dasharray: 1, 200;
+          stroke-dashoffset: 0;
         }
-        
-        @keyframes fade-up {
-            from { opacity: 0; transform: translateY(20px); }
-            to { opacity: 1; transform: translateY(0); }
+        50% {
+          stroke-dasharray: 89, 200;
+          stroke-dashoffset: -35;
         }
-        
-        .logo-ring {
-            width: 72px;
-            height: 72px;
-            margin: 0 auto 24px;
-            position: relative;
+        100% {
+          stroke-dasharray: 89, 200;
+          stroke-dashoffset: -124;
         }
-        
-        .logo-ring::before {
-            content: '';
-            position: absolute;
-            inset: -4px;
-            border-radius: 50%;
-            background: conic-gradient(from 0deg, #4f46e5, #7c3aed, #4f46e5);
-            animation: spin-ring 3s linear infinite;
-            opacity: 0.6;
+      }
+
+      /* AUTHENTICATING LABEL */
+      .auth-label {
+        text-align: center;
+        margin-top: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        color: #818cf8;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        opacity: 0;
+        transform: translateY(10px);
+        transition: all 0.5s ease 0.4s;
+        pointer-events: none;
+      }
+
+      .auth-label.visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      .auth-label::after {
+        content: "";
+        animation: dot-blink 1.4s infinite;
+      }
+
+      @keyframes dot-blink {
+        0% {
+          content: "";
         }
-        
-        @keyframes spin-ring {
-            to { transform: rotate(360deg); }
+        25% {
+          content: ".";
         }
-        
-        .logo-inner {
-            position: relative;
-            width: 100%;
-            height: 100%;
-            background: #1a1a2e;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border: 2px solid #2d2d44;
-            z-index: 1;
+        50% {
+          content: "..";
         }
-        
-        .logo-inner svg {
-            width: 32px;
-            height: 32px;
-            color: #818cf8;
+        75% {
+          content: "...";
         }
-        
-        .admin-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            background: rgba(99,102,241,0.1);
-            color: #818cf8;
-            padding: 6px 16px;
-            border-radius: 20px;
-            font-size: 12px;
-            font-weight: 600;
-            letter-spacing: 0.5px;
-            margin-bottom: 16px;
-            border: 1px solid rgba(99,102,241,0.15);
-            animation: fade-up 0.6s ease-out 0.4s both;
+        100% {
+          content: "";
         }
-        
-        .login-header h1 {
-            color: #f1f5f9;
-            font-size: 28px;
-            font-weight: 700;
-            margin-bottom: 8px;
-            animation: fade-up 0.6s ease-out 0.5s both;
+      }
+
+      /* CARD AUTH STATE */
+      .login-card.authing {
+        border-color: rgba(99, 102, 241, 0.25);
+        box-shadow:
+          0 0 0 1px rgba(99, 102, 241, 0.08),
+          0 20px 60px rgba(0, 0, 0, 0.5),
+          0 0 50px rgba(99, 102, 241, 0.12);
+        transition:
+          border-color 0.5s ease,
+          box-shadow 0.5s ease;
+      }
+
+      .login-card.authing .form-group input,
+      .login-card.authing .form-group label {
+        opacity: 0.35;
+        pointer-events: none;
+        transition: opacity 0.4s ease;
+      }
+
+      /* ====== FAILURE STATES ====== */
+      .alert-error {
+        background: rgba(239, 68, 68, 0.1);
+        color: #fca5a5;
+        border-color: #ef4444;
+        animation:
+          error-drop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1),
+          error-pulse 2s ease-in-out infinite;
+      }
+
+      @keyframes error-drop {
+        0% {
+          opacity: 0;
+          transform: translateY(-20px) scale(0.95);
         }
-        
-        .login-header p {
-            color: #94a3b8;
-            font-size: 14px;
-            animation: fade-up 0.6s ease-out 0.6s both;
+        100% {
+          opacity: 1;
+          transform: translateY(0) scale(1);
         }
-        
-        .form-group {
-            margin-bottom: 20px;
-            animation: fade-up 0.6s ease-out 0.7s both;
+      }
+
+      @keyframes error-pulse {
+        0%,
+        100% {
+          box-shadow: 0 0 0 rgba(239, 68, 68, 0);
         }
-        
-        .form-group label {
-            display: block;
-            margin-bottom: 8px;
-            color: #cbd5e1;
-            font-size: 13px;
-            font-weight: 500;
+        50% {
+          box-shadow: 0 0 20px rgba(239, 68, 68, 0.15);
         }
-        
-        .input-wrapper {
-            position: relative;
+      }
+
+      /* CRITICAL FIX: use transition + transform for shake instead of animation override */
+      .login-card.fail-shake {
+        border-color: rgba(239, 68, 68, 0.5);
+        box-shadow:
+          0 0 0 1px rgba(239, 68, 68, 0.1),
+          0 20px 60px rgba(0, 0, 0, 0.5),
+          0 0 40px rgba(239, 68, 68, 0.15);
+        animation: card-shake 0.5s ease-in-out;
+      }
+
+      @keyframes card-shake {
+        0%,
+        100% {
+          transform: translateX(0);
         }
-        
-        .input-wrapper svg {
-            position: absolute;
-            left: 14px;
-            top: 50%;
-            transform: translateY(-50%);
-            width: 18px;
-            height: 18px;
-            color: #475569;
-            transition: color 0.3s;
-            pointer-events: none;
+        15% {
+          transform: translateX(-10px);
         }
-        
-        .form-group input {
-            width: 100%;
-            padding: 12px 16px 12px 44px;
-            background: rgba(15,15,26,0.8);
-            border: 1.5px solid #2d2d44;
-            border-radius: 12px;
-            color: #f1f5f9;
-            font-size: 15px;
-            transition: all 0.3s ease;
-            outline: none;
+        30% {
+          transform: translateX(8px);
         }
-        
-        .form-group input::placeholder {
-            color: #475569;
+        45% {
+          transform: translateX(-6px);
         }
-        
-        .form-group input:focus {
-            border-color: #6366f1;
-            box-shadow: 0 0 0 4px rgba(99,102,241,0.1), 0 0 20px rgba(99,102,241,0.05);
-            background: rgba(15,15,26,1);
+        60% {
+          transform: translateX(4px);
         }
-        
-        .form-group input:focus + svg,
-        .input-wrapper:focus-within svg {
-            color: #818cf8;
+        75% {
+          transform: translateX(-2px);
         }
-        
-        .btn-login {
-            width: 100%;
-            padding: 14px;
-            background: #4f46e5;
-            color: white;
-            border: none;
-            border-radius: 12px;
-            font-size: 15px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            margin-top: 8px;
-            position: relative;
-            overflow: hidden;
-            animation: fade-up 0.6s ease-out 0.8s both;
+      }
+
+      .form-group.input-error input {
+        border-color: #ef4444;
+        box-shadow:
+          0 0 0 4px rgba(239, 68, 68, 0.1),
+          0 0 20px rgba(239, 68, 68, 0.1);
+        animation: input-error-pulse 1.5s ease-in-out infinite;
+      }
+
+      .form-group.input-error label {
+        color: #fca5a5;
+      }
+
+      @keyframes input-error-pulse {
+        0%,
+        100% {
+          box-shadow:
+            0 0 0 4px rgba(239, 68, 68, 0.1),
+            0 0 20px rgba(239, 68, 68, 0.05);
         }
-        
-        .btn-login::before {
-            content: '';
-            position: absolute;
-            top: 0; left: -100%;
-            width: 100%; height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
-            transition: left 0.5s;
+        50% {
+          box-shadow:
+            0 0 0 4px rgba(239, 68, 68, 0.15),
+            0 0 25px rgba(239, 68, 68, 0.12);
         }
-        
-        .btn-login:hover::before {
-            left: 100%;
+      }
+
+      .logo-ring.fail-red::before {
+        background: conic-gradient(from 0deg, #ef4444, #dc2626, #ef4444);
+        animation: spin-ring 0.6s linear infinite;
+      }
+
+      .logo-inner.fail-red {
+        border-color: rgba(239, 68, 68, 0.5);
+        animation: inner-red-pulse 1s ease-in-out infinite;
+      }
+
+      .logo-inner.fail-red svg {
+        color: #fca5a5;
+      }
+
+      @keyframes inner-red-pulse {
+        0%,
+        100% {
+          box-shadow: 0 0 0 rgba(239, 68, 68, 0);
         }
-        
-        .btn-login:hover {
-            background: #4338ca;
-            transform: translateY(-2px);
-            box-shadow: 0 8px 25px rgba(79,70,229,0.35);
+        50% {
+          box-shadow: 0 0 15px rgba(239, 68, 68, 0.3);
         }
-        
-        .btn-login:active {
-            transform: translateY(0);
-        }
-        
-        .messages {
-            margin-bottom: 20px;
-            animation: fade-up 0.6s ease-out 0.65s both;
-        }
-        
-        .alert {
-            padding: 12px 16px;
-            border-radius: 10px;
-            margin-bottom: 10px;
-            font-size: 13px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            border-left: 3px solid;
-            animation: shake 0.5s ease-out;
-        }
-        
-        @keyframes shake {
-            0%, 100% { transform: translateX(0); }
-            20% { transform: translateX(-5px); }
-            40% { transform: translateX(5px); }
-            60% { transform: translateX(-3px); }
-            80% { transform: translateX(3px); }
-        }
-        
-        .alert-error {
-            background: rgba(239,68,68,0.08);
-            color: #fca5a5;
-            border-color: #ef4444;
-        }
-        
-        .alert-success {
-            background: rgba(34,197,94,0.08);
-            color: #86efac;
-            border-color: #22c55e;
-        }
-        
-        .alert-info {
-            background: rgba(59,130,246,0.08);
-            color: #93c5fd;
-            border-color: #3b82f6;
-        }
-        
-        .teacher-link {
-            text-align: center;
-            margin-top: 24px;
-            padding-top: 20px;
-            border-top: 1px solid rgba(45,45,68,0.5);
-            animation: fade-up 0.6s ease-out 0.9s both;
-        }
-        
-        .teacher-link a {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            color: #94a3b8;
-            text-decoration: none;
-            font-size: 13px;
-            font-weight: 500;
-            transition: all 0.3s;
-            padding: 8px 16px;
-            border-radius: 8px;
-        }
-        
-        .teacher-link a:hover {
-            color: #818cf8;
-            background: rgba(99,102,241,0.08);
-        }
-        
-        .teacher-link a svg {
-            width: 16px;
-            height: 16px;
-            transition: transform 0.3s;
-        }
-        
-        .teacher-link a:hover svg:last-child {
-            transform: translateX(4px);
-        }
-        
-        .card-glow-line {
-            position: absolute;
-            bottom: 0;
-            left: 10%;
-            right: 10%;
-            height: 1px;
-            background: linear-gradient(90deg, transparent, rgba(99,102,241,0.3), transparent);
-            border-radius: 1px;
-        }
+      }
+
+      .messages {
+        margin-bottom: 20px;
+        animation: fade-up 0.6s ease-out 0.65s both;
+      }
+
+      .alert {
+        padding: 12px 16px;
+        border-radius: 10px;
+        margin-bottom: 10px;
+        font-size: 13px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        border-left: 3px solid;
+      }
+
+      .alert-success {
+        background: rgba(34, 197, 94, 0.08);
+        color: #86efac;
+        border-color: #22c55e;
+      }
+      .alert-info {
+        background: rgba(59, 130, 246, 0.08);
+        color: #93c5fd;
+        border-color: #3b82f6;
+      }
+
+      .teacher-link {
+        text-align: center;
+        margin-top: 24px;
+        padding-top: 20px;
+        border-top: 1px solid rgba(45, 45, 68, 0.5);
+        animation: fade-up 0.6s ease-out 0.9s both;
+      }
+
+      .teacher-link a {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: #94a3b8;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 500;
+        transition: all 0.3s;
+        padding: 8px 16px;
+        border-radius: 8px;
+      }
+
+      .teacher-link a:hover {
+        color: #818cf8;
+        background: rgba(99, 102, 241, 0.08);
+      }
+
+      .teacher-link a svg {
+        width: 16px;
+        height: 16px;
+        transition: transform 0.3s;
+      }
+      .teacher-link a:hover svg:last-child {
+        transform: translateX(4px);
+      }
+
+      .card-glow-line {
+        position: absolute;
+        bottom: 0;
+        left: 10%;
+        right: 10%;
+        height: 1px;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          rgba(99, 102, 241, 0.3),
+          transparent
+        );
+        border-radius: 1px;
+      }
+
+
+
+ /* When page reloads with errors, show everything instantly — no blank screen */
+.login-card.has-errors {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+}
+
+/* Disable entrance animations on specific elements only */
+.login-card.has-errors .portal-switch,
+.login-card.has-errors .login-header,
+.login-card.has-errors .login-header *,
+.login-card.has-errors .form-group,
+.login-card.has-errors .btn-login,
+.login-card.has-errors .teacher-link,
+.login-card.has-errors .messages,
+.login-card.has-errors .card-glow-line {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+}
+
+/* Keep auth-label hidden unless actively authenticating */
+.login-card.has-errors .auth-label:not(.visible) {
+    opacity: 0 !important;
+    transform: translateY(10px) !important;
+}
+
+/* Re-enable error animations */
+.login-card.has-errors.fail-shake {
+    animation: card-shake 0.5s ease-in-out !important;
+}
+.login-card.has-errors .logo-ring.fail-red::before {
+    animation: spin-ring 0.6s linear infinite !important;
+}
+.login-card.has-errors .logo-inner.fail-red {
+    animation: inner-red-pulse 1s ease-in-out infinite !important;
+}
+.login-card.has-errors .form-group.input-error input {
+    animation: input-error-pulse 1.5s ease-in-out infinite !important;
+}
+.login-card.has-errors .alert-error {
+    animation: error-drop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), error-pulse 2s ease-in-out infinite !important;
+}
     </style>
-</head>
-<body>
+  </head>
+  <body>
     <div class="bg-particles">
-        <div class="particle"></div>
-        <div class="particle"></div>
-        <div class="particle"></div>
-        <div class="particle"></div>
-        <div class="particle"></div>
-        <div class="particle"></div>
-        <div class="particle"></div>
-        <div class="particle"></div>
+      <div class="particle"></div>
+      <div class="particle"></div>
+      <div class="particle"></div>
+      <div class="particle"></div>
+      <div class="particle"></div>
+      <div class="particle"></div>
+      <div class="particle"></div>
+      <div class="particle"></div>
     </div>
     <div class="glow-orb glow-orb-1"></div>
     <div class="glow-orb glow-orb-2"></div>
-    
-    <div class="login-card">
-        <!-- NEW: Student Portal Button -->
-        <div class="portal-switch">
-            <a href="{% url 'student_portal_login' %}" class="student-btn">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
-                    <path d="M6 12v5c3 3 9 3 12 0v-5"/>
-                </svg>
-                Student Portal
-            </a>
+
+    <div class="login-card {% if form.errors or messages %}has-errors{% endif %}">
+      
+      <div class="login-header">
+        <div class="logo-ring">
+          <div class="logo-inner">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M12 2L2 7l10 5 10-5-10-5z" />
+              <path d="M2 17l10 5 10-5" />
+              <path d="M2 12l10 5 10-5" />
+            </svg>
+          </div>
         </div>
-        
-        <div class="login-header">
-            <div class="logo-ring">
-                <div class="logo-inner">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M12 2L2 7l10 5 10-5-10-5z"/>
-                        <path d="M2 17l10 5 10-5"/>
-                        <path d="M2 12l10 5 10-5"/>
-                    </svg>
-                </div>
-            </div>
-            <div class="admin-badge">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-                </svg>
-                ADMIN PORTAL
-            </div>
-            <h1>Admin Login</h1>
-            <p>University Management System</p>
+        <div class="admin-badge">
+          <svg
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+          </svg>
+          ADMIN PORTAL
         </div>
-        
-        {% comment %} {% if messages %}
-        <div class="messages">
-            {% for message in messages %}
-            <div class="alert alert-{{ message.tags }}">{{ message }}</div>
-            {% endfor %}
+        <h1>Admin Login</h1>
+        <p>University Management System</p>
+      </div>
+
+      {% if messages %}
+      <div class="messages" id="msgBox">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+      </div>
+      {% elif form.errors %}
+      <div class="messages" id="msgBox">
+        <div class="alert alert-error">Invalid username or password</div>
+      </div>
+      {% endif %}
+      <form method="post" action="{% url 'login' %}" id="loginForm">
+        {% csrf_token %} {% if request.GET.next %}
+        <input type="hidden" name="next" value="{{ request.GET.next }}" />
+        {% endif %}
+
+        <div class="form-group">
+          <label for="id_username">Username</label>
+          <div class="input-wrapper">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+              <circle cx="12" cy="7" r="4" />
+            </svg>
+            <input
+              type="text"
+              id="id_username"
+              name="username"
+              placeholder="Enter your username"
+              required
+              autofocus
+            />
+          </div>
         </div>
-        {% endif %} {% endcomment %}
-        
-        <form method="post" action="{% url 'login' %}">
-            {% csrf_token %}
-            
-            {% if request.GET.next %}
-            <input type="hidden" name="next" value="{{ request.GET.next }}">
-            {% endif %}
-            
-            <div class="form-group">
-                <label for="id_username">Username</label>
-                <div class="input-wrapper">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
-                        <circle cx="12" cy="7" r="4"/>
-                    </svg>
-                    <input type="text" id="id_username" name="username" placeholder="Enter your username" required autofocus>
-                </div>
-            </div>
-            
-            <div class="form-group">
-                <label for="id_password">Password</label>
-                <div class="input-wrapper">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
-                        <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
-                    </svg>
-                    <input type="password" id="id_password" name="password" placeholder="Enter your password" required>
-                </div>
-            </div>
-            
-            <button type="submit" class="btn-login">Sign In</button>
-        </form>
-        
-        <div class="teacher-link">
-            <a href="{% url 'teacher_login' %}">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
-                    <circle cx="9" cy="7" r="4"/>
-                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
-                    <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
-                </svg>
-                Teacher Login
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <line x1="5" y1="12" x2="19" y2="12"/>
-                    <polyline points="12 5 19 12 12 19"/>
-                </svg>
-            </a>
+
+        <div class="form-group">
+          <label for="id_password">Password</label>
+          <div class="input-wrapper">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+              <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+            </svg>
+            <input
+              type="password"
+              id="id_password"
+              name="password"
+              placeholder="Enter your password"
+              required
+            />
+          </div>
         </div>
-        
-        <div class="card-glow-line"></div>
+
+        <button type="submit" class="btn-login" id="signInBtn">
+          <span class="btn-text">Sign In</span>
+          <span class="btn-loader">
+            <svg class="spinner-svg" viewBox="0 0 50 50">
+              <circle
+                class="spinner-track"
+                cx="25"
+                cy="25"
+                r="20"
+                fill="none"
+                stroke-width="4"
+              ></circle>
+              <circle
+                class="spinner-head"
+                cx="25"
+                cy="25"
+                r="20"
+                fill="none"
+                stroke-width="4"
+              ></circle>
+            </svg>
+          </span>
+        </button>
+      </form>
+
+      <div class="auth-label" id="authLabel">Authenticating</div>
+
+      <div class="teacher-link">
+        <a href="{% url 'teacher_login' %}">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+            <circle cx="9" cy="7" r="4" />
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+            <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+          </svg>
+          Teacher Login
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <line x1="5" y1="12" x2="19" y2="12" />
+            <polyline points="12 5 19 12 12 19" />
+          </svg>
+        </a>
+      </div>
+
+      <div class="card-glow-line"></div>
     </div>
-</body>
+
+    <script>
+      // ====== AUTHENTICATING LOADING ======
+      document
+        .getElementById("loginForm")
+        .addEventListener("submit", function (e) {
+          const form = this;
+          const btn = document.getElementById("signInBtn");
+          const card = document.querySelector(".login-card");
+          const authLabel = document.getElementById("authLabel");
+          const username = document.getElementById("id_username").value.trim();
+          const password = document.getElementById("id_password").value.trim();
+
+          if (!username || !password) return;
+
+          e.preventDefault();
+
+          btn.classList.add("authenticating");
+          card.classList.add("authing");
+          authLabel.classList.add("visible");
+
+          setTimeout(function () {
+            form.submit();
+          }, 800);
+        });
+
+      // ====== FAILURE ANIMATION ON PAGE LOAD ======
+      document.addEventListener("DOMContentLoaded", function () {
+        const errorAlert = document.querySelector(".alert-error");
+        if (!errorAlert) return;
+
+        const card = document.querySelector(".login-card");
+        const logoRing = document.querySelector(".logo-ring");
+        const logoInner = document.querySelector(".logo-inner");
+        const formGroups = document.querySelectorAll(".form-group");
+
+        card.classList.add("fail-shake");
+        logoRing.classList.add("fail-red");
+        logoInner.classList.add("fail-red");
+        formGroups.forEach((g) => g.classList.add("input-error"));
+
+        setTimeout(() => {
+          card.classList.remove("fail-shake");
+          logoRing.classList.remove("fail-red");
+          logoInner.classList.remove("fail-red");
+          formGroups.forEach((g) => g.classList.remove("input-error"));
+        }, 2500);
+      });
+    </script>
+  </body>
 </html>

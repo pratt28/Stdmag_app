@@ -1278,6 +1278,13 @@
             <span id="expiry-text">Expires in {{ expires_in }} minutes</span>
         </div>
     </div>
+    {% comment %} <div class="mb-4 p-3 bg-blue-50 border border-blue-200 rounded-lg">
+    <p class="text-sm text-blue-800">
+        <span class="font-bold">Session:</span> {{ session.subject.name }}<br>
+        <span class="font-bold">Eligible:</span> 
+        {{ session.subject.department.name }} — {{ session.subject.year }} Year students only
+    </p>
+</div> {% endcomment %}
 
     <script>
     const expiresInMinutes = {{ expires_in|default:15 }};

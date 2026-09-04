@@ -26,7 +26,6 @@
 
 <!-- KPI Row -->
 <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter">
-    <!-- Students KPI -->
     <a href="{% url 'student_list' %}" class="card-shadow bg-[#1e1e2e] rounded-xl p-md border-b-4 border-indigo-500 hover:translate-y-[-2px] transition-transform">
         <div class="flex items-center justify-between mb-xs">
             <div class="p-3 bg-indigo-500 text-white rounded-xl">
@@ -37,7 +36,6 @@
         <div class="text-headline-lg font-headline-lg text-on-surface">{{ total_students|default:"0" }}</div>
         <div class="text-label-md font-label-md text-on-surface/50 uppercase tracking-wider">Total Students</div>
     </a>
-    <!-- Departments KPI -->
     <a href="{% url 'department_list' %}" class="card-shadow bg-[#1b2521] rounded-xl p-md border-b-4 border-emerald-500 hover:translate-y-[-2px] transition-transform">
         <div class="flex items-center justify-between mb-xs">
             <div class="p-3 bg-emerald-500 text-white rounded-xl">
@@ -47,7 +45,6 @@
         <div class="text-headline-lg font-headline-lg text-on-surface">{{ total_departments|default:"0" }}</div>
         <div class="text-label-md font-label-md text-on-surface/50 uppercase tracking-wider">Total Departments</div>
     </a>
-    <!-- Subjects KPI -->
     <a href="{% url 'subject_list' %}" class="card-shadow bg-[#2a2118] rounded-xl p-md border-b-4 border-orange-500 hover:translate-y-[-2px] transition-transform">
         <div class="flex items-center justify-between mb-xs">
             <div class="p-3 bg-orange-500 text-white rounded-xl">
@@ -57,7 +54,6 @@
         <div class="text-headline-lg font-headline-lg text-on-surface">{{ total_subjects|default:"0" }}</div>
         <div class="text-label-md font-label-md text-on-surface/50 uppercase tracking-wider">Subjects</div>
     </a>
-    <!-- Teachers KPI -->
     <a href="{% url 'teacher_list' %}" class="card-shadow bg-[#251b25] rounded-xl p-md border-b-4 border-pink-500 hover:translate-y-[-2px] transition-transform">
         <div class="flex items-center justify-between mb-xs">
             <div class="p-3 bg-pink-500 text-white rounded-xl">
@@ -127,14 +123,14 @@
         <div class="h-48 w-full flex items-center justify-center relative">
             <canvas id="departmentChart"></canvas>
         </div>
-        <div class="mt-md space-y-2">
+        <div class="mt-md space-y-2 max-h-40 overflow-y-auto pr-1">
             {% for department in departments %}
-            <div class="flex items-center justify-between">
-                <div class="flex items-center gap-xs">
-                    <span class="w-2 h-2 rounded-full bg-primary"></span>
-                    <span class="text-label-md font-label-md text-on-surface/80">{{ department.name }}</span>
+            <div class="flex items-center justify-between py-1">
+                <div class="flex items-center gap-xs min-w-0">
+                    <span class="w-2 h-2 rounded-full flex-shrink-0" style="background-color: {{ department.color|default:'#6366f1' }}"></span>
+                    <span class="text-label-md font-label-md text-on-surface/80 truncate">{{ department.name }}</span>
                 </div>
-                <span class="text-label-md font-label-md font-bold text-primary">{{ department.student_count }} students</span>
+                <span class="text-label-md font-label-md font-bold text-primary flex-shrink-0 ml-2">{{ department.student_count }} students</span>
             </div>
             {% empty %}
             <div class="text-body-md text-on-surface/60 text-center py-4">No department data available</div>
@@ -147,14 +143,14 @@
             <h3 class="text-headline-md font-headline-md text-on-surface">Top Departments</h3>
             <a class="text-primary text-label-md font-label-md hover:underline" href="{% url 'department_list' %}">View All</a>
         </div>
-        <div class="space-y-4 flex-1">
+        <div class="space-y-4 flex-1 overflow-y-auto max-h-80 pr-1">
             {% for department in departments %}
             <a href="{% url 'department_detail' department.id %}" class="p-sm bg-surface-container rounded-lg flex justify-between items-center hover:bg-surface-container-high transition-colors block">
-                <div>
-                    <div class="text-label-md font-bold text-on-surface">{{ department.name }}</div>
+                <div class="min-w-0">
+                    <div class="text-label-md font-bold text-on-surface truncate">{{ department.name }}</div>
                     <div class="text-[10px] text-outline">{{ department.subject_count|default:"0" }} Subjects</div>
                 </div>
-                <div class="px-3 py-1 bg-primary/10 text-primary rounded-full text-label-md font-bold">{{ department.student_count|default:"0" }} Students</div>
+                <div class="px-3 py-1 bg-primary/10 text-primary rounded-full text-label-md font-bold flex-shrink-0 ml-2">{{ department.student_count|default:"0" }} Students</div>
             </a>
             {% empty %}
             <div class="p-sm bg-surface-container rounded-lg flex justify-between items-center opacity-40">
@@ -171,11 +167,11 @@
     <div class="card-shadow bg-surface-container-low rounded-xl p-md border border-outline-variant/30">
         <h3 class="text-headline-md font-headline-md text-on-surface mb-xs">Year Summary</h3>
         <p class="text-body-md text-on-surface/60 mb-md">Students by academic year</p>
-        <div class="space-y-3">
+        <div class="space-y-3 overflow-y-auto max-h-80 pr-1">
             {% for year in year_summary %}
             <div class="flex items-center justify-between p-sm border-b border-outline-variant/30">
                 <span class="text-body-md font-bold text-on-surface">{{ year.year|default:"Not Set" }}</span>
-                <span class="w-8 h-8 flex items-center justify-center bg-primary-container text-on-primary rounded-full font-bold">{{ year.count }}</span>
+                <span class="w-8 h-8 flex items-center justify-center bg-primary-container text-on-primary rounded-full font-bold flex-shrink-0">{{ year.count }}</span>
             </div>
             {% empty %}
             <div class="flex items-center justify-between p-sm border-b border-outline-variant/30">
@@ -199,14 +195,14 @@
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-sm">
         {% for student in recent_students %}
         <a href="{% url 'student_detail' student.id %}" class="flex items-center p-sm bg-surface-container rounded-xl border border-outline-variant/20 hover:border-primary/50 transition-all group cursor-pointer">
-            <div class="w-12 h-12 rounded-xl bg-primary/20 text-primary flex items-center justify-center font-black text-headline-md">
+            <div class="w-12 h-12 rounded-xl bg-primary/20 text-primary flex items-center justify-center font-black text-headline-md flex-shrink-0">
                 {{ student.name|slice:":1"|upper }}
             </div>
-            <div class="ml-sm flex-1">
-                <div class="text-label-md font-bold text-on-surface">{{ student.name }}</div>
-                <div class="text-[10px] text-outline">Roll: {{ student.roll_no }} • {{ student.department }}</div>
+            <div class="ml-sm flex-1 min-w-0">
+                <div class="text-label-md font-bold text-on-surface truncate">{{ student.name }}</div>
+                <div class="text-[10px] text-outline truncate">Roll: {{ student.roll_no }} • {{ student.department }}</div>
             </div>
-            <span class="material-symbols-outlined text-outline group-hover:text-primary transition-colors">arrow_forward_ios</span>
+            <span class="material-symbols-outlined text-outline group-hover:text-primary transition-colors flex-shrink-0">arrow_forward_ios</span>
         </a>
         {% empty %}
         <div class="flex items-center p-sm bg-surface-container rounded-xl border border-outline-variant/20 opacity-40">
@@ -236,6 +232,7 @@ Chart.defaults.color = '#f2effc';
 Chart.defaults.borderColor = '#464555';
 Chart.defaults.font.family = "'Inter', sans-serif";
 
+// Student Growth Chart
 new Chart(document.getElementById('studentGrowthChart'), {
     type: 'line',
     data: {
@@ -249,6 +246,7 @@ new Chart(document.getElementById('studentGrowthChart'), {
             tension: 0.4,
             pointBackgroundColor: '#c3c0ff',
             pointBorderColor: '#1b1b24',
+            borderWidth: 2,
             pointBorderWidth: 2,
             pointRadius: 4,
             pointHoverRadius: 6
@@ -277,22 +275,20 @@ new Chart(document.getElementById('studentGrowthChart'), {
     }
 });
 
-// Department Chart
+// Department Chart — FIXED: single chart, dynamic colors, handles zeros
+const colors = [
+    '#06b6d4', '#8b5cf6', '#ec4899', '#f43f5e',
+    '#f97316', '#eab308', '#22c55e', '#6366f1',
+    '#14b8a6', '#a855f7', '#f472b6', '#fb7185'
+];
+
 new Chart(document.getElementById('departmentChart'), {
     type: 'doughnut',
     data: {
         labels: departmentLabels,
         datasets: [{
             data: departmentStudentData,
-            backgroundColor: [
-                '#c3c0ff',
-                '#10b981',
-                '#f59e0b',
-                '#ef4444',
-                '#8b5cf6',
-                '#06b6d4',
-                '#ec4899'
-            ],
+            backgroundColor: colors.slice(0, departmentLabels.length),
             borderColor: '#23222a',
             borderWidth: 3,
             hoverOffset: 8
@@ -304,14 +300,7 @@ new Chart(document.getElementById('departmentChart'), {
         cutout: '65%',
         plugins: {
             legend: {
-                position: 'bottom',
-                labels: { 
-                    color: '#f2effc', 
-                    font: { size: 11 },
-                    padding: 15,
-                    usePointStyle: true,
-                    pointStyle: 'circle'
-                }
+                display: false  // Hide default legend — we use custom HTML legend below
             },
             tooltip: {
                 backgroundColor: '#2a2932',
@@ -320,7 +309,14 @@ new Chart(document.getElementById('departmentChart'), {
                 borderColor: '#464555',
                 borderWidth: 1,
                 padding: 12,
-                cornerRadius: 8
+                cornerRadius: 8,
+                callbacks: {
+                    label: function(context) {
+                        const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                        const pct = total > 0 ? ((context.raw / total) * 100).toFixed(1) : 0;
+                        return `${context.label}: ${context.raw} students (${pct}%)`;
+                    }
+                }
             }
         }
     }
