@@ -20,7 +20,6 @@ def portal_login_required(view_func):
         if not student_id:
             messages.error(request, "Please login to access the Student Portal.")
             return redirect('student_portal_login')
-        
         try:
             student = Student.objects.get(id=student_id, is_student_active=True)
             request.portal_student = student

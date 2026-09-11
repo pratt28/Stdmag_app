@@ -96,11 +96,14 @@ class Student(models.Model):
     last_login = models.DateTimeField(null=True, blank=True)
     
     def set_password(self, raw_password):
-        import hashlib
-        self.password_hash = hashlib.sha256(raw_password.encode()).hexdigest()
+        """Hash and store password securely using Django's built-in hasher"""
+        from django.contrib.auth.hashers import make_password
+        self.password_hash = make_password(raw_password)
+    
     def check_password(self, raw_password):
-        import hashlib
-        return self.password_hash == hashlib.sha256(raw_password.encode()).hexdigest()
+        """Verify password against the stored hash"""
+        from django.contrib.auth.hashers import check_password as verify_password
+        return verify_password(raw_password, self.password_hash)
     
     class Meta:
         ordering = ['-roll_no']
@@ -128,14 +131,14 @@ class Teacher(models.Model):
     is_teacher_admin = models.BooleanField(default=False, help_text="Can manage other teachers")
     
     def set_password(self, raw_password):
-        """Hash and store password"""
-        import hashlib
-        self.password_hash = hashlib.sha256(raw_password.encode()).hexdigest()
+        """Hash and store password securely using Django's built-in hasher"""
+        from django.contrib.auth.hashers import make_password
+        self.password_hash = make_password(raw_password)
     
     def check_password(self, raw_password):
-        """Verify password"""
-        import hashlib
-        return self.password_hash == hashlib.sha256(raw_password.encode()).hexdigest()
+        """Verify password against the stored hash"""
+        from django.contrib.auth.hashers import check_password as verify_password
+        return verify_password(raw_password, self.password_hash)
     
     def __str__(self):
         return self.name

@@ -175,50 +175,6 @@ def teacher_logout(request):
 
 # =============ADMIN DASHBOARD (using inbuilt Django Auth)======================
  
-# @login_required
-# def dashboard(request):
-#     students = Student.objects.select_related('department').all()
-#     total_students = students.count()
-#     recent_students = students.order_by('-created_at')[:5]
-#     departments = Department.objects.annotate(
-#         student_count=Count('students', distinct=True),
-#         subject_count=Count('subjects', distinct=True),
-#     ).order_by('-student_count', 'name')[:5]
-#     year_summary = students.values('year').annotate(count=Count('id')).order_by('year')
-#     department_summary = Department.objects.annotate(
-#         student_count=Count('students')
-#     ).order_by('name')
-#     monthly_summary = students.annotate(
-#         month=TruncMonth('created_at')
-#     ).values('month').annotate(count=Count('id')).order_by('month')
-
-#     monthly_labels = [item['month'].strftime('%b') for item in monthly_summary if item['month']]
-#     monthly_data = [item['count'] for item in monthly_summary if item['month']]
-#     department_labels = [department.name for department in department_summary]
-#     department_student_data = [department.student_count for department in department_summary]
-
-#     context = {
-#         'total_students': total_students,
-#         'total_departments': Department.objects.count(),
-#         'total_teachers': Teacher.objects.count(),
-#         'total_fees': Fee.objects.count(),
-#         'total_attendance': Attendance.objects.count(),
-#         'total_results': StudentResult.objects.count(),
-#         'total_subjects': Subject.objects.values('subject_name', 'subject_code').distinct().count(),
-#         'total_users': User.objects.count(),
-#         'total_classes': Student.objects.values('department').distinct().count(),
-#         'departments': departments,
-#         'year_summary': year_summary,
-#         'monthly_labels': json.dumps(monthly_labels or ['No Data']),
-#         'monthly_data': json.dumps(monthly_data or [0]),
-#         'department_labels': json.dumps(department_labels or ['No Data']),
-#         'department_student_data': json.dumps(department_student_data or [0]),
-#         'recent_students': recent_students
-#     }
-#     return render(request, 'dashboard.html', context)
-
-
-
 from django.core.cache import cache
 from django.db.models import Count as DBCount
 from django.db.models.functions import TruncMonth
@@ -1418,43 +1374,6 @@ def low_attendance_report(request):
     }
     return render(request, 'StudentManage_app/attendance/low_attendance.html', context)
 
-
-
-# @teacher_login_required
-# @require_POST
-# def send_attendance_alert(request, student_id):
-#     """Send alert when teacher clicks the bell icon."""
-    
-#     student = get_object_or_404(Student, id=student_id)
-#     teacher = get_teacher(request)
-    
-#     # Get attendance stats
-#     attendances = student.attendances.filter(session__teacher=teacher)
-#     total = attendances.count()
-#     present = attendances.filter(status='Present').count()
-#     absent = attendances.filter(status='Absent').count()
-#     late = attendances.filter(status='Late').count()
-#     percentage = round((present / total * 100), 1) if total else 0
-    
-#     stats = {
-#         'total': total,
-#         'present': present,
-#         'absent': absent,
-#         'late': late,
-#         'percentage': percentage,
-#     }
-    
-#     # Send email
-#     service = AttendanceAlertService()
-#     result = service.send_alert(student, stats)
-    
-#     # Show message on page
-#     if result['success']:
-#         messages.success(request, f"Alert sent to {student.name}")
-#     else:
-#         messages.error(request, f"Failed: {result['message']}")
-    
-#     return JsonResponse(result)
 
 
 @teacher_login_required

@@ -144,7 +144,7 @@ class StudentForm(forms.ModelForm):
         student = super().save(commit=False)
         # Only set default password for NEW students 
         if not student.pk and (not student.password_hash or student.password_hash == ''):
-            student.set_password('student123')
+            student.set_password(student.phone)
         if commit:
             student.save()
         return student 

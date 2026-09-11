@@ -1,5 +1,7 @@
 from django.db import migrations, models
 import django.db.models.deletion
+import secrets
+from django.contrib.auth.hashers import make_password
 
 
 def convert_hod_text_to_teacher(apps, schema_editor):
@@ -33,7 +35,7 @@ def convert_hod_text_to_teacher(apps, schema_editor):
                 )
                 # Set a default password
                 import hashlib
-                teacher.password_hash = hashlib.sha256("password123".encode()).hexdigest()
+                teacher.password_hash = make_password(secrets.token_urlsafe(8))
                 teacher.save()
             
             # Set the new foreign key
