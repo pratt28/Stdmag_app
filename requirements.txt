@@ -8,5 +8,6 @@ qrcode==8.2
 sqlparse==0.5.5
 tzdata==2026.2
 gunicorn                  # <-- ADD THIS
-whitenoise                # <-- ADD THIS (for static files)
+django-cloudinary-storage
+cloudinary
 
