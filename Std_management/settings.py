@@ -28,7 +28,7 @@ SECRET_KEY = os.environ["SECRET_KEY"]
 # DEBUG = True
 DEBUG = os.environ.get("DEBUG", "False") == "True"
 
-ALLOWED_HOSTS =  ['localhost','127.0.0.1','.onrender.com', ]
+ALLOWED_HOSTS =  ['.onrender.com', 'localhost', '127.0.0.1' ]
 
 if not DEBUG:
     # Redirect all HTTP traffic to HTTPS
