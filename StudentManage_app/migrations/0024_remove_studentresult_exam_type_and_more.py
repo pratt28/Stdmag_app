@@ -10,10 +10,7 @@ class Migration(migrations.Migration):
     ]
 
     operations = [
-        migrations.RemoveField(
-            model_name='studentresult',
-            name='exam_type',
-        ),
+    
         migrations.AlterUniqueTogether(
             name='semestergradesheet',
             unique_together=None,
