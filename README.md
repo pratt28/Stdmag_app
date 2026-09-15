@@ -2,8 +2,8 @@
 
 > A full-stack Django web application with **3 dedicated portals** (Admin, Teacher, Student) featuring QR-based attendance, auto-CGPA calculation, email alerts, and printable grade cards.
 
-![Django 6.x](https://img.shields.io/badge/Django-4.x-green)
-![Python 3.14](https://img.shields.io/badge/Python-3.10+-blue)
+![Django 6.x]
+![Python 3.14]
 
 ## •Features:
 
