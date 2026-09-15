@@ -2,22 +2,19 @@
 
 > A full-stack Django web application with **3 dedicated portals** (Admin, Teacher, Student) featuring QR-based attendance, auto-CGPA calculation, email alerts, and printable grade cards.
 
-![Django](https://img.shields.io/badge/Django-4.x-green)
-![Python](https://img.shields.io/badge/Python-3.10+-blue)
-![License](https://img.shields.io/badge/License-MIT-yellow)
+![Django 6.x]
+![Python 3.14]
 
----
+## •Features:
 
-## ✨ Features
-
-### 🔐 Admin Portal
+### •Admin Portal:
 
 - 📊 **Analytics Dashboard** — Real-time stats, student growth charts, department strength (donut charts), year-wise summaries
 - 👥 **CRUD Operations** — Add/Edit/Delete Students, Teachers, Departments, Subjects
 - 📈 **Data Visualization** — Chart.js powered graphs and metrics
 - 🏫 **Multi-department Support** — Manage multiple departments seamlessly
 
-### 👨‍🏫 Teacher Portal
+### •Teacher Portal:
 
 - 📅 **Attendance Sessions** — Create and manage class sessions
 - 📲 **QR Code Check-in** — Students scan QR to mark attendance; verified by teacher with live countdown timer
@@ -26,7 +23,7 @@
 - ⚠️ **Low Attendance Alert** — Identify at-risk students & send warning emails instantly
 - 📊 **Grade Card Generation** — View, access & print student grade cards on demand
 
-### 🎒 Student Portal
+### •Student Portal:
 
 - 📋 **Personal Attendance** — View attendance records & statistics
 - 📊 **Marks & Grades** — Check subject-wise performance
@@ -35,32 +32,53 @@
 
 ---
 
-## 📸 Screenshots
+## •Screenshots:
+| Admin Dashboard |
 
-| Admin Dashboard | Teacher Login | Teacher Dashboard |
-| :---: | :---: | :---: |
-| ![Admin Dashboard](screenshots/admin_dashboard.jpg) | ![Teacher Login](screenshots/teacher_login.jpg) | ![Teacher Dashboard](screenshots/teacher_dashboard.jpg) |
+<img width="400" height="400" alt="image" src="https://github.com/user-attachments/assets/d7b44d4d-d37b-4a2a-9ec6-7b11dda348be" />
 
-| Attendance Sessions | QR Check-in | Mark Attendance |
-| :---: | :---: | :---: |
-| ![Sessions](screenshots/sessions.jpg) | ![QR Code](screenshots/qr_checkin.jpg) | ![Mark Attendance](screenshots/mark_attendance.jpg) |
+| Teacher Dashboard |
 
-| Attendance Marked | Low Attendance Alert | Grade Card | Print Grade Card |
-| :---: | :---: | :---: | :---: |
-| ![Marked](screenshots/attendance_marked.jpg) | ![Low Attendance](screenshots/low_attendance.jpg) | ![Grade Card](screenshots/grade_card.jpg) | ![Print](screenshots/print_grade_card.jpg) |
+<img width="600" height="400" alt="image" src="https://github.com/user-attachments/assets/085eb978-088b-4079-9a8c-3d9cb2e10c21" />
+
+| Attendance Sessions |
+
+<img width="600" height="400" alt="image" src="https://github.com/user-attachments/assets/45f6bcba-6b2c-4549-860f-4a7bb8745335" />
+
+
+| QR Check-in | 
+
+<img width="600" height="400" alt="image" src="https://github.com/user-attachments/assets/6cb558b5-258a-4460-8df1-80d856d05ae0" />
+
+| Mark Attendance |
+
+<img width="600" height="400" alt="image" src="https://github.com/user-attachments/assets/aab1bed3-a1f8-4c76-8853-03916ed718fe" />
+
+
+| Low Attendance Alert |
+
+<img width="600" height="400" alt="image" src="https://github.com/user-attachments/assets/6a68adb5-1af1-45b8-8357-d20a3b5acaa3" />
+
+| Grade Card |
+
+<img width="600" height="400" alt="image" src="https://github.com/user-attachments/assets/58dad6ea-2da3-4d12-b6d7-630e9ffe4886" />
+
+| Print Grade Card |
+
+<img width="800" height="600" alt="image" src="https://github.com/user-attachments/assets/a427ccf4-a5a7-4117-bc60-f9ecd18a74a6" />
 
 ---
 
-## 🛠️ Tech Stack
+## •Tech Stack:
 
 | Layer | Technology |
 | --- | --- |
-| **Backend** | Django 4.x, Python 3.10+ |
+| **Backend** | Django 6.0.6, Python 3.14.0 |
 | **Frontend** | HTML5, CSS3, JavaScript |
 | **Database** | SQLite (Dev)  |
 | **Charts** | Chart.js |
 | **QR Codes** | qrcode (Python library) |
-| **Email** | Django SMTP I|
+| **Email** | Django SMTP |
 | **Styling** | Custom CSS with dark theme |
 | **Print** | Print CSS for grade cards |
 
@@ -68,59 +86,20 @@
 
 ## 🚀 Live Demo
 
-🔗 **[View Live Demo](YOUR_DEPLOYED_URL_HERE)**
+🔗 **will provide shortly**
 
-**Demo Credentials:**
+## Quick Start
 
-| Role | Username | Password |
-| --- | --- | --- |
-| Admin | `admin` | `admin123` |
-| Teacher | `teacher1` | `teacher123` |
-| Student | `student1` | `student123` |
+### •Prerequisites:
 
----
-
-## ⚡ Quick Start
-
-### Prerequisites
-
-- Python 3.10+
+- Python 3.14.0
+- Django 6.0.6
 - pip
 - Git
 
-
-
-## 📁 Project Structure
-
-```javascript
-sma/
-├── manage.py
-├── requirements.txt
-├── README.md
-├── .gitignore
-├── sma/
-│   ├── __init__.py
-│   ├── settings.py
-│   ├── urls.py
-│   ├── wsgi.py
-│   └── asgi.py
-├── accounts/          # User authentication & profiles
-├── admin_portal/      # Admin dashboard & CRUD
-├── teacher_portal/    # Teacher features
-├── student_portal/    # Student features
-├── attendance/        # QR attendance system
-├── marks/             # Marks upload & CGPA
-├── grades/            # Grade card generation
-├── departments/       # Department management
-├── subjects/          # Subject management
-├── templates/         # HTML templates
-├── static/            # CSS, JS, images
-└── media/             # Uploaded files
-```
-
 ---
 
-## 🔧 Configuration
+## •Configuration
 
 ### Email Settings (for attendance alerts)
 
@@ -139,11 +118,11 @@ EMAIL_HOST_PASSWORD = 'your-app-password'
 
 ### QR Code Settings
 
-QR codes are generated dynamically for each attendance session and expire after **15 minutes** (configurable in `attendance/views.py`).
+QR codes are generated dynamically for each attendance session and expire after **15 minutes** 
 
 ---
 
-## 🎯 Key Features Explained
+## • Key Features Explained:
 
 ### QR-Based Attendance Flow
 
@@ -170,7 +149,7 @@ QR codes are generated dynamically for each attendance session and expire after 
 
 ---
 
-## 🖨️ Print Grade Cards
+##  Print Grade Cards
 
 Grade cards are optimized for printing with custom Print CSS:
 
@@ -181,10 +160,10 @@ Grade cards are optimized for printing with custom Print CSS:
 
 
 
-## 🗺️ Roadmap
+##  Roadmap
 
 - [ ] Mobile-responsive student portal
-- [ ] SMS notifications for attendance alerts
+- [ ] SMS notifications for attendance alerts and email through sendgrid
 - [ ] Export data to Excel/PDF
 - [ ] Parent portal access
 - [ ] AI-powered attendance prediction
@@ -192,15 +171,7 @@ Grade cards are optimized for printing with custom Print CSS:
 
 ---
 
-
-
-## 📝 License
-
-This project is licensed under the **MIT License** — see [LICENSE](LICENSE) file for details.
-
----
-
-## 🙏 Acknowledgments
+##  Acknowledgments
 
 - Built as a learning project to master Django and full-stack development
 - Inspired by real academic management challenges
@@ -208,11 +179,12 @@ This project is licensed under the **MIT License** — see [LICENSE](LICENSE) fi
 
 ---
 
-## 📬 Contact
+## •Contact:
 
-**Your Name** — [@your_twitter](https://twitter.com/your_twitter) — your.email@example.com
+**Bhabika Bhadra** — bbhabika111@gmail.com
+**Pratyush Prakash Sahoo -pratyushprakashsahoo28@gmail.com
 
-Project Link: [https://github.com/YOUR_USERNAME/sma-student-management](https://github.com/YOUR_USERNAME/sma-student-management)
+Project Link: https://github.com/pratt28/Stdmag_app
 
 ---
 
