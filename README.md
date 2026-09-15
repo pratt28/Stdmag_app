@@ -2,22 +2,19 @@
 
 > A full-stack Django web application with **3 dedicated portals** (Admin, Teacher, Student) featuring QR-based attendance, auto-CGPA calculation, email alerts, and printable grade cards.
 
-![Django](https://img.shields.io/badge/Django-4.x-green)
-![Python](https://img.shields.io/badge/Python-3.10+-blue)
-![License](https://img.shields.io/badge/License-MIT-yellow)
-
----
+![Django 6.x](https://img.shields.io/badge/Django-4.x-green)
+![Python 3.14](https://img.shields.io/badge/Python-3.10+-blue)
 
 ## •Features:
 
-### 🔐 Admin Portal
+### •Admin Portal:
 
 - 📊 **Analytics Dashboard** — Real-time stats, student growth charts, department strength (donut charts), year-wise summaries
 - 👥 **CRUD Operations** — Add/Edit/Delete Students, Teachers, Departments, Subjects
 - 📈 **Data Visualization** — Chart.js powered graphs and metrics
 - 🏫 **Multi-department Support** — Manage multiple departments seamlessly
 
-### 👨‍🏫 Teacher Portal
+### •Teacher Portal:
 
 - 📅 **Attendance Sessions** — Create and manage class sessions
 - 📲 **QR Code Check-in** — Students scan QR to mark attendance; verified by teacher with live countdown timer
@@ -26,7 +23,7 @@
 - ⚠️ **Low Attendance Alert** — Identify at-risk students & send warning emails instantly
 - 📊 **Grade Card Generation** — View, access & print student grade cards on demand
 
-### 🎒 Student Portal
+### •Student Portal:
 
 - 📋 **Personal Attendance** — View attendance records & statistics
 - 📊 **Marks & Grades** — Check subject-wise performance
