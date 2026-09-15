@@ -36,6 +36,7 @@
 ---
 
 ## 📸 Screenshots
+<img width="1338" height="1600" alt="image" src="https://github.com/user-attachments/assets/d7b44d4d-d37b-4a2a-9ec6-7b11dda348be" />
 
 | Admin Dashboard | Teacher Login | Teacher Dashboard |
 | :---: | :---: | :---: |
@@ -70,15 +71,7 @@
 
 🔗 **[View Live Demo](YOUR_DEPLOYED_URL_HERE)**
 
-**Demo Credentials:**
 
-| Role | Username | Password |
-| --- | --- | --- |
-| Admin | `admin` | `admin123` |
-| Teacher | `teacher1` | `teacher123` |
-| Student | `student1` | `student123` |
-
----
 
 ## ⚡ Quick Start
 
@@ -88,35 +81,6 @@
 - pip
 - Git
 
-
-
-## 📁 Project Structure
-
-```javascript
-sma/
-├── manage.py
-├── requirements.txt
-├── README.md
-├── .gitignore
-├── sma/
-│   ├── __init__.py
-│   ├── settings.py
-│   ├── urls.py
-│   ├── wsgi.py
-│   └── asgi.py
-├── accounts/          # User authentication & profiles
-├── admin_portal/      # Admin dashboard & CRUD
-├── teacher_portal/    # Teacher features
-├── student_portal/    # Student features
-├── attendance/        # QR attendance system
-├── marks/             # Marks upload & CGPA
-├── grades/            # Grade card generation
-├── departments/       # Department management
-├── subjects/          # Subject management
-├── templates/         # HTML templates
-├── static/            # CSS, JS, images
-└── media/             # Uploaded files
-```
 
 ---
 
@@ -184,19 +148,11 @@ Grade cards are optimized for printing with custom Print CSS:
 ## 🗺️ Roadmap
 
 - [ ] Mobile-responsive student portal
-- [ ] SMS notifications for attendance alerts
+- [ ] SMS notifications for attendance alerts and email through sendgrid
 - [ ] Export data to Excel/PDF
 - [ ] Parent portal access
 - [ ] AI-powered attendance prediction
 - [ ] Multi-language support
-
----
-
-
-
-## 📝 License
-
-This project is licensed under the **MIT License** — see [LICENSE](LICENSE) file for details.
 
 ---
 
