@@ -22,7 +22,8 @@ from django.conf import settings
 from django.conf.urls.static import static
 
 urlpatterns = [
-    path('admin/',admin.site.urls),
+    # path('admin/',admin.site.urls),
+    path(settings.ADMIN_URL + '', admin.site.urls),
     path('',include('StudentManage_app.urls')),
     path('results/', include('Student_Results.urls')),
     path('portal/', include('Student_Portal.urls')),

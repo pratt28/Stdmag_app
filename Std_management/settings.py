@@ -207,3 +207,4 @@ CLOUDINARY_STORAGE = {
     'API_SECRET': os.environ.get('CLOUDINARY_API_SECRET'),
 }
 
+ADMIN_URL = 'bhabika2805/'
