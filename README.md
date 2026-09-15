@@ -8,7 +8,7 @@
 
 ---
 
-## ✨ Features
+## •Features:
 
 ### 🔐 Admin Portal
 
@@ -35,7 +35,7 @@
 
 ---
 
-## 📸 Screenshots
+## •Screenshots:
 | Admin Dashboard |
 
 <img width="400" height="400" alt="image" src="https://github.com/user-attachments/assets/d7b44d4d-d37b-4a2a-9ec6-7b11dda348be" />
@@ -49,7 +49,7 @@
 <img width="600" height="400" alt="image" src="https://github.com/user-attachments/assets/45f6bcba-6b2c-4549-860f-4a7bb8745335" />
 
 
-|QR Check-in | 
+| QR Check-in | 
 
 <img width="600" height="400" alt="image" src="https://github.com/user-attachments/assets/6cb558b5-258a-4460-8df1-80d856d05ae0" />
 
@@ -72,7 +72,7 @@
 
 ---
 
-## 🛠️ Tech Stack
+## •Tech Stack:
 
 | Layer | Technology |
 | --- | --- |
@@ -91,9 +91,9 @@
 
 🔗 **will provide shortly**
 
-## ⚡ Quick Start
+## Quick Start
 
-### Prerequisites
+### •Prerequisites:
 
 - Python 3.14.0
 - Django 6.0.6
@@ -102,7 +102,7 @@
 
 ---
 
-## 🔧 Configuration
+## •Configuration
 
 ### Email Settings (for attendance alerts)
 
@@ -125,7 +125,7 @@ QR codes are generated dynamically for each attendance session and expire after 
 
 ---
 
-## 🎯 Key Features Explained
+## • Key Features Explained:
 
 ### QR-Based Attendance Flow
 
@@ -152,7 +152,7 @@ QR codes are generated dynamically for each attendance session and expire after 
 
 ---
 
-## 🖨️ Print Grade Cards
+##  Print Grade Cards
 
 Grade cards are optimized for printing with custom Print CSS:
 
@@ -163,7 +163,7 @@ Grade cards are optimized for printing with custom Print CSS:
 
 
 
-## 🗺️ Roadmap
+##  Roadmap
 
 - [ ] Mobile-responsive student portal
 - [ ] SMS notifications for attendance alerts and email through sendgrid
@@ -174,7 +174,7 @@ Grade cards are optimized for printing with custom Print CSS:
 
 ---
 
-## 🙏 Acknowledgments
+##  Acknowledgments
 
 - Built as a learning project to master Django and full-stack development
 - Inspired by real academic management challenges
@@ -182,7 +182,7 @@ Grade cards are optimized for printing with custom Print CSS:
 
 ---
 
-## 📬 Contact
+## •Contact:
 
 **Bhabika Bhadra** — bbhabika111@gmail.com
 **Pratyush Prakash Sahoo -pratyushprakashsahoo28@gmail.com
