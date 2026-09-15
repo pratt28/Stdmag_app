@@ -22,7 +22,7 @@ from django.contrib import messages
 from django.http import HttpResponse, JsonResponse
 from django.urls import reverse
 from django.shortcuts import render, redirect, get_object_or_404
-from django.contrib.auth.decorators import login_required
+from django.contrib.auth.decorators import login_required,permission_required
 from django.contrib.auth import authenticate, login, logout, logout as django_logout
 from django.core.paginator import Paginator
 from django.utils import timezone
@@ -180,7 +180,9 @@ from django.db.models import Count as DBCount
 from django.db.models.functions import TruncMonth
 import json
 
+
 @login_required
+@permission_required('StudentManage_app.view_student', raise_exception=True)
 def dashboard(request):
     CACHE_TIMEOUT = 300  # 5 minutes
     
@@ -277,6 +279,7 @@ def dashboard(request):
 
 # =============STUDENT CRUD ===========================
 @login_required
+@permission_required('StudentManage_app.view_student', raise_exception=True)
 def student_list(request):
     students = Student.objects.all().order_by('-created_at')
     query = request.GET.get('q')
@@ -298,6 +301,7 @@ def student_list(request):
 
  
 @login_required
+@permission_required('StudentManage_app.add_student', raise_exception=True)
 def add_student(request):
     if request.method == 'POST':
         form = StudentForm(request.POST, request.FILES)
@@ -317,6 +321,7 @@ def add_student(request):
 
  
 @login_required
+@permission_required('StudentManage_app.view_student', raise_exception=True)
 def student_detail(request, id):
     student = get_object_or_404(Student, id=id)
     context = {'student': student}
@@ -324,6 +329,7 @@ def student_detail(request, id):
 
 
 @login_required
+@permission_required('StudentManage_app.change_student', raise_exception=True)
 def edit_student(request, id):
     student = get_object_or_404(Student, id=id)
     if request.method == 'POST':
@@ -353,6 +359,7 @@ def edit_student(request, id):
  
 
 @login_required
+@permission_required('StudentManage_app.delete_student', raise_exception=True)
 def delete_student(request, id):
     student = get_object_or_404(Student, id=id)
     if request.method == 'POST':
@@ -368,6 +375,7 @@ def delete_student(request, id):
 
 # ========DEPARTMENT CRUD (Admin)=====================================
 @login_required
+@permission_required('StudentManage_app.view_department', raise_exception=True)
 def department_list(request):
     departments = Department.objects.select_related('hod').all()
     hod_count = departments.filter(hod__isnull=False).count()
@@ -378,6 +386,7 @@ def department_list(request):
     return render(request, 'StudentManage_app/Dept/departments.html', context)
 
 @login_required
+@permission_required('StudentManage_app.add_department', raise_exception=True)
 def add_department(request):
     if request.method == 'POST':
         form = DepartmentForm(request.POST)
@@ -397,6 +406,7 @@ def add_department(request):
 
  
 @login_required
+@permission_required('StudentManage_app.view_department', raise_exception=True)
 def department_detail(request, id):
     department = get_object_or_404(Department, id=id)
     context = {'department': department}
@@ -404,6 +414,7 @@ def department_detail(request, id):
 
  
 @login_required
+@permission_required('StudentManage_app.change_department', raise_exception=True)
 def edit_department(request, id):
     department = get_object_or_404(Department, id=id)
     if request.method == 'POST':
@@ -424,6 +435,7 @@ def edit_department(request, id):
 
 
 @login_required
+@permission_required('StudentManage_app.delete_department', raise_exception=True)
 def delete_department(request, id):
     department = get_object_or_404(Department, id=id)
     if request.method == 'POST':
@@ -440,6 +452,7 @@ def delete_department(request, id):
 # ===================SUBJECT CRUD========================================
 
 @login_required
+@permission_required('StudentManage_app.add_subject', raise_exception=True)
 def subject_create(request):
     if request.method == 'POST':
         form = SubjectForm(request.POST)
@@ -458,7 +471,9 @@ def subject_create(request):
 
 
 @login_required
+@permission_required('StudentManage_app.view_subject', raise_exception=True)
 def subject_list(request):
+    
     departments = Department.objects.annotate(
         subject_count=Count('subjects'),
         total_credits=Sum('subjects__credits'),
@@ -468,6 +483,7 @@ def subject_list(request):
 
  
 @login_required
+@permission_required('StudentManage_app.view_subject', raise_exception=True)
 def subject_select(request):
     if request.method == 'POST':
         form = SubjectSelectForm(request.POST)
@@ -484,6 +500,7 @@ def subject_select(request):
 
 
 @login_required
+@permission_required('StudentManage_app.view_subject', raise_exception=True)
 def subject_department_list(request, department_id):
     department = get_object_or_404(Department, id=department_id)
     subjects = Subject.objects.filter(department=department).order_by('year', 'semester', 'subject_name')
@@ -508,12 +525,14 @@ def subject_department_list(request, department_id):
 
 
 @login_required
+@permission_required('StudentManage_app.view_subject', raise_exception=True)
 def subject_detail(request, id):
     subject = get_object_or_404(Subject, id=id)
     return render(request, 'StudentManage_app/sub/subject_detail.html', {'subject': subject})
 
 
 @login_required
+@permission_required('StudentManage_app.change_subject', raise_exception=True)
 def subject_update(request, id):
     subject = get_object_or_404(Subject, id=id)
     if request.method == 'POST':
@@ -533,6 +552,7 @@ def subject_update(request, id):
 
 
 @login_required
+@permission_required('StudentManage_app.delete_subject', raise_exception=True)
 def subject_delete(request, id):
     subject = get_object_or_404(Subject, id=id)
     if request.method == 'POST':
@@ -548,11 +568,13 @@ def subject_delete(request, id):
 
 # =======TEACHER CRUD (Admin)============================
 @login_required
+@permission_required('StudentManage_app.view_teacher', raise_exception=True)
 def teacher_list(request):
     teachers = Teacher.objects.all()
     return render(request, "StudentManage_app/tech/teachers.html", {"teachers": teachers})
 
 @login_required
+@permission_required('StudentManage_app.add_teacher', raise_exception=True)
 def add_teacher(request):
     """Create new teacher using Django form validation."""
     if request.method == 'POST':
@@ -578,6 +600,7 @@ def add_teacher(request):
 
  
 @login_required
+@permission_required('StudentManage_app.view_teacher', raise_exception=True)
 def teacher_detail(request, id):
     teacher = get_object_or_404(Teacher, id=id)
     context = {
@@ -588,6 +611,7 @@ def teacher_detail(request, id):
 
 
 @login_required
+@permission_required('StudentManage_app.change_teacher', raise_exception=True)
 def edit_teacher(request, id):
     """Edit existing teacher using Django form."""
     teacher = get_object_or_404(Teacher, id=id)
@@ -612,6 +636,7 @@ def edit_teacher(request, id):
     
     
 @login_required
+@permission_required('StudentManage_app.delete_teacher', raise_exception=True)
 def delete_teacher(request, id):
     teacher = get_object_or_404(Teacher, id=id)
     if request.method == 'POST':
