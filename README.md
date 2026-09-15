@@ -36,19 +36,39 @@
 ---
 
 ## 📸 Screenshots
-<img width="1338" height="1600" alt="image" src="https://github.com/user-attachments/assets/d7b44d4d-d37b-4a2a-9ec6-7b11dda348be" />
+| Admin Dashboard |
 
-| Admin Dashboard | Teacher Login | Teacher Dashboard |
-| :---: | :---: | :---: |
-| ![Admin Dashboard](screenshots/admin_dashboard.jpg) | ![Teacher Login](screenshots/teacher_login.jpg) | ![Teacher Dashboard](screenshots/teacher_dashboard.jpg) |
+<img width="400" height="400" alt="image" src="https://github.com/user-attachments/assets/d7b44d4d-d37b-4a2a-9ec6-7b11dda348be" />
 
-| Attendance Sessions | QR Check-in | Mark Attendance |
-| :---: | :---: | :---: |
-| ![Sessions](screenshots/sessions.jpg) | ![QR Code](screenshots/qr_checkin.jpg) | ![Mark Attendance](screenshots/mark_attendance.jpg) |
+| Teacher Dashboard |
 
-| Attendance Marked | Low Attendance Alert | Grade Card | Print Grade Card |
-| :---: | :---: | :---: | :---: |
-| ![Marked](screenshots/attendance_marked.jpg) | ![Low Attendance](screenshots/low_attendance.jpg) | ![Grade Card](screenshots/grade_card.jpg) | ![Print](screenshots/print_grade_card.jpg) |
+<img width="600" height="400" alt="image" src="https://github.com/user-attachments/assets/085eb978-088b-4079-9a8c-3d9cb2e10c21" />
+
+| Attendance Sessions |
+
+<img width="600" height="400" alt="image" src="https://github.com/user-attachments/assets/45f6bcba-6b2c-4549-860f-4a7bb8745335" />
+
+
+|QR Check-in | 
+
+<img width="600" height="400" alt="image" src="https://github.com/user-attachments/assets/6cb558b5-258a-4460-8df1-80d856d05ae0" />
+
+| Mark Attendance |
+
+<img width="600" height="400" alt="image" src="https://github.com/user-attachments/assets/aab1bed3-a1f8-4c76-8853-03916ed718fe" />
+
+
+| Low Attendance Alert |
+
+<img width="600" height="400" alt="image" src="https://github.com/user-attachments/assets/6a68adb5-1af1-45b8-8357-d20a3b5acaa3" />
+
+| Grade Card |
+
+<img width="600" height="400" alt="image" src="https://github.com/user-attachments/assets/58dad6ea-2da3-4d12-b6d7-630e9ffe4886" />
+
+| Print Grade Card |
+
+<img width="800" height="600" alt="image" src="https://github.com/user-attachments/assets/a427ccf4-a5a7-4117-bc60-f9ecd18a74a6" />
 
 ---
 
@@ -56,12 +76,12 @@
 
 | Layer | Technology |
 | --- | --- |
-| **Backend** | Django 4.x, Python 3.10+ |
+| **Backend** | Django 6.0.6, Python 3.14.0 |
 | **Frontend** | HTML5, CSS3, JavaScript |
 | **Database** | SQLite (Dev)  |
 | **Charts** | Chart.js |
 | **QR Codes** | qrcode (Python library) |
-| **Email** | Django SMTP I|
+| **Email** | Django SMTP |
 | **Styling** | Custom CSS with dark theme |
 | **Print** | Print CSS for grade cards |
 
@@ -69,18 +89,16 @@
 
 ## 🚀 Live Demo
 
-🔗 **[View Live Demo](YOUR_DEPLOYED_URL_HERE)**
-
-
+🔗 **will provide shortly**
 
 ## ⚡ Quick Start
 
 ### Prerequisites
 
-- Python 3.10+
+- Python 3.14.0
+- Django 6.0.6
 - pip
 - Git
-
 
 ---
 
@@ -103,7 +121,7 @@ EMAIL_HOST_PASSWORD = 'your-app-password'
 
 ### QR Code Settings
 
-QR codes are generated dynamically for each attendance session and expire after **15 minutes** (configurable in `attendance/views.py`).
+QR codes are generated dynamically for each attendance session and expire after **15 minutes** 
 
 ---
 
@@ -166,7 +184,8 @@ Grade cards are optimized for printing with custom Print CSS:
 
 ## 📬 Contact
 
-**Your Name** — [@your_twitter](https://twitter.com/your_twitter) — your.email@example.com
+**Bhabika Bhadra** — bbhabika111@gmail.com
+**Pratyush Prakash Sahoo -pratyushprakashsahoo28@gmail.com
 
 Project Link: [https://github.com/YOUR_USERNAME/sma-student-management](https://github.com/YOUR_USERNAME/sma-student-management)
 
