@@ -187,7 +187,7 @@ Grade cards are optimized for printing with custom Print CSS:
 **Bhabika Bhadra** — bbhabika111@gmail.com
 **Pratyush Prakash Sahoo -pratyushprakashsahoo28@gmail.com
 
-Project Link: [https://github.com/YOUR_USERNAME/sma-student-management](https://github.com/YOUR_USERNAME/sma-student-management)
+Project Link: https://github.com/pratt28/Stdmag_app
 
 ---
 
