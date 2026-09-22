@@ -225,14 +225,14 @@
                 <span class="material-symbols-outlined">assignment_turned_in</span>
                 <span class="text-label-md font-label-md">Results</span>
             </a>
-            <a class="flex items-center gap-sm px-sm py-xs rounded-xl text-on-surface/70 hover:bg-surface-container hover:text-primary transition-colors {% if request.resolver_match.url_name == 'fee_list' %}bg-primary-container text-on-primary font-bold{% endif %}" href="{% url 'fee_list' %}">
+            {% comment %} <a class="flex items-center gap-sm px-sm py-xs rounded-xl text-on-surface/70 hover:bg-surface-container hover:text-primary transition-colors {% if request.resolver_match.url_name == 'fee_list' %}bg-primary-container text-on-primary font-bold{% endif %}" href="{% url 'fee_list' %}">
                 <span class="material-symbols-outlined">payments</span>
                 <span class="text-label-md font-label-md">Fees</span>
             </a>
             <a class="flex items-center gap-sm px-sm py-xs rounded-xl text-on-surface/70 hover:bg-surface-container hover:text-primary transition-colors {% if request.resolver_match.url_name == 'user_list' %}bg-primary-container text-on-primary font-bold{% endif %}" href="{% url 'user_list' %}">
                 <span class="material-symbols-outlined">person_search</span>
                 <span class="text-label-md font-label-md">Users</span>
-            </a>
+            </a> {% endcomment %}
             <a class="flex items-center gap-sm px-sm py-xs rounded-xl text-on-surface/70 hover:bg-surface-container hover:text-primary transition-colors {% if request.resolver_match.url_name == 'profile' %}bg-primary-container text-on-primary font-bold{% endif %}" href="{% url 'profile' %}">
                 <span class="material-symbols-outlined">account_circle</span>
                 <span class="text-label-md font-label-md">Profile</span>
