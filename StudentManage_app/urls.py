@@ -85,6 +85,6 @@ urlpatterns = [
     
     path('fees/',views.fee_list,name='fee_list'),
     path('users/', views.user_list, name='user_list'),
-    path('profile/', views.profile, name='profile'),
+    
     
 ]
