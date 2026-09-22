@@ -28,7 +28,7 @@ from django.core.paginator import Paginator
 from django.utils import timezone
 
 from django.db import transaction #( teacher saves a bulk of marks in enter_marks, either all records are saved successfully or none are, preventing partial data corruption)
-from django.db.models.functions import TruncMonth #(for monthly summary in dashboard)
+from django.db.models.functions import TruncMonth,TruncDate #(for monthly summary in dashboard)
 from collections import defaultdict
 from django.db.models import Count, Q, Sum, Case, When, FloatField, F, Avg, Max, Min ,StdDev
 #(Q is used for complex quires)
@@ -240,17 +240,35 @@ def dashboard(request):
             .annotate(count=DBCount('id'))
             .order_by('year')
         )
-        
+        #22/9/26
         # Monthly summary
-        monthly_summary = list(
-            Student.objects.annotate(
-                month=TruncMonth('created_at')
-            ).values('month').annotate(count=DBCount('id')).order_by('month')
-        )
+        # monthly_summary = list(
+        #     Student.objects.annotate(
+        #         month=TruncMonth('created_at')
+        #     ).values('month').annotate(count=DBCount('id')).order_by('month')
+        # )
         
-        monthly_labels = [item['month'].strftime('%b') for item in monthly_summary if item['month']]
-        monthly_data = [item['count'] for item in monthly_summary if item['month']]
+        # monthly_labels = [item['month'].strftime('%b') for item in monthly_summary if item['month']]
+        # monthly_data = [item['count'] for item in monthly_summary if item['month']]
+        today = timezone.localdate()
+        start_date = today - timedelta(days=29)
+        daily_summary = list(
+        Student.objects.filter(created_at__date__gte=start_date,created_at__date__lte=today).annotate(day=TruncDate('created_at')).values('day').annotate(count=DBCount('id')).order_by('day'))
         
+        daily_count_dict = {
+            item['day']: item['count']
+            for item in daily_summary
+            if item['day']
+        }
+        daily_labels = []
+        daily_data = []
+        
+        for i in range(30):
+            day = start_date + timedelta(days=i)
+            daily_labels.append(day.strftime('%d %b'))
+            daily_data.append(daily_count_dict.get(day, 0))
+            
+#-----------------------------------------------------------------------------22
         stats = {
             'total_students': student_stats['total'],
             'total_departments': dept_stats['total'],
@@ -263,8 +281,10 @@ def dashboard(request):
             'total_classes': student_stats['total_classes'],
             'departments': top_departments,
             'year_summary': year_summary,
-            'monthly_labels': json.dumps(monthly_labels or ['No Data']),
-            'monthly_data': json.dumps(monthly_data or [0]),
+            # 'monthly_labels': json.dumps(monthly_labels or ['No Data']),
+            # 'monthly_data': json.dumps(monthly_data or [0]),
+            'daily_labels': json.dumps(daily_labels),
+            'daily_data': json.dumps(daily_data),
             'department_labels': json.dumps([d.name for d in chart_departments] or ['No Data']),
             'department_student_data': json.dumps([d.student_count for d in chart_departments] or [0]),
             'recent_students': recent_students,
