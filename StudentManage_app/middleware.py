@@ -40,3 +40,27 @@ class DisableCacheMiddleware:
         response['Expires'] = '0'
         
         return response
+    
+
+class SecurityHeadersMiddleware:
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        response = self.get_response(request)
+
+        # Block camera/mic/GPS — your site doesn't need them
+        response.headers["Permissions-Policy"] = (
+            "camera=(), microphone=(), geolocation=()"
+        )
+
+        # XSS protection — only allow content from your site + Cloudinary
+        response.headers["Content-Security-Policy"] = (
+            "default-src 'self'; "
+            "script-src 'self'; "
+            "style-src 'self' 'unsafe-inline'; "
+            "img-src 'self' data: res.cloudinary.com; "
+            "font-src 'self'"
+        )
+
+        return response

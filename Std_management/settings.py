@@ -83,7 +83,7 @@ MIDDLEWARE = [
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
     'StudentManage_app.middleware.TeacherAuthMiddleware',
     'axes.middleware.AxesMiddleware',
-    
+    'StudentManage_app.middleware.SecurityHeadersMiddleware',
 ]
 
 
