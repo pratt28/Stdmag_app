@@ -31,6 +31,13 @@ DEBUG = os.environ.get("DEBUG", "False") == "True"
 
 ALLOWED_HOSTS =  ['.onrender.com', 'localhost', '127.0.0.1' ]
 
+
+# ← SECURITY FIX: Render/Cloudflare terminate SSL at the proxy and forward to
+# Django over HTTP. Without this, Django cannot tell the request was HTTPS,
+# and SECURE_SSL_REDIRECT can cause infinite redirect loops.
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+
+
 if not DEBUG:
     # Redirect all HTTP traffic to HTTPS
     SECURE_SSL_REDIRECT = True
@@ -39,13 +46,14 @@ if not DEBUG:
     CSRF_COOKIE_SECURE = True
 
     # HSTS - tells browsers to always use HTTPS for your site
-    # SECURE_HSTS_SECONDS = 31536000  # 1 year
-    # SECURE_HSTS_INCLUDE_SUBDOMAINS = True
-    # SECURE_HSTS_PRELOAD = True
+    SECURE_HSTS_SECONDS = 31536000  # 1 year
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+    SECURE_HSTS_PRELOAD = True
     
-    SECURE_BROWSER_XSS_FILTER = True
+    #SECURE_BROWSER_XSS_FILTER = True
     SECURE_CONTENT_TYPE_NOSNIFF = True
     X_FRAME_OPTIONS = 'DENY'
+
 # Application definition
 
 INSTALLED_APPS = [
@@ -60,12 +68,13 @@ INSTALLED_APPS = [
     'StudentManage_app',
     'Student_Results',
     'Student_Portal',
+    'axes',
 ]
 
 MIDDLEWARE = [
     'StudentManage_app.middleware.DisableCacheMiddleware',#for disabling cache for all pages (login, dashboard, everything)
-    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -73,8 +82,16 @@ MIDDLEWARE = [
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
     'StudentManage_app.middleware.TeacherAuthMiddleware',
+    'axes.middleware.AxesMiddleware',
     
 ]
+
+
+
+# ← SECURITY FIX (rate limiting config, works once axes is installed)
+AXES_FAILURE_LIMIT = 5          # lock after 5 wrong passwords
+AXES_COOLOFF_TIME = 1           # locked out for 1 hour
+AXES_PROXY_COUNT = 1            # Render/Cloudflare sit in front — trust real IP
 
 # Session settings — CRITICAL for fixing the session bug
 SESSION_ENGINE = 'django.contrib.sessions.backends.db'
@@ -151,8 +168,6 @@ PASSWORD_HASHERS = [
 # https://docs.djangoproject.com/en/6.0/topics/i18n/
 
 LANGUAGE_CODE = 'en-us'
-
-
 
 USE_I18N = True
 
