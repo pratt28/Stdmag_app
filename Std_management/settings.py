@@ -69,6 +69,7 @@ INSTALLED_APPS = [
     'Student_Results',
     'Student_Portal',
     'axes',
+    'anymail',
 ]
 
 MIDDLEWARE = [
@@ -212,16 +213,30 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 # ==================== EMAIL CONFIGURATION ====================
 
-# REAL EMAIL - sends actual emails via Gmail
-EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
-EMAIL_HOST = 'smtp-relay.brevo.com'
-EMAIL_PORT = 465
-EMAIL_USE_TLS = False
-EMAIL_USE_SSL = True
-EMAIL_HOST_USER = 'c77d94001@smtp-brevo.com'
-EMAIL_HOST_PASSWORD = os.getenv('BREVO_SMTP_KEY')
+# # REAL EMAIL - sends actual emails via Gmail
+# EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+# EMAIL_HOST = 'smtp-relay.brevo.com'
+# EMAIL_PORT = 465
+# EMAIL_USE_TLS = False
+# EMAIL_USE_SSL = True
+# EMAIL_HOST_USER = 'c77d94001@smtp-brevo.com'
+# EMAIL_HOST_PASSWORD = os.getenv('BREVO_SMTP_KEY')
+# DEFAULT_FROM_EMAIL = os.getenv('DEFAULT_FROM_EMAIL', 'noreply@university.edu')
+# EMAIL_TIMEOUT = 15  # fail after 15s instead of hanging forever
+
+# # Alert settings
+# ALERT_ENABLED = True
+# ==================== EMAIL CONFIGURATION ====================
+
+# Brevo HTTPS API via django-anymail — works on Render free tier (port 443)
+EMAIL_BACKEND = 'anymail.backends.brevo.EmailBackend'
+ANYMAIL = {
+    "BREVO_API_KEY": os.environ["BREVO_API_KEY"],
+    # Optional but recommended: verifies webhook signatures if you use tracking
+    # "WEBHOOK_SECRET": os.environ.get("BREVO_WEBHOOK_SECRET"),
+}
 DEFAULT_FROM_EMAIL = os.getenv('DEFAULT_FROM_EMAIL', 'noreply@university.edu')
-EMAIL_TIMEOUT = 15  # fail after 15s instead of hanging forever
+EMAIL_TIMEOUT = 30  # applies to the API call too
 
 # Alert settings
 ALERT_ENABLED = True
