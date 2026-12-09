@@ -236,7 +236,7 @@ ANYMAIL = {
     # "WEBHOOK_SECRET": os.environ.get("BREVO_WEBHOOK_SECRET"),
 }
 DEFAULT_FROM_EMAIL = os.getenv('DEFAULT_FROM_EMAIL', 'noreply@university.edu')
-EMAIL_TIMEOUT = 30  # applies to the API call too
+EMAIL_TIMEOUT = 10  # applies to the API call too
 
 # Alert settings
 ALERT_ENABLED = True
