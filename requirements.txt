@@ -5,13 +5,16 @@ charset-normalizer==3.5.1
 cloudinary==1.46.2
 colorama==0.4.6
 cryptography==50.0.1
+dj-database-url==3.1.2
 Django==6.0.6
+django-anymail==15.3
 django-autocomplete-light==5.0.0
+django-axes==8.3.1
 django-cloudinary-storage==0.3.0
-gunicorn==23.0.0 
 idna==3.19
 MarkupSafe==3.0.3
 pillow==12.2.0
+psycopg2-binary==2.9.13
 pycparser==3.0
 python-dotenv==1.2.3
 python-http-client==3.3.7
@@ -23,7 +26,3 @@ sqlparse==0.5.5
 tzdata==2026.2
 urllib3==2.7.0
 Werkzeug==3.1.8
-whitenoise==6.11.0
-dj-database-url
-psycopg2-binary
-django-axes==8.3.1
