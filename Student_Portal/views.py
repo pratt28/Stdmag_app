@@ -7,6 +7,8 @@ from django.contrib import messages
 from django.utils import timezone
 from django.db.models import Count, Q, Avg, Sum
 from django.core.cache import cache
+from django.contrib.sessions.models import Session
+from django.utils import timezone
 
 from StudentManage_app.models import Student, Attendance, AttendanceSession, Department, Subject
 from Student_Results.models import StudentResult, SubjectTotalMarks, SemesterGradeSheet, ExamType
@@ -49,6 +51,44 @@ def get_portal_student(request):
 
 
 # ============== AUTH ==============
+# def student_portal_login(request):
+#     """Student portal login - separate session from teacher portal"""
+#     # Check if already logged in with VALID session
+#     student = get_portal_student(request)
+#     if student:
+#         return redirect('student_portal_dashboard')
+    
+#     if request.method == 'POST':
+#         roll_no = request.POST.get('roll_no', '').strip()
+#         password = request.POST.get('password', '').strip()
+        
+#         if not roll_no or not password:
+#             messages.error(request, 'Both Roll Number and Password are required.')
+#             return render(request, 'Student_Portal/stds/login.html')
+        
+#         try:
+#             student = Student.objects.get(roll_no=roll_no, is_student_active=True)
+            
+#             if student.check_password(password):
+#                 request.session['portal_student_id'] = student.id
+#                 request.session.modified = True
+#                 request.session.set_expiry(3600)
+                
+#                 student.last_login = timezone.now()
+#                 student.save(update_fields=['last_login'])
+                
+#                 messages.success(request, f'Welcome, {student.name}!')
+#                 return redirect('student_portal_dashboard')
+#             else:
+#                 time.sleep(0.5)
+#                 messages.error(request, 'Invalid password. Please try again.')
+                
+#         except Student.DoesNotExist:
+#             time.sleep(0.5)
+#             messages.error(request, 'Roll number not found.')
+    
+#     return render(request, 'Student_Portal/stds/login.html')
+
 def student_portal_login(request):
     """Student portal login - separate session from teacher portal"""
     # Check if already logged in with VALID session
@@ -68,6 +108,14 @@ def student_portal_login(request):
             student = Student.objects.get(roll_no=roll_no, is_student_active=True)
             
             if student.check_password(password):
+                # ===== NEW: kick out every other active session for this student =====
+                for s in Session.objects.filter(expire_date__gte=timezone.now()):
+                    if str(s.get_decoded().get('portal_student_id')) == str(student.id):
+                        s.delete()
+                
+                # Fresh session key — also protects against session fixation
+                request.session.cycle_key()
+                
                 request.session['portal_student_id'] = student.id
                 request.session.modified = True
                 request.session.set_expiry(3600)

@@ -1,24 +1,83 @@
 {% extends 'Student_Portal/base.html' %}
+{% load static %}
 {% block content %}
-<div class="card">
-  <h2>📍 Live Check-in</h2>
-  <p>{{ session.subject.subject_name }} • {{ session.period }} • 
-     {{ session.date }}</p>
-  <p>⏳ Window closes in ~{{ expires_in }} min</p>
+<div class="min-h-[80vh] flex items-center justify-center px-6 py-12">
+  <div class="w-full max-w-md">
 
-  {% if already_marked %}
-    <p>✅ You are already marked.</p>
-  {% else %}
-    <form method="post">
-      {% csrf_token %}
-      <!-- Code is hidden; the POST just proves the logged-in student 
-           is sitting at their own device. Could show it as a QR for 
-           scanning by teacher as backup. -->
-      <input type="hidden" name="code" value="{{ code }}">
-      <button type="submit" class="btn-primary">
-        Mark Me Present
-      </button>
-    </form>
-  {% endif %}
+    <!-- Session summary -->
+    <div class="bg-[#16161f] border border-white/[0.06] rounded-2xl overflow-hidden">
+
+      <!-- Top bar -->
+      <div class="flex items-center justify-between px-7 pt-6 pb-5 border-b border-white/[0.06]">
+        <div>
+          <p class="text-[11px] uppercase tracking-[0.15em] text-gray-500 mb-1">Attendance Check-in</p>
+          <h2 class="text-lg font-semibold text-gray-100">{{ session.subject.subject_name }}</h2>
+        </div>
+        <div class="flex items-center gap-2 bg-emerald-500/[0.08] border border-emerald-500/20 rounded-full px-3 py-1.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span class="text-[11px] font-medium text-emerald-400">Session live</span>
+        </div>
+      </div>
+
+      <!-- Meta row -->
+      <div class="flex items-center gap-6 px-7 py-4 border-b border-white/[0.06] text-sm">
+        <div>
+          <p class="text-[11px] text-gray-500 mb-0.5">Period</p>
+          <p class="text-gray-200 font-medium">{{ session.period }}</p>
+        </div>
+        <div>
+          <p class="text-[11px] text-gray-500 mb-0.5">Date</p>
+          <p class="text-gray-200 font-medium">{{ session.date|date:"M d, Y" }}</p>
+        </div>
+        <div class="ml-auto text-right">
+          <p class="text-[11px] text-gray-500 mb-0.5">Closes in</p>
+          <p class="text-amber-400/90 font-medium tabular-nums">{{ expires_in }} min</p>
+        </div>
+      </div>
+
+      <!-- Body -->
+      <div class="px-7 py-8">
+
+        {% if already_marked %}
+          <div class="text-center">
+            <div class="w-11 h-11 mx-auto rounded-full bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center mb-4">
+              <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+              </svg>
+            </div>
+            <h3 class="text-gray-100 font-semibold">Attendance recorded</h3>
+            <p class="text-sm text-gray-500 mt-1">Your presence has been logged for this session.</p>
+            <a href="{% url 'student_portal_dashboard' %}"
+               class="inline-block mt-6 text-sm text-gray-400 hover:text-gray-200 border border-white/10 hover:border-white/20 rounded-lg px-4 py-2 transition-colors">
+              Return to dashboard
+            </a>
+          </div>
+
+        {% else %}
+          <form method="post" class="text-center">
+            {% csrf_token %}
+            <input type="hidden" name="code" value="{{ code }}">
+
+            <p class="text-sm text-gray-400 mb-6">Confirm your presence to record attendance for this session.</p>
+
+            <button type="submit"
+                    class="w-full bg-gray-100 hover:bg-white text-gray-900 font-semibold text-sm rounded-xl py-3 transition-all duration-150 active:scale-[0.98]">
+              Confirm attendance
+            </button>
+
+            <p class="text-[12px] text-gray-600 mt-5 leading-relaxed">
+              This check-in is bound to your account and valid for this
+              session only. It cannot be transferred or reused.
+            </p>
+          </form>
+        {% endif %}
+
+      </div>
+    </div>
+
+    <p class="text-center text-[11px] text-gray-700 mt-5">
+      One confirmation per student · Repeated attempts are ignored
+    </p>
+  </div>
 </div>
 {% endblock %}
