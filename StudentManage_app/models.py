@@ -239,6 +239,10 @@ class Attendance(models.Model):
     
     # who will take the attendance
     marked_by = models.ForeignKey('Teacher', on_delete=models.SET_NULL, null=True, blank=True, related_name='attendance_marked')
+    # NEW: anti-proxy device fingerprint + audit trail
+    device_id = models.CharField(max_length=64, blank=True, default='')
+    ip_address = models.CharField(max_length=64, blank=True, default='')
+    user_agent = models.CharField(max_length=250, blank=True, default='')
     
     class Meta:
         unique_together = ['session', 'student']

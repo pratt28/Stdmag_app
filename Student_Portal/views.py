@@ -1,6 +1,7 @@
 import time
 from functools import wraps
 import hashlib
+import uuid
 
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
@@ -387,6 +388,14 @@ def personal_code(session, student):
     raw = f"{session.qr_uuid}:{student.checkin_token}:{session.date}"
     return hashlib.sha256(raw.encode()).hexdigest()[:16]
 
+def _attach_device_cookie(response, device_id, is_new_device):
+    """Helper: stamp the signed device cookie on whatever response we return."""
+    if is_new_device:
+        response.set_signed_cookie(
+            'device_fingerprint', device_id, max_age=60*60*24*365
+        )
+    return response
+
 @portal_login_required
 def student_portal_checkin(request):
     student = request.portal_student
@@ -396,18 +405,45 @@ def student_portal_checkin(request):
         messages.info(request, "No active check-in window right now.")
         return redirect('student_portal_dashboard')
     
+    # ---------- DEVICE FINGERPRINT ----------
+    # Read the signed cookie; issue a fresh one if this device has none.
+    device_id = request.get_signed_cookie('device_fingerprint', None)
+    new_device = False
+    if not device_id:
+        device_id = str(uuid.uuid4())
+        new_device = True
+    
     # Rate limit: max 5 attempts per minute per student (anti brute-force)
     rl_key = f"checkin_rl_{student.id}"
     attempts = cache.get(rl_key, 0)
     if attempts >= 5:
         messages.error(request, "Too many attempts. Wait a minute.")
-        return redirect('student_portal_dashboard')
+        response = redirect('student_portal_dashboard')
+        return _attach_device_cookie(response, device_id, new_device)
+    
     
     # Already marked? Show status, block re-checkin (anti double-mark)
     existing = Attendance.objects.filter(session=session, student=student).first()
     if existing:
         messages.info(request, f"Already marked: {existing.status}")
-        return redirect('student_portal_dashboard')
+        response = redirect('student_portal_dashboard')
+        return _attach_device_cookie(response, device_id, new_device)
+    
+    # ---------- ANTI-PROXY: this device already checked in SOMEONE ELSE? ----------
+    if device_id:
+        proxy_hit = Attendance.objects.filter(
+            session=session, device_id=device_id
+        ).exclude(student=student).exists()
+
+        if proxy_hit:
+            messages.error(
+                request,
+                "Check-in blocked: this device has already recorded "
+                "attendance for another student in this session."
+            )
+            response = redirect('student_portal_dashboard')
+            return _attach_device_cookie(response, device_id, new_device)
+    
     
     if request.method == 'POST':
         submitted = request.POST.get('code', '')
@@ -423,6 +459,9 @@ def student_portal_checkin(request):
             elif student.year != session.subject.year:
                 messages.error(request, "Not eligible for this session.")
             else:
+                 # Audit info (Layer 3 — free, just store it)
+                ip_address = request.META.get('HTTP_X_FORWARDED_FOR',request.META.get('REMOTE_ADDR', '')).split(',')[0].strip()
+                user_agent = request.META.get('HTTP_USER_AGENT', '')[:250]
                 # Create attendance atomically — DB unique_together blocks races
                 try:
                     att = Attendance.objects.create(
@@ -431,6 +470,9 @@ def student_portal_checkin(request):
                         status='Present',
                         checkin_method='qr_scan',
                         checked_in_at=timezone.now(),
+                        device_id=device_id,
+                        ip_address=ip_address,
+                        user_agent=user_agent
                     )
                     messages.success(
                         request,
@@ -440,8 +482,10 @@ def student_portal_checkin(request):
                 except Exception:
                     # Another request beat us — race condition handled
                     messages.info(request, "Already marked.")
-                return redirect('student_portal_dashboard')
-    
+                response = redirect('student_portal_dashboard')
+                return _attach_device_cookie(response, device_id, new_device)
+            
+
     context = {
         'session': session,
         'code': personal_code(session, student),
@@ -450,4 +494,5 @@ def student_portal_checkin(request):
         )),
         'already_marked': bool(existing),
     }
-    return render(request, 'Student_Portal/stds/checkin.html', context)
+    response = render(request, 'Student_Portal/stds/checkin.html', context)
+    return _attach_device_cookie(response, device_id, new_device)
