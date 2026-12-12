@@ -208,6 +208,7 @@ TIME_ZONE = 'Asia/Kolkata'  # Adjust to your timezone
 USE_TZ = True
 
 AUTHENTICATION_BACKENDS = [
+    'axes.backends.AxesStandaloneBackend',
     'django.contrib.auth.backends.ModelBackend',
 ]
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
