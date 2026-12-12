@@ -18,4 +18,6 @@ urlpatterns = [
     # Results (from Student_Results)
     path('results/', views.student_portal_results, name='student_portal_results'),
     path('grade-card/', views.student_portal_grade_card, name='student_portal_grade_card'),
+    
+    path('portal/checkin/', views.student_portal_checkin, name='student_portal_checkin'),
 ]

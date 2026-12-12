@@ -94,6 +94,8 @@ class Student(models.Model):
     password_hash = models.CharField(max_length=128, blank=True, null=True)
     is_student_active = models.BooleanField(default=True)
     last_login = models.DateTimeField(null=True, blank=True)
+    # NEW: unique per-student token, generated once, never changes
+    checkin_token = models.UUIDField(default=uuid.uuid4, unique=True, editable=False, help_text="Unique token for QR check-in. Generated once and never changes.")
     
     def set_password(self, raw_password):
         """Hash and store password securely using Django's built-in hasher"""

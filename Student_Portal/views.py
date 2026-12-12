@@ -1,11 +1,12 @@
-
 import time
 from functools import wraps
+import hashlib
 
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 from django.utils import timezone
 from django.db.models import Count, Q, Avg, Sum
+from django.core.cache import cache
 
 from StudentManage_app.models import Student, Attendance, AttendanceSession, Department, Subject
 from Student_Results.models import StudentResult, SubjectTotalMarks, SemesterGradeSheet, ExamType
@@ -125,6 +126,20 @@ def student_portal_dashboard(request):
             year=latest_sheet.year
         ).select_related('subject')[:5]
     
+    # NEW: check if a check-in window is open for this student right now
+    live_session = AttendanceSession.objects.filter(
+        subject__department=student.department,
+        subject__year=student.year,
+        qr_enabled=True,
+        qr_expires_at__gt=timezone.now(),
+        is_completed=False,
+    ).select_related('subject').first()
+
+    already_marked_live = False
+    if live_session:
+        already_marked_live = Attendance.objects.filter(
+            session=live_session, student=student
+        ).exists()
     context = {
         'student': student,
         'total_classes': total_classes,
@@ -136,6 +151,8 @@ def student_portal_dashboard(request):
         'total_exams': total_exams,
         'latest_sheet': latest_sheet,
         'subject_totals': subject_totals,
+        'live_session': live_session,
+        'already_marked_live': already_marked_live,
     }
     return render(request, 'Student_Portal/stds/dashboard.html', context)
 
@@ -301,3 +318,88 @@ def student_portal_grade_card(request):
         ],
     }
     return render(request, 'Student_Portal/stds/grade_card.html', context)
+
+#===============new:session checkin================
+def get_live_session_for(student):
+    """Find the currently-open check-in window for this student"""
+    return AttendanceSession.objects.filter(
+        subject__department=student.department,
+        subject__year=student.year,
+        qr_enabled=True,
+        qr_expires_at__gt=timezone.now(),
+        is_completed=False,
+    ).select_related('subject', 'teacher').first()
+
+def personal_code(session, student):
+    """
+    Unique code for THIS student in THIS session window.
+    Changes every time teacher regenerates the window.
+    Useless to anyone else — cannot be forwarded to proxy.
+    """
+    raw = f"{session.qr_uuid}:{student.checkin_token}:{session.date}"
+    return hashlib.sha256(raw.encode()).hexdigest()[:16]
+
+@portal_login_required
+def student_portal_checkin(request):
+    student = request.portal_student
+    session = get_live_session_for(student)
+    
+    if not session:
+        messages.info(request, "No active check-in window right now.")
+        return redirect('student_portal_dashboard')
+    
+    # Rate limit: max 5 attempts per minute per student (anti brute-force)
+    rl_key = f"checkin_rl_{student.id}"
+    attempts = cache.get(rl_key, 0)
+    if attempts >= 5:
+        messages.error(request, "Too many attempts. Wait a minute.")
+        return redirect('student_portal_dashboard')
+    
+    # Already marked? Show status, block re-checkin (anti double-mark)
+    existing = Attendance.objects.filter(session=session, student=student).first()
+    if existing:
+        messages.info(request, f"Already marked: {existing.status}")
+        return redirect('student_portal_dashboard')
+    
+    if request.method == 'POST':
+        submitted = request.POST.get('code', '')
+        
+        # Verify the personal code belongs to THIS logged-in student
+        if submitted != personal_code(session, student):
+            cache.set(rl_key, attempts + 1, 60)
+            messages.error(request, "Invalid check-in code.")
+        else:
+            # Final eligibility check (defense in depth)
+            if student.department != session.subject.department:
+                messages.error(request, "Not eligible for this session.")
+            elif student.year != session.subject.year:
+                messages.error(request, "Not eligible for this session.")
+            else:
+                # Create attendance atomically — DB unique_together blocks races
+                try:
+                    att = Attendance.objects.create(
+                        session=session,
+                        student=student,
+                        status='Present',
+                        checkin_method='qr_scan',
+                        checked_in_at=timezone.now(),
+                    )
+                    messages.success(
+                        request,
+                        f"✅ Checked in: {session.subject.subject_name} "
+                        f"({session.period})"
+                    )
+                except Exception:
+                    # Another request beat us — race condition handled
+                    messages.info(request, "Already marked.")
+                return redirect('student_portal_dashboard')
+    
+    context = {
+        'session': session,
+        'code': personal_code(session, student),
+        'expires_in': max(0, int(
+            (session.qr_expires_at - timezone.now()).total_seconds() / 60
+        )),
+        'already_marked': bool(existing),
+    }
+    return render(request, 'Student_Portal/stds/checkin.html', context)

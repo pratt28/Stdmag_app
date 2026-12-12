@@ -125,7 +125,8 @@ WSGI_APPLICATION = 'Std_management.wsgi.application'
 
 
 if os.environ.get('DATABASE_URL'):
-    # Production (Render) - uses PostgreSQL
+    # Production (supabase
+    # ) - uses PostgreSQL
     DATABASES = {
         'default': dj_database_url.parse(
             os.environ.get('DATABASE_URL'),
@@ -243,7 +244,7 @@ ALERT_ENABLED = True
 
 
 import cloudinary
-import cloudinary.uploader
+import cloudinary.uploader 
 import cloudinary.api
 
 CLOUDINARY_STORAGE = {
