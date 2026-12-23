@@ -1,6 +1,6 @@
 from django.contrib import admin
 from django import forms
-from .models import Teacher, Department, Student, Subject, AttendanceSession, Attendance, Fee , TeacherSubject
+from .models import DeviceFingerprint, SecurityEvent, Teacher, Department, Student, Subject, AttendanceSession, Attendance, Fee , TeacherSubject
 
 
 
@@ -142,3 +142,14 @@ class TeacherSubjectAdmin(admin.ModelAdmin):
 class FeeAdmin(admin.ModelAdmin):
     list_display = ['student', 'fee_type', 'amount', 'paid']
     list_filter = ['fee_type', 'paid']
+    
+# @admin.register(DeviceFingerprint)
+# class DeviceFingerprintAdmin(admin.ModelAdmin):
+#     list_display = ['fingerprint', 'student', 'trusted']
+#     list_filter = ['trusted', 'student']
+    
+# @admin.register(SecurityEvent)
+# class SecurityEventAdmin(admin.ModelAdmin):
+#     list_display = ['event_type', 'student', 'timestamp', 'ip_address', 'user_agent']
+#     list_filter = ['event_type', 'timestamp']
+#     search_fields = ['student__name', 'student__roll_no', 'ip_address']

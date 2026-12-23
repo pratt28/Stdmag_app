@@ -124,13 +124,14 @@ def student_portal_login(request):
                     time.sleep(1)  # slow them down
                     messages.error(request, 'Login blocked: this device is registered to a different student account.')
                     return render(request, 'Student_Portal/stds/login.html')
-                    if not device:
-                        SecurityEvent.objects.create(event_type='new_device', student=student,ip=request.META.get('REMOTE_ADDR', ''),user_agent=request.META.get('HTTP_USER_AGENT', '')[:250],)
-                        device = DeviceFingerprint.objects.create(fingerprint=fp, student=student,ip=request.META.get('REMOTE_ADDR', ''),
+                if not device:
+                    
+                    SecurityEvent.objects.create(event_type='new_device', student=student,ip=request.META.get('REMOTE_ADDR', ''),user_agent=request.META.get('HTTP_USER_AGENT', '')[:250],)
+                    device = DeviceFingerprint.objects.create(fingerprint=fp, student=student,ip=request.META.get('REMOTE_ADDR', ''),
                                                               user_agent=request.META.get('HTTP_USER_AGENT', '')[:250],)
-                    else:
-                        device.login_count += 1
-                        device.save(update_fields=['login_count', 'last_seen'])
+                else:
+                    device.login_count += 1
+                    device.save(update_fields=['login_count', 'last_seen'])
             
                 # Kick out every other active session for this student
                 for s in Session.objects.filter(expire_date__gte=timezone.now()):
