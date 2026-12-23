@@ -439,12 +439,9 @@ def student_portal_checkin(request):
     # ---------- DEVICE FINGERPRINT ----------
     # Read the signed cookie; issue a fresh one if this device has none.
     # in student_portal_checkin, after successful Attendance.objects.create:
-    device = DeviceFingerprint.objects.filter(fingerprint=device_id).first()
-    if device:
-        device.trusted = True
-        device.save(update_fields=['trusted'])
+   
         
-    device_id = request.get_signed_cookie('device_fingerprint', None , httponly=True, samesite='Lax')
+    device_id = request.get_signed_cookie('device_fingerprint', None )
     new_device = False
     if not device_id:
         device_id = str(uuid.uuid4())
@@ -525,6 +522,11 @@ def student_portal_checkin(request):
                         ip_address=ip_address,
                         user_agent=user_agent
                     )
+                    fp = compute_device_fingerprint(request)
+                    device = DeviceFingerprint.objects.filter(fingerprint=fp, student=student).first()
+                    if device:
+                        device.trusted = True
+                        device.save(update_fields=['trusted'])
                     messages.success(
                         request,
                         f"✅ Checked in: {session.subject.subject_name} "

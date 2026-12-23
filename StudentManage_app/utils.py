@@ -8,7 +8,6 @@ from .models import AlertLog
   
 import hashlib
 
-
 logger = logging.getLogger(__name__)
 
 

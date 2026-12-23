@@ -92,7 +92,9 @@ MIDDLEWARE = [
 # ← SECURITY FIX (rate limiting config, works once axes is installed)
 AXES_FAILURE_LIMIT = 5          # lock after 5 wrong passwords
 AXES_COOLOFF_TIME = 1           # locked out for 1 hour
-AXES_PROXY_COUNT = 1            # Render/Cloudflare sit in front — trust real IP
+#AXES_PROXY_COUNT = 1            # Render/Cloudflare sit in front — trust real IP
+AXES_IPWARE_META_PRECEDENCE_ORDER = ['HTTP_X_FORWARDED_FOR', 'REMOTE_ADDR']
+AXES_IPWARE_PROXY_COUNT = 1
 
 # Session settings — CRITICAL for fixing the session bug
 SESSION_ENGINE = 'django.contrib.sessions.backends.db'
