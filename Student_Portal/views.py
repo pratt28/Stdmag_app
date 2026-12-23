@@ -92,6 +92,7 @@ def get_portal_student(request):
     
 #     return render(request, 'Student_Portal/stds/login.html')
 
+
 def student_portal_login(request):
     """Student portal login - separate session from teacher portal"""
     # Check if already logged in with VALID session
@@ -111,18 +112,14 @@ def student_portal_login(request):
             student = Student.objects.get(roll_no=roll_no, is_student_active=True)
             
             if student.check_password(password):
-                # ===== NEW: kick out every other active session for this student =====
+                # Kick out every other active session for this student
                 for s in Session.objects.filter(expire_date__gte=timezone.now()):
                     if str(s.get_decoded().get('portal_student_id')) == str(student.id):
                         s.delete()
                 
                 # Fresh session key — also protects against session fixation
                 request.session.cycle_key()
-                # ONE ACTIVE LOGIN: kick every other session of this student
-                from django.contrib.sessions.models import Session
-                for s in Session.objects.filter(expire_date__gte=timezone.now()):
-                    if str(s.get_decoded().get('portal_student_id')) == str(student.id):
-                        s.delete()
+                # Create the fresh session
                 request.session['portal_student_id'] = student.id
                 request.session.modified = True
                 request.session.set_expiry(3600)
