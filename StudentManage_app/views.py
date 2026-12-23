@@ -50,6 +50,7 @@ from django.views.decorators.http import require_POST #(for security while delet
 from django.core.cache import cache
 from django.db.models import Prefetch
 from django.db.models import Count as DBCount
+from collections import Counter
 
 from .utils import AttendanceAlertService# for sending email alerts to students with low attendance
 
@@ -829,6 +830,10 @@ def session_detail(request, session_id):
         return redirect('session_list')
     
     records = session.records.select_related('student').order_by('student__roll_no')
+    device_counts = Counter(r.device_id for r in records if r.device_id)
+    flagged_devices = {dev for dev, count in device_counts.items() if count > 1}
+    for r in records:
+        r.is_flagged = r.device_id in flagged_devices
     
     # Stats — FIXED: all four counts
     total = records.count()
@@ -845,6 +850,7 @@ def session_detail(request, session_id):
         'session': session,
         'records': records,
         'teacher': teacher,
+        'has_proxy_flags': bool(flagged_devices),
         'stats': {
             'total': total,
             'present': present,
@@ -854,6 +860,7 @@ def session_detail(request, session_id):
             'percentage': round((present / total * 100), 1) if total else 0,
             'qr_checkins': qr_checkins,
             'manual_checkins': manual_checkins,
+            
         }
     }
     return render(request, 'StudentManage_app/attendance/session_detail.html', context)

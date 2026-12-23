@@ -26,6 +26,16 @@
     </div>
 </section>
 
+{% if has_proxy_flags %}
+<section class="card-shadow bg-warning/10 border border-warning/30 rounded-xl p-md mb-gutter flex items-start gap-sm">
+    <span class="material-symbols-outlined text-warning mt-0.5">warning</span>
+    <div>
+        <p class="text-body-md font-bold text-warning">⚠️ Multiple students checked in from the same device in this session.</p>
+        <p class="text-body-sm text-on-surface/60 mt-xs">The flagged students below share a device fingerprint. Please verify they were physically present.</p>
+    </div>
+</section>
+{% endif %}
+
 <!-- Stats Grid - Matching Dashboard exactly -->
 <section class="grid grid-cols-2 md:grid-cols-5 gap-gutter mb-gutter">
     <div class="card-shadow bg-surface-container rounded-xl p-md border border-outline-variant/30 flex flex-col">
@@ -178,7 +188,13 @@
                                 {{ record.student.name|first|upper }}
                             </div>
                             {% endif %}
+                            {% comment %} <span class="text-body-md font-medium text-on-surface/90">{{ record.student.name }}</span> {% endcomment %}
                             <span class="text-body-md font-medium text-on-surface/90">{{ record.student.name }}</span>
+                            {% if record.is_flagged %}
+                            <span class="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full text-label-sm font-label-md bg-warning/10 text-warning" title="Same device used by multiple students">
+                                     <span class="material-symbols-outlined text-xs">warning</span>⚠️
+                            </span>
+                            {% endif %}
                         </div>
                     </td>
                     <td class="px-md py-3 text-center">
