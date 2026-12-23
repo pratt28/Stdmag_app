@@ -2,6 +2,8 @@ import time
 from functools import wraps
 import hashlib
 import uuid
+import hmac
+from django.db import IntegrityError
 
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
@@ -116,7 +118,11 @@ def student_portal_login(request):
                 
                 # Fresh session key — also protects against session fixation
                 request.session.cycle_key()
-                
+                # ONE ACTIVE LOGIN: kick every other session of this student
+                from django.contrib.sessions.models import Session
+                for s in Session.objects.filter(expire_date__gte=timezone.now()):
+                    if str(s.get_decoded().get('portal_student_id')) == str(student.id):
+                        s.delete()
                 request.session['portal_student_id'] = student.id
                 request.session.modified = True
                 request.session.set_expiry(3600)
@@ -392,7 +398,7 @@ def _attach_device_cookie(response, device_id, is_new_device):
     """Helper: stamp the signed device cookie on whatever response we return."""
     if is_new_device:
         response.set_signed_cookie(
-            'device_fingerprint', device_id, max_age=60*60*24*365
+            'device_fingerprint', device_id, max_age=60*60*24*365, httponly=True, samesite='Lax',
         )
     return response
 
@@ -479,7 +485,7 @@ def student_portal_checkin(request):
                         f"✅ Checked in: {session.subject.subject_name} "
                         f"({session.period})"
                     )
-                except Exception:
+                except IntegrityError:
                     # Another request beat us — race condition handled
                     messages.info(request, "Already marked.")
                 response = redirect('student_portal_dashboard')

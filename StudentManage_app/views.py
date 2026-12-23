@@ -830,6 +830,16 @@ def session_detail(request, session_id):
         return redirect('session_list')
     
     records = session.records.select_related('student').order_by('student__roll_no')
+    
+    # Devices used by 2+ different students in this session → proxy suspects
+    shared_devices = set(
+        Attendance.objects.filter(session=session)
+        .exclude(device_id='')
+        .values('device_id')
+        .annotate(n=Count('student', distinct=True))
+        .filter(n__gte=2)
+        .values_list('device_id', flat=True)
+    )
     device_counts = Counter(r.device_id for r in records if r.device_id)
     flagged_devices = {dev for dev, count in device_counts.items() if count > 1}
     for r in records:
@@ -851,6 +861,7 @@ def session_detail(request, session_id):
         'records': records,
         'teacher': teacher,
         'has_proxy_flags': bool(flagged_devices),
+        'shared_devices': shared_devices,
         'stats': {
             'total': total,
             'present': present,
