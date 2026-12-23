@@ -5,6 +5,9 @@ from django.core.mail import EmailMultiAlternatives
 from django.template.loader import render_to_string
 from django.utils.html import strip_tags
 from .models import AlertLog
+  
+import hashlib
+
 
 logger = logging.getLogger(__name__)
 
@@ -57,3 +60,10 @@ class AttendanceAlertService:
                 error_message=str(e)[:500]
             )
             return {'success': False, 'message': str(e)}
+      
+def compute_device_fingerprint(request):
+    # Deliberately does NOT include the cookie. Cookies can be cleared;
+    # UA + Accept-Language survive incognito/cookie wipes.
+    ua = request.META.get('HTTP_USER_AGENT', '')
+    al = request.META.get('HTTP_ACCEPT_LANGUAGE', '')
+    return hashlib.sha256(f"{ua}|{al}".encode()).hexdigest()

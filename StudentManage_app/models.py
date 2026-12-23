@@ -309,3 +309,37 @@ class AlertLog(models.Model):
     
     class Meta:
         ordering = ['-sent_at']
+        
+        
+
+class DeviceFingerprint(models.Model):
+    fingerprint = models.CharField(max_length=64, unique=True, db_index=True)
+    student = models.ForeignKey(Student, on_delete=models.CASCADE, related_name='devices')
+    ip = models.CharField(max_length=64, blank=True, default='')
+    user_agent = models.CharField(max_length=250, blank=True, default='')
+    first_seen = models.DateTimeField(auto_now_add=True)
+    last_seen = models.DateTimeField(auto_now=True)
+    login_count = models.PositiveIntegerField(default=1)
+    trusted = models.BooleanField(default=False)  # becomes True after a real check-in
+
+    class Meta:
+        ordering = ['-last_seen']
+
+
+class SecurityEvent(models.Model):
+    TYPES = [
+        ('multi_account_device', 'Device used by 2+ student accounts'),
+        ('rate_limit', 'Rate limit hit'),
+        ('proxy_blocked', 'Check-in blocked (device already used)'),
+        ('new_device', 'Login from unrecognized device'),
+    ]
+    event_type = models.CharField(max_length=30, choices=TYPES)
+    student = models.ForeignKey(Student, on_delete=models.SET_NULL, null=True, blank=True)
+    session = models.ForeignKey(AttendanceSession, on_delete=models.SET_NULL, null=True, blank=True)
+    ip = models.CharField(max_length=64, blank=True, default='')
+    user_agent = models.CharField(max_length=250, blank=True, default='')
+    detail = models.TextField(blank=True, default='')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at']

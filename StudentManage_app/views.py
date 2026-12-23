@@ -15,7 +15,7 @@ from .forms import (
 )
 
 from Student_Results.models import StudentResult
-from .models import ( Student, Department, Teacher,
+from .models import ( SecurityEvent, Student, Department, Teacher,
                      Fee, Attendance,Subject, AttendanceSession, TeacherSubject)
 from django.contrib.auth.models import User
 from django.contrib import messages
@@ -1003,7 +1003,12 @@ def edit_attendance(request, session_id):
     }
     return render(request, 'StudentManage_app/attendance/edit_attendance.html', context)
 
-
+@teacher_login_required
+def session_security_events(request, session_id):
+    session = get_object_or_404(AttendanceSession, id=session_id)
+    events = SecurityEvent.objects.filter(session=session).select_related('student')[:50]
+    return render(request, 'StudentManage_app/attendance/security_events.html',
+                  {'session': session, 'events': events})
 
 # ============ QR CODE SYSTEM ============(new added)
 @teacher_login_required

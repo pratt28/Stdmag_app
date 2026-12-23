@@ -13,7 +13,8 @@ from django.core.cache import cache
 from django.contrib.sessions.models import Session
 from django.utils import timezone
 
-from StudentManage_app.models import Student, Attendance, AttendanceSession, Department, Subject
+from StudentManage_app.utils import compute_device_fingerprint
+from StudentManage_app.models import DeviceFingerprint, SecurityEvent, Student, Attendance, AttendanceSession, Department, Subject
 from Student_Results.models import StudentResult, SubjectTotalMarks, SemesterGradeSheet, ExamType
 
 
@@ -112,6 +113,25 @@ def student_portal_login(request):
             student = Student.objects.get(roll_no=roll_no, is_student_active=True)
             
             if student.check_password(password):
+                fp = compute_device_fingerprint(request)
+                device = DeviceFingerprint.objects.filter(fingerprint=fp).first()
+                if device and device.student_id != student.id:
+                    # This physical device is registered to ANOTHER student's account.
+                    # # This is the proxy pattern — block and log.
+                    SecurityEvent.objects.create(event_type='multi_account_device',student=student,ip=request.META.get('REMOTE_ADDR', ''),
+                                                 user_agent=request.META.get('HTTP_USER_AGENT', '')[:250],
+                                                 detail=f"Device of {device.student.name} used to log in as {student.name}",)
+                    time.sleep(1)  # slow them down
+                    messages.error(request, 'Login blocked: this device is registered to a different student account.')
+                    return render(request, 'Student_Portal/stds/login.html')
+                    if not device:
+                        SecurityEvent.objects.create(event_type='new_device', student=student,ip=request.META.get('REMOTE_ADDR', ''),user_agent=request.META.get('HTTP_USER_AGENT', '')[:250],)
+                        device = DeviceFingerprint.objects.create(fingerprint=fp, student=student,ip=request.META.get('REMOTE_ADDR', ''),
+                                                              user_agent=request.META.get('HTTP_USER_AGENT', '')[:250],)
+                    else:
+                        device.login_count += 1
+                        device.save(update_fields=['login_count', 'last_seen'])
+            
                 # Kick out every other active session for this student
                 for s in Session.objects.filter(expire_date__gte=timezone.now()):
                     if str(s.get_decoded().get('portal_student_id')) == str(student.id):
@@ -399,6 +419,14 @@ def _attach_device_cookie(response, device_id, is_new_device):
         )
     return response
 
+def _hit_limit(key, limit, period):
+    try:
+        n = cache.incr(key)
+    except ValueError:  # key doesn't exist yet
+        cache.set(key, 1, period)
+        n = 1
+    return n > limit
+
 @portal_login_required
 def student_portal_checkin(request):
     student = request.portal_student
@@ -410,19 +438,39 @@ def student_portal_checkin(request):
     
     # ---------- DEVICE FINGERPRINT ----------
     # Read the signed cookie; issue a fresh one if this device has none.
-    device_id = request.get_signed_cookie('device_fingerprint', None)
+    # in student_portal_checkin, after successful Attendance.objects.create:
+    device = DeviceFingerprint.objects.filter(fingerprint=device_id).first()
+    if device:
+        device.trusted = True
+        device.save(update_fields=['trusted'])
+        
+    device_id = request.get_signed_cookie('device_fingerprint', None , httponly=True, samesite='Lax')
     new_device = False
     if not device_id:
         device_id = str(uuid.uuid4())
         new_device = True
-    
-    # Rate limit: max 5 attempts per minute per student (anti brute-force)
-    rl_key = f"checkin_rl_{student.id}"
-    attempts = cache.get(rl_key, 0)
-    if attempts >= 5:
-        messages.error(request, "Too many attempts. Wait a minute.")
-        response = redirect('student_portal_dashboard')
-        return _attach_device_cookie(response, device_id, new_device)
+        
+    # ---------- RATE LIMITING (atomic, 3 axes) ----------
+    ip = request.META.get('HTTP_X_FORWARDED_FOR',
+         request.META.get('REMOTE_ADDR', '')).split(',')[0].strip()
+
+    axes = [
+        (f"ck:stu:{student.id}:{session.id}", 5, 60),   # per student+session
+        (f"ck:sess:{session.id}", 200, 60),             # per session (flood guard)
+        (f"ck:ip:{ip}", 20, 60),                        # per IP
+    ]
+    for key, limit, period in axes:
+        if _hit_limit(key, limit, period):
+            SecurityEvent.objects.create(
+                event_type='rate_limit',
+                student=student,
+                session=session,
+                ip=ip,
+                user_agent=request.META.get('HTTP_USER_AGENT', '')[:250],
+            )
+            messages.error(request, "Too many attempts. Wait a minute.")
+            response = redirect('student_portal_dashboard')
+            return _attach_device_cookie(response, device_id, new_device)
     
     
     # Already marked? Show status, block re-checkin (anti double-mark)
@@ -453,7 +501,7 @@ def student_portal_checkin(request):
         
         # Verify the personal code belongs to THIS logged-in student
         if submitted != personal_code(session, student):
-            cache.set(rl_key, attempts + 1, 60)
+            # cache.set(rl_key, attempts + 1, 60)
             messages.error(request, "Invalid check-in code.")
         else:
             # Final eligibility check (defense in depth)
@@ -463,7 +511,7 @@ def student_portal_checkin(request):
                 messages.error(request, "Not eligible for this session.")
             else:
                  # Audit info (Layer 3 — free, just store it)
-                ip_address = request.META.get('HTTP_X_FORWARDED_FOR',request.META.get('REMOTE_ADDR', '')).split(',')[0].strip()
+                ip_address = ip
                 user_agent = request.META.get('HTTP_USER_AGENT', '')[:250]
                 # Create attendance atomically — DB unique_together blocks races
                 try:
