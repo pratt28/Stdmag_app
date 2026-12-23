@@ -113,7 +113,7 @@ def student_portal_login(request):
             student = Student.objects.get(roll_no=roll_no, is_student_active=True)
             
             if student.check_password(password):
-                fp = compute_device_fingerprint(request)
+                fp = request.POST.get('device_fp') or compute_device_fingerprint(request)
                 device = DeviceFingerprint.objects.filter(fingerprint=fp).first()
                 if device and device.student_id != student.id:
                     # This physical device is registered to ANOTHER student's account.

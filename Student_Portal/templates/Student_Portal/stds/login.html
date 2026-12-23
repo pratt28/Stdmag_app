@@ -302,6 +302,7 @@
         <!-- Login Form -->
         <form method="post" class="space-y-5 relative" style="z-index: 10;" id="loginForm">
             {% csrf_token %}
+            <input type="hidden" name="device_fp" id="id_device_fp">
 
             <!-- Roll Number -->
             <div class="input-wrapper relative group">
@@ -471,6 +472,33 @@
             // Phase 2: Success (after ~2s, or let Django redirect)
             // The form submits normally - this visual feedback runs in parallel
         });
+
+        function deviceFingerprint() {
+            const c = document.createElement('canvas');
+            const ctx = c.getContext('2d');
+            ctx.textBaseline = 'top';
+            ctx.font = '14px Arial';
+            ctx.fillText('fp', 2, 2);
+            const raw = [
+                c.toDataURL(),
+                navigator.hardwareConcurrency,
+                screen.width + 'x' + screen.height,
+                navigator.deviceMemory || '',
+                Intl.DateTimeFormat().resolvedOptions().timeZone,
+                navigator.userAgent,
+        ].join('|');
+        let h = 0;
+        for (let i = 0; i < raw.length; i++) {
+            h = ((h << 5) - h + raw.charCodeAt(i)) | 0;
+        }
+        return 'js' + Math.abs(h);
+    }
+    let dfp = localStorage.getItem('dfp');
+    if (!dfp) { dfp = deviceFingerprint(); localStorage.setItem('dfp', dfp); }
+    document.getElementById('id_device_fp').value = dfp;
+
+        
     </script>
+    
 </body>
 </html>
