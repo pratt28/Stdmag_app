@@ -88,8 +88,8 @@
         <h1>Access Denied</h1>
         <p>You don't have permission to view this page.
            If you believe this is a mistake, please contact your administrator.</p>
-        {% comment %} <a href="/" class="btn">Back to Dashboard</a> {% endcomment %}
-        <div class="error-code">Error 403 &bull; Forbidden</div>
+        <a href="{% url 'student_portal_dashboard' %}" class="btn">Back to Student Dashboard</a>
+        <div class="error-code">Error 403 • Forbidden</div>
     </div>
 </body>
 </html>

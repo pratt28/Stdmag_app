@@ -31,6 +31,10 @@ urlpatterns = [
     
 ]
 
+# project/urls.py
+handler404 = 'StudentManage_app.views.custom_404'
+handler403 = 'StudentManage_app.views.custom_403'
+
 if settings.DEBUG:
     urlpatterns += static(
         settings.MEDIA_URL,

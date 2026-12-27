@@ -1514,3 +1514,14 @@ def user_list(request):
 
 def profile(request):
     return render(request, 'StudentManage_app/profile.html')
+from django.shortcuts import render
+
+def custom_404(request, exception):
+    if request.path.startswith('/portal/'):
+        return render(request, 'stds/404.html', status=404)   # student portal page
+    return render(request, '404.html', status=404)            # your existing admin page
+
+def custom_403(request, exception=None):
+    if request.path.startswith('/portal/'):
+        return render(request, 'stds/403.html', status=403)   # student portal page
+    return render(request, '403.html', status=403)            # your existing admin page
