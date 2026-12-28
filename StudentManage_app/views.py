@@ -1514,12 +1514,31 @@ def user_list(request):
 
 def profile(request):
     return render(request, 'StudentManage_app/profile.html')
+
+
+import traceback
+from django.http import HttpResponse
 from django.shortcuts import render
 
 def custom_404(request, exception):
     if request.path.startswith('/portal/'):
-        return render(request, 'Student_Portal/404.html', status=404)   # student portal page
-    return render(request, '404.html', status=404)            # your existing admin page
+        try:
+            return render(request, 'Student_Portal/404.html', status=404)
+        except Exception:
+            # ⚠️ TEMPORARY DEBUG — shows the real error in the browser
+            return HttpResponse(
+                '<h1>DEBUG MODE — remove after fixing</h1><pre style="white-space:pre-wrap;font-size:13px">'
+                + traceback.format_exc()
+                + '</pre>',
+                status=500,
+                content_type='text/html',
+            )
+    return render(request, '404.html', status=404)
+
+# def custom_404(request, exception):
+#     if request.path.startswith('/portal/'):
+#         return render(request, 'Student_Portal/404.html', status=404)   # student portal page
+#     return render(request, '404.html', status=404)            # your existing admin page
 
 def custom_403(request, exception=None):
     if request.path.startswith('/portal/'):
