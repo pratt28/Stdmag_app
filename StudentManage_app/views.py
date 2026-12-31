@@ -840,8 +840,10 @@ def session_detail(request, session_id):
         .filter(n__gte=2)
         .values_list('device_id', flat=True)
     )
-    device_counts = Counter(r.device_id for r in records if r.device_id)
+    # device_counts = Counter(r.device_id for r in records if r.device_id)
+    device_counts = Counter(records.filter(checkin_method='qr_scan').exclude(device_id='').values_list('device_id', flat=True))
     flagged_devices = {dev for dev, count in device_counts.items() if count > 1}
+    
     for r in records:
         r.is_flagged = r.device_id in flagged_devices
     
