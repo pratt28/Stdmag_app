@@ -51,7 +51,7 @@ from django.core.cache import cache
 from django.db.models import Prefetch
 from django.db.models import Count as DBCount
 from collections import Counter
-
+from django.db.models import Q
 from .utils import AttendanceAlertService# for sending email alerts to students with low attendance
 
 # from .grading_utils import (
@@ -840,7 +840,8 @@ def session_detail(request, session_id):
         .filter(n__gte=2)
         .values_list('device_id', flat=True)
     )
-    device_counts = Counter(r.device_id for r in records if r.device_id)
+    # device_counts = Counter(r.device_id for r in records if r.device_id)
+    device_counts = Counter(records.filter(checkin_method='qr_scan').exclude(device_id='').values_list('device_id', flat=True))
     flagged_devices = {dev for dev, count in device_counts.items() if count > 1}
     for r in records:
         r.is_flagged = r.device_id in flagged_devices
@@ -1006,9 +1007,19 @@ def edit_attendance(request, session_id):
 @teacher_login_required
 def session_security_events(request, session_id):
     session = get_object_or_404(AttendanceSession, id=session_id)
-    events = SecurityEvent.objects.filter(session=session).select_related('student')[:50]
+    if request.teacher != session.teacher and not request.teacher.is_teacher_admin:
+        messages.error(request, "You can only view security events for your own sessions.")
+        return redirect('session_list')
+
+    # Events FROM this session (check-in blocks, rate limits)
+    # PLUS login-time events with no session attached (multi-account devices)
+    events = SecurityEvent.objects.filter(
+        Q(session=session) | Q(session__isnull=True)
+    ).select_related('student').order_by('-created_at')[:50]
+
     return render(request, 'StudentManage_app/attendance/security_events.html',
-                  {'session': session, 'events': events})
+                  {'teacher': request.teacher, 'session': session, 'events': events})
+    
 
 # ============ QR CODE SYSTEM ============(new added)
 @teacher_login_required
