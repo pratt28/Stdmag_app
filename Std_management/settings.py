@@ -244,7 +244,19 @@ EMAIL_TIMEOUT = 10  # applies to the API call too
 
 # Alert settings
 ALERT_ENABLED = True
-
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'handlers': {
+        'console': {'class': 'logging.StreamHandler'},
+    },
+    'loggers': {
+        'django': {
+            'handlers': ['console'],
+            'level': 'ERROR',
+        },
+    },
+}
 
 import cloudinary
 import cloudinary.uploader 
