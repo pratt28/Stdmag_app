@@ -131,7 +131,7 @@ def student_portal_login(request):
                 token, device = _bound_device(request)
                 ip = request.META.get('REMOTE_ADDR', '')
                 ua = request.META.get('HTTP_USER_AGENT', '')[:250]
-                device = DeviceFingerprint.objects.filter(fingerprint=fp).first()
+                # device = DeviceFingerprint.objects.filter(fingerprint=fp).first()
                 if (device and device.student_id != student.id) or (not device and student.devices.exists()):
                     SecurityEvent.objects.create(event_type='multi_account_device', student=student, ip=ip, user_agent=ua,detail='Login from a device not registered to this student',)
                     
@@ -467,11 +467,12 @@ def student_portal_checkin(request):
     # in student_portal_checkin, after successful Attendance.objects.create:
    
         
-    device_id = request.get_signed_cookie('device_fingerprint', None )
+    _, device = _bound_device(request)
+    if not device or device.student_id != student.id:
+        messages.error(request, "Check-in only works from your registered device.")
+        return redirect('student_portal_dashboard')
+    device_id = str(device.pk)
     new_device = False
-    if not device_id:
-        device_id = str(uuid.uuid4())
-        new_device = True
         
     # ---------- RATE LIMITING (atomic, 3 axes) ----------
     ip = request.META.get('HTTP_X_FORWARDED_FOR',
@@ -548,11 +549,9 @@ def student_portal_checkin(request):
                         ip_address=ip_address,
                         user_agent=user_agent
                     )
-                    fp = compute_device_fingerprint(request)
-                    device = DeviceFingerprint.objects.filter(fingerprint=fp, student=student).first()
-                    if device:
-                        device.trusted = True
-                        device.save(update_fields=['trusted'])
+                    
+                    device.trusted = True
+                    device.save(update_fields=['trusted'])
                     messages.success(
                         request,
                         f"✅ Checked in: {session.subject.subject_name} "
