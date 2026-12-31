@@ -18,6 +18,20 @@ from StudentManage_app.models import DeviceFingerprint, SecurityEvent, Student, 
 from Student_Results.models import StudentResult, SubjectTotalMarks, SemesterGradeSheet, ExamType
 
 
+import secrets
+from django.conf import settings
+
+DEVICE_COOKIE = 'portal_device'
+
+def _hash_token(token):
+    return hashlib.sha256(token.encode()).hexdigest()   # 64 chars, fits your field
+
+def _bound_device(request):
+    token = request.get_signed_cookie(DEVICE_COOKIE, default=None)
+    if not token:
+        return None, None
+    return token, DeviceFingerprint.objects.filter(fingerprint=_hash_token(token)).first()
+
 # ============== DECORATOR ==============
 def portal_login_required(view_func):
     @wraps(view_func)
@@ -113,22 +127,28 @@ def student_portal_login(request):
             student = Student.objects.get(roll_no=roll_no, is_student_active=True)
             
             if student.check_password(password):
-                fp = request.POST.get('device_fp') or compute_device_fingerprint(request)
+                # fp = request.POST.get('device_fp') or compute_device_fingerprint(request)
+                token, device = _bound_device(request)
+                ip = request.META.get('REMOTE_ADDR', '')
+                ua = request.META.get('HTTP_USER_AGENT', '')[:250]
                 device = DeviceFingerprint.objects.filter(fingerprint=fp).first()
-                if device and device.student_id != student.id:
-                    # This physical device is registered to ANOTHER student's account.
-                    # # This is the proxy pattern — block and log.
-                    SecurityEvent.objects.create(event_type='multi_account_device',student=student,ip=request.META.get('REMOTE_ADDR', ''),
-                                                 user_agent=request.META.get('HTTP_USER_AGENT', '')[:250],
-                                                 detail=f"Device of {device.student.name} used to log in as {student.name}",)
+                if (device and device.student_id != student.id) or (not device and student.devices.exists()):
+                    SecurityEvent.objects.create(event_type='multi_account_device', student=student, ip=ip, user_agent=ua,detail='Login from a device not registered to this student',)
+                    
+                    # SecurityEvent.objects.create(event_type='multi_account_device',student=student,ip=request.META.get('REMOTE_ADDR', ''),
+                    #                              user_agent=request.META.get('HTTP_USER_AGENT', '')[:250],
+                    #                              detail=f"Device of {device.student.name} used to log in as {student.name}",)
                     time.sleep(1)  # slow them down
                     messages.error(request, 'Login blocked: this device is registered to a different student account.')
                     return render(request, 'Student_Portal/stds/login.html')
                 if not device:
+                    token = secrets.token_urlsafe(32)
+                    DeviceFingerprint.objects.create(
+                        fingerprint=_hash_token(token), student=student, ip=ip, user_agent=ua)
+                    SecurityEvent.objects.create(
+                        event_type='new_device', student=student, ip=ip, user_agent=ua)
                     
-                    SecurityEvent.objects.create(event_type='new_device', student=student,ip=request.META.get('REMOTE_ADDR', ''),user_agent=request.META.get('HTTP_USER_AGENT', '')[:250],)
-                    device = DeviceFingerprint.objects.create(fingerprint=fp, student=student,ip=request.META.get('REMOTE_ADDR', ''),
-                                                              user_agent=request.META.get('HTTP_USER_AGENT', '')[:250],)
+
                 else:
                     device.login_count += 1
                     device.save(update_fields=['login_count', 'last_seen'])
@@ -149,7 +169,12 @@ def student_portal_login(request):
                 student.save(update_fields=['last_login'])
                 
                 messages.success(request, f'Welcome, {student.name}!')
-                return redirect('student_portal_dashboard')
+                response = redirect('student_portal_dashboard')
+                response.set_signed_cookie(
+                    DEVICE_COOKIE, token, max_age=60*60*24*365,
+                    httponly=True, samesite='Lax', secure=not settings.DEBUG)
+                return response
+
             else:
                 time.sleep(0.5)
                 messages.error(request, 'Invalid password. Please try again.')
