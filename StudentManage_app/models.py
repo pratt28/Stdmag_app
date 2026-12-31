@@ -316,6 +316,7 @@ class DeviceFingerprint(models.Model):
     fingerprint = models.CharField(max_length=64, unique=True, db_index=True)
     student = models.ForeignKey(Student, on_delete=models.CASCADE, related_name='devices')
     ip = models.CharField(max_length=64, blank=True, default='')
+    device_uuid = models.CharField(max_length=36, null=True, blank=True, db_index=True)
     user_agent = models.CharField(max_length=250, blank=True, default='')
     first_seen = models.DateTimeField(auto_now_add=True)
     last_seen = models.DateTimeField(auto_now=True)
@@ -324,7 +325,7 @@ class DeviceFingerprint(models.Model):
 
     class Meta:
         ordering = ['-last_seen']
-
+        unique_together = ('student', 'fingerprint')
 
 class SecurityEvent(models.Model):
     TYPES = [

@@ -8,10 +8,11 @@ from django.db import IntegrityError
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 from django.utils import timezone
-from django.db.models import Count, Q, Avg, Sum
+from django.db.models import Count, Q, Avg, Sum, F
 from django.core.cache import cache
 from django.contrib.sessions.models import Session
 from django.utils import timezone
+
 
 from StudentManage_app.utils import compute_device_fingerprint
 from StudentManage_app.models import DeviceFingerprint, SecurityEvent, Student, Attendance, AttendanceSession, Department, Subject
@@ -55,44 +56,6 @@ def get_portal_student(request):
 
 
 # ============== AUTH ==============
-# def student_portal_login(request):
-#     """Student portal login - separate session from teacher portal"""
-#     # Check if already logged in with VALID session
-#     student = get_portal_student(request)
-#     if student:
-#         return redirect('student_portal_dashboard')
-    
-#     if request.method == 'POST':
-#         roll_no = request.POST.get('roll_no', '').strip()
-#         password = request.POST.get('password', '').strip()
-        
-#         if not roll_no or not password:
-#             messages.error(request, 'Both Roll Number and Password are required.')
-#             return render(request, 'Student_Portal/stds/login.html')
-        
-#         try:
-#             student = Student.objects.get(roll_no=roll_no, is_student_active=True)
-            
-#             if student.check_password(password):
-#                 request.session['portal_student_id'] = student.id
-#                 request.session.modified = True
-#                 request.session.set_expiry(3600)
-                
-#                 student.last_login = timezone.now()
-#                 student.save(update_fields=['last_login'])
-                
-#                 messages.success(request, f'Welcome, {student.name}!')
-#                 return redirect('student_portal_dashboard')
-#             else:
-#                 time.sleep(0.5)
-#                 messages.error(request, 'Invalid password. Please try again.')
-                
-#         except Student.DoesNotExist:
-#             time.sleep(0.5)
-#             messages.error(request, 'Roll number not found.')
-    
-#     return render(request, 'Student_Portal/stds/login.html')
-
 
 def student_portal_login(request):
     """Student portal login - separate session from teacher portal"""
@@ -428,90 +391,98 @@ def _hit_limit(key, limit, period):
         n = 1
     return n > limit
 
+
 @portal_login_required
 def student_portal_checkin(request):
     student = request.portal_student
     session = get_live_session_for(student)
-    
+
     if not session:
         messages.info(request, "No active check-in window right now.")
         return redirect('student_portal_dashboard')
-    
-    # ---------- DEVICE FINGERPRINT ----------
-    # Read the signed cookie; issue a fresh one if this device has none.
-    # in student_portal_checkin, after successful Attendance.objects.create:
-   
-        
-    device_id = request.get_signed_cookie('device_fingerprint', None )
-    new_device = False
-    if not device_id:
+
+    # ---------- DEVICE IDENTITY ----------
+    # The signed cookie is just a CACHE. The real identity lives in the DB,
+    # keyed by fingerprint — deleting cookies no longer gives a fresh identity.
+    fp = compute_device_fingerprint(request)
+    device = DeviceFingerprint.objects.filter(fingerprint=fp, student=student).first()
+
+    if device and device.device_uuid:
+        device_id = device.device_uuid      # known device
+        new_device = False
+    else:
         device_id = str(uuid.uuid4())
         new_device = True
-        
-    # ---------- RATE LIMITING (atomic, 3 axes) ----------
-    ip = request.META.get('HTTP_X_FORWARDED_FOR',
-         request.META.get('REMOTE_ADDR', '')).split(',')[0].strip()
+        DeviceFingerprint.objects.update_or_create(
+            fingerprint=fp,
+            student=student,
+            defaults={'device_uuid': device_id, 'last_seen': timezone.now()},
+        )
 
-    axes = [
-        (f"ck:stu:{student.id}:{session.id}", 5, 60),   # per student+session
-        (f"ck:sess:{session.id}", 200, 60),             # per session (flood guard)
-        (f"ck:ip:{ip}", 20, 60),                        # per IP
-    ]
-    for key, limit, period in axes:
-        if _hit_limit(key, limit, period):
-            SecurityEvent.objects.create(
-                event_type='rate_limit',
-                student=student,
-                session=session,
-                ip=ip,
-                user_agent=request.META.get('HTTP_USER_AGENT', '')[:250],
-            )
-            messages.error(request, "Too many attempts. Wait a minute.")
-            response = redirect('student_portal_dashboard')
-            return _attach_device_cookie(response, device_id, new_device)
-    
-    
-    # Already marked? Show status, block re-checkin (anti double-mark)
+    # ---------- ALREADY MARKED? (anti double-mark) ----------
     existing = Attendance.objects.filter(session=session, student=student).first()
     if existing:
         messages.info(request, f"Already marked: {existing.status}")
         response = redirect('student_portal_dashboard')
         return _attach_device_cookie(response, device_id, new_device)
-    
-    # ---------- ANTI-PROXY: this device already checked in SOMEONE ELSE? ----------
-    if device_id:
-        proxy_hit = Attendance.objects.filter(
-            session=session, device_id=device_id
-        ).exclude(student=student).exists()
 
-        if proxy_hit:
-            messages.error(
-                request,
-                "Check-in blocked: this device has already recorded "
-                "attendance for another student in this session."
-            )
-            response = redirect('student_portal_dashboard')
-            return _attach_device_cookie(response, device_id, new_device)
-    
-    
+    # ---------- ANTI-PROXY ----------
+    proxy_hit = Attendance.objects.filter(
+        session=session, device_id=device_id
+    ).exclude(student=student).exists()
+
+    if proxy_hit:
+        ip = request.META.get('HTTP_X_FORWARDED_FOR',
+             request.META.get('REMOTE_ADDR', '')).split(',')[0].strip()
+        SecurityEvent.objects.create(          # ← now actually logged
+            event_type='proxy_attempt',
+            student=student,
+            session=session,
+            ip=ip,
+            user_agent=request.META.get('HTTP_USER_AGENT', '')[:250],
+        )
+        messages.error(
+            request,
+            "Check-in blocked: this device has already recorded "
+            "attendance for another student in this session."
+        )
+        response = redirect('student_portal_dashboard')
+        return _attach_device_cookie(response, device_id, new_device)
+
     if request.method == 'POST':
         submitted = request.POST.get('code', '')
-        
-        # Verify the personal code belongs to THIS logged-in student
+
         if submitted != personal_code(session, student):
-            # cache.set(rl_key, attempts + 1, 60)
             messages.error(request, "Invalid check-in code.")
         else:
-            # Final eligibility check (defense in depth)
             if student.department != session.subject.department:
                 messages.error(request, "Not eligible for this session.")
             elif student.year != session.subject.year:
                 messages.error(request, "Not eligible for this session.")
             else:
-                 # Audit info (Layer 3 — free, just store it)
-                ip_address = ip
-                user_agent = request.META.get('HTTP_USER_AGENT', '')[:250]
-                # Create attendance atomically — DB unique_together blocks races
+                ip = request.META.get('HTTP_X_FORWARDED_FOR',
+                     request.META.get('REMOTE_ADDR', '')).split(',')[0].strip()
+
+                # ---------- RATE LIMITING (only on real submissions) ----------
+                axes = [
+                    (f"ck:stu:{student.id}:{session.id}", 5, 60),
+                    (f"ck:sess:{session.id}", 200, 60),
+                    (f"ck:ip:{ip}", 20, 60),
+                ]
+                for key, limit, period in axes:
+                    if _hit_limit(key, limit, period):
+                        SecurityEvent.objects.create(
+                            event_type='rate_limit',
+                            student=student,
+                            session=session,
+                            ip=ip,
+                            user_agent=request.META.get('HTTP_USER_AGENT', '')[:250],
+                        )
+                        messages.error(request, "Too many attempts. Wait a minute.")
+                        response = redirect('student_portal_dashboard')
+                        return _attach_device_cookie(response, device_id, new_device)
+
+                # ---------- CREATE ATOM ----------
                 try:
                     att = Attendance.objects.create(
                         session=session,
@@ -520,25 +491,34 @@ def student_portal_checkin(request):
                         checkin_method='qr_scan',
                         checked_in_at=timezone.now(),
                         device_id=device_id,
-                        ip_address=ip_address,
-                        user_agent=user_agent
-                    )
-                    fp = compute_device_fingerprint(request)
-                    device = DeviceFingerprint.objects.filter(fingerprint=fp, student=student).first()
-                    if device:
-                        device.trusted = True
-                        device.save(update_fields=['trusted'])
-                    messages.success(
-                        request,
-                        f"✅ Checked in: {session.subject.subject_name} "
-                        f"({session.period})"
+                        ip_address=ip,
+                        user_agent=request.META.get('HTTP_USER_AGENT', '')[:250],
                     )
                 except IntegrityError:
-                    # Another request beat us — race condition handled
                     messages.info(request, "Already marked.")
+                    response = redirect('student_portal_dashboard')
+                    return _attach_device_cookie(response, device_id, new_device)
+
+                # ---------- TRUSTED DEVICE (atomic + meaningful) ----------
+                # trusted = "this student has used this device consistently"
+                # Informational only — anti-proxy checks NEVER skip based on it.
+                DeviceFingerprint.objects.filter(
+                    fingerprint=fp, student=student
+                ).update(
+                    last_seen=timezone.now(),
+                    checkin_count=F('checkin_count') + 1,
+                )
+                DeviceFingerprint.objects.filter(
+                    fingerprint=fp, student=student,
+                    checkin_count__gte=3, trusted=False
+                ).update(trusted=True)
+
+                messages.success(
+                    request,
+                    f"✅ Checked in: {session.subject.subject_name} ({session.period})"
+                )
                 response = redirect('student_portal_dashboard')
                 return _attach_device_cookie(response, device_id, new_device)
-            
 
     context = {
         'session': session,
