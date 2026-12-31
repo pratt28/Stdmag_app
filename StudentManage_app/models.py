@@ -332,6 +332,7 @@ class SecurityEvent(models.Model):
         ('rate_limit', 'Rate limit hit'),
         ('proxy_blocked', 'Check-in blocked (device already used)'),
         ('new_device', 'Login from unrecognized device'),
+        ('device_reset', 'Device registration reset by teacher'),
     ]
     event_type = models.CharField(max_length=30, choices=TYPES)
     student = models.ForeignKey(Student, on_delete=models.SET_NULL, null=True, blank=True)

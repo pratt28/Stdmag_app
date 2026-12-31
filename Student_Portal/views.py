@@ -17,6 +17,10 @@ from StudentManage_app.utils import compute_device_fingerprint
 from StudentManage_app.models import DeviceFingerprint, SecurityEvent, Student, Attendance, AttendanceSession, Department, Subject
 from Student_Results.models import StudentResult, SubjectTotalMarks, SemesterGradeSheet, ExamType
 
+from django.views.decorators.http import require_POST
+from django.utils.http import url_has_allowed_host_and_scheme
+from StudentManage_app.views import teacher_login_required
+
 
 import secrets
 from django.conf import settings
@@ -574,3 +578,35 @@ def student_portal_checkin(request):
     }
     response = render(request, 'Student_Portal/stds/checkin.html', context)
     return _attach_device_cookie(response, device_id, new_device)
+
+
+from django.views.decorators.http import require_POST
+from django.utils.http import url_has_allowed_host_and_scheme
+from Student_Results.views import teacher_login_required
+
+
+@require_POST
+@teacher_login_required
+def reset_student_device(request, student_id):
+    teacher = request.teacher
+    student = get_object_or_404(Student, id=student_id)
+
+    if not teacher.is_teacher_admin and student.department != teacher.department:
+        messages.error(request, "You can only reset students in your department.")
+    else:
+        deleted, _ = DeviceFingerprint.objects.filter(student=student).delete()
+        if deleted:
+            SecurityEvent.objects.create(
+                event_type='device_reset', student=student,
+                ip=request.META.get('REMOTE_ADDR', ''),
+                user_agent=request.META.get('HTTP_USER_AGENT', '')[:250],
+                detail=f"Reset by {teacher.name} (teacher id {teacher.id})",
+            )
+            messages.success(request, f"Device reset for {student.name}.")
+        else:
+            messages.info(request, f"{student.name} has no registered device.")
+
+    back = request.META.get('HTTP_REFERER', '')
+    if url_has_allowed_host_and_scheme(back, allowed_hosts={request.get_host()}):
+        return redirect(back)
+    return redirect('attendance_dashboard')

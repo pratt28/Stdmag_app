@@ -3,6 +3,13 @@
 {% block title %}{{ student.name }} - Attendance Detail{% endblock %}
 
 {% block content %}
+<form method="post" action="{% url 'reset_student_device' student.id %}"
+      onsubmit="return confirm('Reset this student\'s registered device?');">
+    {% csrf_token %}
+    <button type="submit" class="px-4 py-2 rounded-lg bg-error/10 text-error border border-error/30">
+        Reset device
+    </button>
+</form>
 
 <!-- Student Header Card -->
 <section class="card-shadow bg-surface-container rounded-xl p-md border border-outline-variant/30 mb-gutter">

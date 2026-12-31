@@ -20,4 +20,5 @@ urlpatterns = [
     path('grade-card/', views.student_portal_grade_card, name='student_portal_grade_card'),
     
     path('checkin/', views.student_portal_checkin, name='student_portal_checkin'),
+    path('reset-device/<int:student_id>/', views.reset_student_device, name='reset_student_device'),
 ]
