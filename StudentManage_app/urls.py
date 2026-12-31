@@ -25,7 +25,7 @@ urlpatterns = [
     path('attendance/sessions/', views.session_list, name='session_list'),
     path('attendance/session/create/', views.session_create, name='session_create'),
     path('attendance/session/<int:session_id>/', views.session_detail, name='session_detail'),
-    
+    path('attendance/session/<int:session_id>/security/', views.session_security_events, name='session_security_events'),
     # Attendance Taking
     path('attendance/session/<int:session_id>/take/', views.take_attendance, name='take_attendance'),
     path('attendance/session/<int:session_id>/edit/', views.edit_attendance, name='edit_attendance'),

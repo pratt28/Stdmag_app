@@ -241,6 +241,11 @@
         <span class="material-symbols-outlined text-sm">description</span>
         View Full Report
     </a>
+    <a href="{% url 'session_security_events' session.id %}"
+   class="flex items-center gap-xs px-4 py-2.5 bg-error/10 text-error rounded-xl text-label-md font-label-md hover:bg-error/20 transition-all active:scale-95 border border-error/20">
+    <span class="material-symbols-outlined text-sm">shield_alert</span>
+    Security Log
+</a>
 </section>
 
 {% endblock %}
