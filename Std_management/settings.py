@@ -245,12 +245,6 @@ EMAIL_TIMEOUT = 10  # applies to the API call too
 # Alert settings
 ALERT_ENABLED = True
 
-CACHES = {
-    'default': {
-        'BACKEND': 'django.core.cache.backends.db.DatabaseCache',
-        'LOCATION': 'django_cache_table',
-    }
-}
 
 import cloudinary
 import cloudinary.uploader 
