@@ -840,10 +840,8 @@ def session_detail(request, session_id):
         .filter(n__gte=2)
         .values_list('device_id', flat=True)
     )
-    # device_counts = Counter(r.device_id for r in records if r.device_id)
-    device_counts = Counter(records.filter(checkin_method='qr_scan').exclude(device_id='').values_list('device_id', flat=True))
+    device_counts = Counter(r.device_id for r in records if r.device_id)
     flagged_devices = {dev for dev, count in device_counts.items() if count > 1}
-    
     for r in records:
         r.is_flagged = r.device_id in flagged_devices
     
@@ -1018,8 +1016,7 @@ def session_security_events(request, session_id):
     if request.teacher != session.teacher and not request.teacher.is_teacher_admin:
         messages.error(request, "You can only view security events for your own sessions.")
         return redirect('session_list')
-    # events = SecurityEvent.objects.filter(session=session).select_related('student')[:50]
-    events = SecurityEvent.objects.filter(Q(session=session) | Q(session__isnull=True)).select_related('student').order_by('-created_at')[:50]
+    events = SecurityEvent.objects.filter(session=session).select_related('student')[:50]
     return render(request, 'StudentManage_app/attendance/security_events.html',
                   {'teacher': request.teacher, 'session': session, 'events': events})
     
@@ -1541,4 +1538,4 @@ def custom_404(request, exception):
 def custom_403(request, exception=None):
     if request.path.startswith('/portal/'):
         return render(request, 'Student_Portal/403.html', status=403)   # student portal page
-    return render(request, '403.html', status=403)            # your existing admin pages
+    return render(request, '403.html', status=403)            # your existing admin page
