@@ -1018,7 +1018,8 @@ def session_security_events(request, session_id):
     if request.teacher != session.teacher and not request.teacher.is_teacher_admin:
         messages.error(request, "You can only view security events for your own sessions.")
         return redirect('session_list')
-    events = SecurityEvent.objects.filter(session=session).select_related('student')[:50]
+    # events = SecurityEvent.objects.filter(session=session).select_related('student')[:50]
+    events = SecurityEvent.objects.filter(Q(session=session) | Q(session__isnull=True)).select_related('student').order_by('-created_at')[:50]
     return render(request, 'StudentManage_app/attendance/security_events.html',
                   {'teacher': request.teacher, 'session': session, 'events': events})
     
@@ -1540,4 +1541,4 @@ def custom_404(request, exception):
 def custom_403(request, exception=None):
     if request.path.startswith('/portal/'):
         return render(request, 'Student_Portal/403.html', status=403)   # student portal page
-    return render(request, '403.html', status=403)            # your existing admin page
+    return render(request, '403.html', status=403)            # your existing admin pages
